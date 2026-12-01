@@ -316,6 +316,8 @@ python -m examples.compare_statements A-to-B.json B-to-A.json --list-matched
 
 The reviewer needs only the two statements. The first file supplies the local perspective for differences. For an automated acceptance check, pass `--require-job JOB_ID` with the consultation's 64-character ID. Exit status 0 requires a matching settled receipt for that job and agreement across the two statements. Empty statements therefore fail this check. The JSON field `required_job.matched` gives the result for that specific job. This compares the supplied files and does not authenticate their origin.
 
+For the two-credit recovery trial, add `--expect-credits 2` alongside `--require-job JOB_ID`. The report shows the expected charge and the charge confirmed by both statements. An agreed charge of a different amount returns exit status 1. A pending or missing job has a null confirmed charge.
+
 ### Keep a private preference and publish a service notice
 
 From the repository root, create two UTF-8 JSON files. In `preference.json`, save `[{"source":"profile","body":"I prefer morning meetings."}]`. In `notice.json`, save `[{"source":"https://example.org/hours","body":"Office hours start at 9."}]`. The HTTPS address identifies the notice. Importing the file reads its contents from disk.
