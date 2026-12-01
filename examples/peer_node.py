@@ -106,6 +106,32 @@ def certificate_matches(certificate, peer):
     return names == ['urn:roundtable:peer:' + peer]
 
 
+def check_local_identity(root, config, server_context, hostname):
+    """Exercise both TLS roles in memory with the node's installed credentials."""
+    name = config.get('name')
+    if server_context is None or not isinstance(name, str) or not name.strip():
+        raise ValueError('certificate checks require mutual TLS and a node name')
+    client_context = tls_context(root, config=config)
+    client_in, client_out = ssl.MemoryBIO(), ssl.MemoryBIO()
+    server_in, server_out = ssl.MemoryBIO(), ssl.MemoryBIO()
+    client = client_context.wrap_bio(client_in, client_out, server_hostname=hostname)
+    server = server_context.wrap_bio(server_in, server_out, server_side=True)
+    pending = [client, server]
+    while pending:
+        for endpoint in pending.copy():
+            try:
+                endpoint.do_handshake()
+            except ssl.SSLWantReadError:
+                continue
+            pending.remove(endpoint)
+        if pending and not (client_out.pending or server_out.pending):
+            raise ValueError('local TLS handshake stalled')
+        server_in.write(client_out.read())
+        client_in.write(server_out.read())
+    if not certificate_matches(client.getpeercert(), name):
+        raise ValueError('local certificate identity differs from configured node name')
+
+
 class PeerHTTPSConnection(HTTPSConnection):
     def __init__(self, *args, peer, **kwargs):
         super().__init__(*args, **kwargs)
@@ -981,7 +1007,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
     commands=parser.add_subparsers(dest='action',required=True)
-    commands.add_parser('check-listener', help='check local listener settings and load server credentials offline')
+    check_listener = commands.add_parser('check-listener', help='check listener settings offline')
+    check_listener.add_argument('--certificate-host', help='verify the local node identity and TLS certificate for this host')
     server=commands.add_parser('serve')
     server.add_argument('port',type=int)
     server.add_argument('--interrupt-after-commit',action='store_true')
@@ -1061,6 +1088,8 @@ if __name__=='__main__':
             config = read_node_config(args.directory)
             allowed_origins(config)
             context = tls_context(args.directory, server=True, config=config)
+            if args.certificate_host is not None:
+                check_local_identity(args.directory, config, context, args.certificate_host)
             print(json.dumps(dict(listen_address=listen_address(config, context),
                                   transport=config.get('transport', 'http'))))
         except (ValueError, OSError) as error:

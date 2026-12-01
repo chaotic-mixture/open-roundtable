@@ -265,7 +265,9 @@ On the second machine run `python -m open_roundtable.data runtime/provider init`
 
 Install credentials for each identity in its own store. All three must trust the issuing CA. The directory certificate must cover `directory.example` and B's certificate must cover `peer-b.example`. B needs the configured model available locally. A initiates requests from the command line, so only the directory and B need listening ports for this trial. Each can use port 8443 on its respective machine.
 
-Before starting either service, inspect each installed leaf certificate on its own machine. Run these commands from the store containing `node.pem`. The first prints the certificate's alternative names. Check that it contains exactly one Roundtable peer URI and that its final component matches the case-sensitive `name` in that store's `node.json`. This catches a complete certificate and key pair copied into the wrong store, which `check-listener` alone can load successfully.
+Before starting B, run `python -m examples.peer_node runtime/provider check-listener --certificate-host peer-b.example` with its actual hostname. Repeat for the directory with its own store and hostname. This performs a mutual TLS handshake entirely in memory using the installed credentials. It checks the certificate chain, both TLS roles, the hostname and the configured node name. A mismatch exits with an error before any network connection.
+
+To inspect the installed certificate manually, run these commands from the store containing `node.pem`. The first prints the certificate's alternative names. Check that it contains exactly one Roundtable peer URI and that its final component matches the case-sensitive `name` in that store's `node.json`.
 
 ```sh
 openssl x509 -in node.pem -noout -ext subjectAltName

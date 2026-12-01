@@ -42,6 +42,12 @@ class PeerTLSTests(unittest.TestCase):
                 checked = cli(root, 'check-listener')
                 self.assertEqual(json.loads(checked.stdout), dict(listen_address='127.0.0.1', transport='mtls'))
                 self.assertFalse((root/'ready').exists())
+                cli(root, 'check-listener', '--certificate-host', 'localhost')
+                wrong_host = cli(root, 'check-listener', '--certificate-host', 'wrong.example', ok=False)
+                self.assertEqual(wrong_host.returncode, 2)
+            (base/'A'/'node.json').write_text(json.dumps(dict(name='A', transport='mtls', credentials=str(credentials/'B'))))
+            wrong_node = cli(base/'A', 'check-listener', '--certificate-host', 'localhost', ok=False)
+            self.assertIn(b'local certificate identity differs', wrong_node.stderr)
             _, port = start(stack,base/'B',0)
             url = f'https://localhost:{port}'
             with closing(ledger(base/'A')) as db:
