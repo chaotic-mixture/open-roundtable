@@ -29,6 +29,8 @@ python -m examples.compare_statements reports/live-review/A-to-B.json reports/li
 
 Each export contained one entry. The independent comparison returned one matched job, zero differences and a positive match for the requested ID.
 
+In a separate same-host run at `bafd787`, the provider stopped after saving the result and before returning the receipt. After replay, independent local privacy checks inspected 18 traffic rows on A, 18 on B and 6 on the directory. Each checked two private fields from its own store and reported zero matching rows. The receipt reviewer matched job `8ed516b78a4eeb205421da84192fac0f39b0280b2581c9d1ef093513fc988185` to provider B and two settled credits on both statements. Two deliveries used one expert call and one model call (346 input tokens and 7 output tokens). The proposal remained paused.
+
 ### Receiver interruption with independent model usage (2026-12-01)
 
 A loopback observer forwarded a synthetic scheduling request to Ollama and kept the upstream connection open when the receiving node stopped. The observer withheld the response from the node. After restart and replay, both network ledgers still showed a pending job and zero posted credits. The node journal had no saved response. The observer recorded exactly one request, matched its canonical hash against the journal and read 345 input and 7 output tokens from the real `qwen3.5:9b` response.
