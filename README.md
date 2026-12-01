@@ -276,6 +276,14 @@ python -m open_roundtable.data runtime/directory share-public https://peer-b.exa
 
 Use the hash from the directory review for `DIRECTORY_HASH`. Run the consumer's discovery command again to see B. To withdraw this listing, run `python -m open_roundtable.data runtime/directory share-public https://peer-b.example/node --off` on the directory host. The consumer's next discovery refresh removes B from this directory snapshot.
 
+After a consultation, A can export its statement with `python -m examples.peer_node runtime/consumer statement B A-to-B.json --read-only`. On B, run `python -m examples.peer_node runtime/provider statement A B-to-A.json --read-only`. Bring those two files to a reviewer with the source checkout and run:
+
+```sh
+python -m examples.compare_statements A-to-B.json B-to-A.json --list-matched
+```
+
+The reviewer needs only the two statements. The first file supplies the local perspective for differences. Check that the consultation's job ID appears in `matched_jobs`; two empty statements also compare equal. This compares the supplied files and does not authenticate their origin.
+
 ### Keep a private preference and publish a service notice
 
 From the repository root, create two UTF-8 JSON files. In `preference.json`, save `[{"source":"profile","body":"I prefer morning meetings."}]`. In `notice.json`, save `[{"source":"https://example.org/hours","body":"Office hours start at 9."}]`. The HTTPS address identifies the notice. Importing the file reads its contents from disk.
