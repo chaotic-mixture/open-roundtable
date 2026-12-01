@@ -282,7 +282,7 @@ After a consultation, A can export its statement with `python -m examples.peer_n
 python -m examples.compare_statements A-to-B.json B-to-A.json --list-matched
 ```
 
-The reviewer needs only the two statements. The first file supplies the local perspective for differences. Check that the consultation's job ID appears in `matched_jobs`; two empty statements also compare equal. This compares the supplied files and does not authenticate their origin.
+The reviewer needs only the two statements. The first file supplies the local perspective for differences. For an automated acceptance check, pass `--require-job JOB_ID` with the consultation's 64-character ID. Exit status 0 requires a matching settled receipt for that job and agreement across the two statements. Empty statements therefore fail this check. The JSON field `required_job.matched` gives the result for that specific job. This compares the supplied files and does not authenticate their origin.
 
 ### Keep a private preference and publish a service notice
 
