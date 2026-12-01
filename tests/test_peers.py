@@ -11,7 +11,9 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlencode
 
+from examples.audit_peer_traffic import audit as audit_local_traffic
 from examples.peer_node import confirms_public_record, deliver, discover, digest, ledger, resume, send, set_permission, validate_receipt
 from examples.two_node_demo import SOURCE, audit, cli, run, start
 from examples.rule_discovery import reconcile_dispatch
@@ -733,6 +735,12 @@ class PeerRecoveryTests(unittest.TestCase):
                 with directory:
                     nested = json.dumps({'record': json.dumps({'note': body})})
                     injected = directory.execute("INSERT INTO traffic(direction,route,body) VALUES('send','/check',?)", (nested,)).lastrowid
+                with self.assertRaisesRegex(ValueError, 'private marker'):
+                    audit(folder)
+                with directory:
+                    route = '/record?' + urlencode({'source': body})
+                    directory.execute("UPDATE traffic SET route=?, body='{}' WHERE rowid=?", (route, injected))
+                self.assertEqual(audit_local_traffic(folder/'directory')['matching_rows'], 1)
                 with self.assertRaisesRegex(ValueError, 'private marker'):
                     audit(folder)
                 with directory:

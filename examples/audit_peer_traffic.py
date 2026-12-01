@@ -4,6 +4,7 @@ from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
+from urllib.parse import parse_qsl
 
 
 def evidence_strings(value):
@@ -24,6 +25,16 @@ def evidence_strings(value):
             yield from evidence_strings(item)
 
 
+def traffic_strings(row):
+    yield from evidence_strings(row)
+    route = row[1]
+    if isinstance(route, str):
+        query = route.partition('?')[2].partition('#')[0]
+        for name, value in parse_qsl(query, keep_blank_values=True):
+            yield name
+            yield from evidence_strings(value)
+
+
 def audit(root):
     def open_store(filename):
         return sqlite3.connect((root / filename).resolve().as_uri() + '?mode=ro', uri=True)
@@ -36,7 +47,7 @@ def audit(root):
     with closing(open_store('network.sqlite3')) as network:
         for row in network.execute('SELECT direction, route, body FROM traffic'):
             rows += 1
-            if any(marker in field for field in evidence_strings(row) for marker in markers):
+            if any(marker in field for field in traffic_strings(row) for marker in markers):
                 hits += 1
     if not rows:
         raise ValueError('no recorded traffic to check')

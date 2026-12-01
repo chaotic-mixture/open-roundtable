@@ -11,7 +11,7 @@ import time
 import uuid
 from urllib.parse import urlencode
 
-from examples.audit_peer_traffic import evidence_strings
+from examples.audit_peer_traffic import evidence_strings, traffic_strings
 from examples.peer_node import packed,digest,verify_offer
 from open_roundtable.data import initialize, ingest, catalog, share_public
 
@@ -161,7 +161,9 @@ def audit(folder):
             discovery_routes.add(receipts[0][0])
         require(len(discovery_routes) == 1, 'nodes used different discovery endpoints')
         traffic += directory_traffic
-    wire = set(evidence_strings([traffic, calls, charges, shared, catalog(b), directory_snapshot]))
+    wire = set(evidence_strings([calls, charges, shared, catalog(b), directory_snapshot]))
+    for row in traffic:
+        wire.update(traffic_strings(row))
     marker_roots = [a, b]
     if fault.get('directory_private_control'):
         marker_roots.append(directory)
