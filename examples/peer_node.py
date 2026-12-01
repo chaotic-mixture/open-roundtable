@@ -1036,6 +1036,7 @@ if __name__=='__main__':
     commands.add_parser('quality').add_argument('provider')
     dispatch = commands.add_parser('dispatch-status', help='read model attempt states from a local job journal')
     dispatch.add_argument('job')
+    dispatch.add_argument('--usage', action='store_true', help='include token counts reported in saved model responses')
     dispatch.add_argument('--checkpoint', action='store_true', help='also check for a saved consultation receipt for this job')
     access = commands.add_parser('permission')
     access.add_argument('peer')
@@ -1073,7 +1074,8 @@ if __name__=='__main__':
                                         (args.job,)).fetchone() if 'peer_receipt' in tables else None
                 no_plan = None
                 if 'attempts' in tables:
-                    rows = journal.execute('SELECT status,response IS NOT NULL FROM attempts ORDER BY id').fetchall()
+                    columns = 'status,response' if args.usage else 'status,response IS NOT NULL'
+                    rows = journal.execute(f'SELECT {columns} FROM attempts ORDER BY id').fetchall()
                 elif saved:
                     receipt = json.loads(saved[0])
                     outcome = receipt.get('outcome') if isinstance(receipt, dict) else None
@@ -1095,6 +1097,12 @@ if __name__=='__main__':
                 else:
                     parser.error('missing model dispatch journal')
                 report = dict(job=args.job, attempts=[dict(status=s, has_response=bool(r)) for s,r in rows])
+                if args.usage:
+                    for attempt, (_, raw) in zip(report['attempts'], rows):
+                        response = json.loads(raw) if raw is not None else {}
+                        for name, field in [('input_tokens', 'prompt_eval_count'), ('output_tokens', 'eval_count')]:
+                            count = response.get(field) if isinstance(response, dict) else None
+                            attempt[name] = count if type(count) is int and count >= 0 else None
                 if args.checkpoint:
                     report['has_consultation_receipt'] = bool(saved)
                     if no_plan is not None:

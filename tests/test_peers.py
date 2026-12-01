@@ -202,6 +202,9 @@ class PeerRecoveryTests(unittest.TestCase):
             self.assertEqual(json.loads(cli(b, 'dispatch-status', key).stdout),
                              dict(job=key, attempts=[dict(status='dispatching', has_response=False)]))
             self.assertFalse(json.loads(cli(b, 'dispatch-status', key, '--checkpoint').stdout)['has_consultation_receipt'])
+            usage = json.loads(cli(b, 'dispatch-status', key, '--usage').stdout)
+            self.assertEqual(usage['attempts'], [dict(status='dispatching', has_response=False,
+                                                       input_tokens=None, output_tokens=None)])
             with closing(sqlite3.connect(journal_uri, uri=True)) as journal:
                 self.assertEqual(journal.execute('SELECT status,response IS NOT NULL FROM attempts').fetchall(),
                                  [('dispatching', 0)])
