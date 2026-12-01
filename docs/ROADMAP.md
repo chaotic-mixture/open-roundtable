@@ -29,6 +29,12 @@ python -m examples.compare_statements reports/live-review/A-to-B.json reports/li
 
 Each export contained one entry. The independent comparison returned one matched job, zero differences and a positive match for the requested ID. Cross-host recovery and interruption during inference remain open.
 
+### Receiver interruption with independent model usage (2026-12-01)
+
+A loopback observer forwarded a synthetic scheduling request to Ollama and kept the upstream connection open when the receiving node stopped. The observer withheld the response from the node. After restart and replay, both network ledgers still showed a pending job and zero posted credits. The node journal had no saved response. The observer recorded exactly one request, matched its canonical hash against the journal and read 345 input and 7 output tokens from the real `qwen3.5:9b` response.
+
+To reproduce, start local Ollama on port 11434 with the model installed, set `ROUNDTABLE_INTERRUPTION_TEST_MODEL=qwen3.5:9b` in the test process environment and run `python -m unittest discover -s tests -p test_peers.py -k restart_after_model_dispatch -v`. The default test uses a fixture. This exercise covers a surviving observer on the same machine. It does not measure an upstream request cancelled on disconnect or a provider that loses its own usage record.
+
 ## 路线图
 
 路线可根据新证据调整，不把原型局限固化成愿景限制。

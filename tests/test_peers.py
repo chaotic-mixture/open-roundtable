@@ -1,6 +1,7 @@
 """Exercise discovery, lost receipt recovery and private-data boundaries over HTTP."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, ExitStack
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 import json
 import os
@@ -151,10 +152,24 @@ class PeerRecoveryTests(unittest.TestCase):
         release = threading.Event()
         calls = []
 
+        live_model = os.environ.get('ROUNDTABLE_INTERRUPTION_TEST_MODEL')
+        usage_records = []
+        observed = threading.Event()
+
         class Model(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = self.rfile.read(int(self.headers['Content-Length']))
                 calls.append((self.path, digest(json.loads(body))))
+                if live_model:
+                    with closing(HTTPConnection('127.0.0.1', 11434, timeout=300)) as upstream:
+                        upstream.request('POST', self.path, body, {'Content-Type': 'application/json'})
+                        started.set()
+                        response = upstream.getresponse()
+                        if response.status == 200:
+                            result = json.load(response)
+                            usage_records.append((result['prompt_eval_count'], result['eval_count']))
+                        observed.set()
+                    return
                 started.set()
                 release.wait(15)
 
@@ -166,7 +181,7 @@ class PeerRecoveryTests(unittest.TestCase):
             a, b = Path(tmp)/'A', Path(tmp)/'B'
             for root in (a,b):
                 initialize(root)
-                (root/'node.json').write_text(json.dumps(dict(name=root.name,model='fixture')))
+                (root/'node.json').write_text(json.dumps(dict(name=root.name,model=live_model or 'fixture')))
             spec = Path(__file__).resolve().parents[1]/'examples'/'consult_input.json'
             ingest(a,'public',[dict(source=SOURCE,body=spec.read_text(encoding='utf8'))])
             share_public(a,SOURCE,True)
@@ -210,6 +225,14 @@ class PeerRecoveryTests(unittest.TestCase):
                                  [('dispatching', 0)])
             inspected = json.loads(cli(b, 'dispatch-status', key, '--request-hash').stdout)
             self.assertEqual(calls, [('/api/chat', inspected['attempts'][0]['request_sha256'])])
+            if live_model:
+                self.assertTrue(observed.wait(300))
+                self.assertEqual(len(usage_records), 1)
+                input_tokens, output_tokens = usage_records[0]
+                self.assertGreater(input_tokens, 0)
+                self.assertGreater(output_tokens, 0)
+                print(json.dumps(dict(model=live_model, job=key, request_sha256=calls[0][1],
+                                      input_tokens=input_tokens, output_tokens=output_tokens)))
 
     def test_statement_readers_preserve_utf8_node_names_with_bom(self):
         from examples.statement_benchmark import scan_statement
