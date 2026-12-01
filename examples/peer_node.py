@@ -1037,6 +1037,7 @@ if __name__=='__main__':
     dispatch = commands.add_parser('dispatch-status', help='read model attempt states from a local job journal')
     dispatch.add_argument('job')
     dispatch.add_argument('--usage', action='store_true', help='include token counts reported in saved model responses')
+    dispatch.add_argument('--request-hash', action='store_true', help='include the canonical SHA-256 of each model request')
     dispatch.add_argument('--checkpoint', action='store_true', help='also check for a saved consultation receipt for this job')
     access = commands.add_parser('permission')
     access.add_argument('peer')
@@ -1097,6 +1098,10 @@ if __name__=='__main__':
                 else:
                     parser.error('missing model dispatch journal')
                 report = dict(job=args.job, attempts=[dict(status=s, has_response=bool(r)) for s,r in rows])
+                if args.request_hash and rows:
+                    requests = journal.execute('SELECT request FROM attempts ORDER BY id')
+                    for attempt, (raw_request,) in zip(report['attempts'], requests):
+                        attempt['request_sha256'] = digest(json.loads(raw_request))
                 if args.usage:
                     for attempt, (_, raw) in zip(report['attempts'], rows):
                         response = json.loads(raw) if raw is not None else {}

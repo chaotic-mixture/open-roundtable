@@ -201,6 +201,8 @@ Add `--checkpoint` to inspect the attempt and the consultation receipt in the sa
 
 Add `--usage` to show the input and output token counts from each saved model response. A null count means the journal lacks a usable measurement. A recorded zero is preserved. The command works offline and prints only the counts alongside each attempt's status and response flag.
 
+Use `--request-hash` to compare an attempt with a provider-side record of the request body. Both sides must hash the parsed JSON using the canonical serialization in `examples.peer_node.digest`. Identical requests share a hash, so use the provider's call records to establish how many times it received the request. A matching hash alone gives no token count.
+
 On the provider, keep the job journal (`JOB_ID.sqlite3`) and its matching `network.sqlite3` together in the node directory. With the services stopped, run `python -m examples.peer_node runtime/B dispatch-status JOB_ID --checkpoint`. For a saved `NO_PLAN` result, this command reads both files, checks the receipt against the original request and reports `no_plan.feasibility` and `no_plan.nodes`. A valid result has an empty `attempts` list and a saved receipt.
 
 | Feasibility | What to do next |

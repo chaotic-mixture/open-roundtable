@@ -153,8 +153,8 @@ class PeerRecoveryTests(unittest.TestCase):
 
         class Model(BaseHTTPRequestHandler):
             def do_POST(self):
-                self.rfile.read(int(self.headers['Content-Length']))
-                calls.append(self.path)
+                body = self.rfile.read(int(self.headers['Content-Length']))
+                calls.append((self.path, digest(json.loads(body))))
                 started.set()
                 release.wait(15)
 
@@ -208,7 +208,8 @@ class PeerRecoveryTests(unittest.TestCase):
             with closing(sqlite3.connect(journal_uri, uri=True)) as journal:
                 self.assertEqual(journal.execute('SELECT status,response IS NOT NULL FROM attempts').fetchall(),
                                  [('dispatching', 0)])
-            self.assertEqual(calls,['/api/chat'])
+            inspected = json.loads(cli(b, 'dispatch-status', key, '--request-hash').stdout)
+            self.assertEqual(calls, [('/api/chat', inspected['attempts'][0]['request_sha256'])])
 
     def test_statement_readers_preserve_utf8_node_names_with_bom(self):
         from examples.statement_benchmark import scan_statement
