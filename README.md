@@ -260,10 +260,10 @@ On the second machine run `python -m open_roundtable.data runtime/provider init`
 | Store | Contents of `node.json` |
 |---|---|
 | `runtime/consumer` | `{"name":"A","transport":"mtls","listen_address":"192.0.2.10","allowed_origins":["https://directory.example:8443","https://peer-b.example:8443"]}` |
-| `runtime/directory` | `{"name":"directory","transport":"mtls","listen_address":"192.0.2.10","allowed_origins":["https://peer-b.example:8443"]}` |
-| `runtime/provider` | `{"name":"B","model":"qwen3.5:9b","transport":"mtls","listen_address":"192.0.2.20","allowed_origins":[],"statement_partners":["A"]}` |
+| `runtime/directory` | `{"name":"directory","transport":"mtls","listen_address":"192.0.2.10","allowed_origins":["https://peer-a.example:8444","https://peer-b.example:8443"]}` |
+| `runtime/provider` | `{"name":"B","model":"qwen3.5:9b","transport":"mtls","listen_address":"192.0.2.20","allowed_origins":["https://directory.example:8443","https://peer-a.example:8444"],"statement_partners":["A"]}` |
 
-Install credentials for each identity in its own store. All three must trust the issuing CA. The directory certificate must cover `directory.example` and B's certificate must cover `peer-b.example`. B needs the configured model available locally. A initiates requests from the command line, so only the directory and B need listening ports for this trial. Each can use port 8443 on its respective machine.
+Install credentials for each identity in its own store. All three must trust the issuing CA. The directory certificate must cover `directory.example` and B's certificate must cover `peer-b.example`. A's certificate must cover `peer-a.example`. B needs the configured model available locally. A sends the consultation from the command line and serves the published topic to B. On the first machine, the directory listens on 8443 and A listens on 8444. On the second machine, B listens on 8443.
 
 Before starting B, run `python -m examples.peer_node runtime/provider check-listener --certificate-host peer-b.example` with its actual hostname. Repeat for the directory with its own store and hostname. This performs a mutual TLS handshake entirely in memory using the installed credentials. It checks the certificate chain, both TLS roles, the hostname and the configured node name. A mismatch exits with an error before any network connection.
 
@@ -312,7 +312,24 @@ python -m open_roundtable.data runtime/directory share-public https://peer-b.exa
 
 Use the hash from the directory review for `DIRECTORY_HASH`. Run the consumer's discovery command again to see B. To withdraw this listing, run `python -m open_roundtable.data runtime/directory share-public https://peer-b.example/node --off` on the directory host. The consumer's next discovery refresh removes B from this directory snapshot.
 
-For a consultation, keep B's listing published. Start A's listener on the consumer host and repeat the registration, import and publication steps for A using A's own hostname and certificate. Allow A's origin on B and the directory, and allow B's origin on A. On B, discover A through the directory and grant A one consultation:
+For a consultation, keep B's listing published. Start A's listener in a separate terminal on the first machine:
+
+```sh
+python -m examples.peer_node runtime/consumer serve 8444
+```
+
+On that machine, publish A's registration using the following commands. Substitute each hash from the immediately preceding review.
+
+```sh
+python -m examples.peer_node runtime/consumer register https://peer-a.example/node https://peer-a.example:8444
+python -m open_roundtable.data runtime/consumer review-public https://peer-a.example/node
+python -m open_roundtable.data runtime/consumer share-public https://peer-a.example/node --if-sha256 CONSUMER_HASH
+python -m examples.peer_node runtime/directory import-registration A https://peer-a.example/node https://peer-a.example:8444
+python -m open_roundtable.data runtime/directory review-public https://peer-a.example/node
+python -m open_roundtable.data runtime/directory share-public https://peer-a.example/node --if-sha256 DIRECTORY_A_HASH
+```
+
+On B, discover A through the directory and grant A one consultation:
 
 ```sh
 python -m examples.peer_node runtime/provider discover https://directory.example:8443 --directory-name directory
