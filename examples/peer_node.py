@@ -1014,7 +1014,9 @@ if __name__=='__main__':
     match.add_argument('--allow-tag',action='append',help='only consider this declared operation tag; repeat for alternatives')
     match.add_argument('--model', default='qwen3.5:9b')
     commands.add_parser('resume')
-    commands.add_parser('account')
+    archive_options = argparse.ArgumentParser(add_help=False)
+    archive_options.add_argument('--read-only', action='store_true', help='open an existing ledger without initializing or migrating it')
+    commands.add_parser('account', parents=[archive_options])
     admission_parser = commands.add_parser('admission')
     admission_parser.add_argument('partner')
     admission_parser.add_argument('--search-nodes', type=int, help='check eligibility for this exact search budget')
@@ -1022,8 +1024,7 @@ if __name__=='__main__':
     online.add_argument('partner')
     online.add_argument('--list-matched', action='store_true', help='include confirmed job IDs')
     for action in ('statement','reconcile'):
-        report = commands.add_parser(action)
-        report.add_argument('--read-only', action='store_true', help='open an existing ledger without initializing or migrating it')
+        report = commands.add_parser(action, parents=[archive_options])
         if action == 'reconcile':
             report.add_argument('--list-matched', action='store_true', help='include confirmed job IDs')
         report.add_argument('partner')
@@ -1157,7 +1158,10 @@ if __name__=='__main__':
                 except (OSError, HTTPException, ValueError) as error:
                     parser.error(f'Cannot complete online reconciliation: {error}')
             elif args.action == 'account':
-                result = service_account(args.directory, db)
+                try:
+                    result = service_account(args.directory, db)
+                except (sqlite3.Error, OSError, ValueError, KeyError, TypeError) as error:
+                    parser.error(f'Cannot read local account: {error}')
             elif args.action == 'permission':
                 result = set_permission(db, args.peer, args.mode == 'allow', args.remaining)
             elif args.action == 'permission-status':

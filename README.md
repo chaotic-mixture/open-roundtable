@@ -183,7 +183,7 @@ For a single settled job with matching receipts, expect `{"matched": 1, "differe
 
 Add `--list-matched` to `reconcile` or `reconcile-online` to see which job IDs have matching settled receipts on both sides. Look for your job in `matched_jobs`, including when its recorded charge is zero. Pending or differing jobs appear under `differences` with a reason.
 
-For an archived node directory, add `--read-only` to `statement` or offline `reconcile`. This opens the existing network ledger with SQLite write access disabled and skips schema initialization. The directory must contain its node configuration and a ledger with the jobs table. Export the statement to a fresh file in a writable location.
+For an archived node directory, add `--read-only` to `account`, `statement` or offline `reconcile`. For example, `python -m examples.peer_node runtime/A account --read-only` reports A's contributed and consumed credits and its pending jobs. These commands open the existing network ledger with SQLite write access disabled and skip schema initialization. The directory must contain its node configuration and a ledger with the jobs table. Export the statement to a fresh file in a writable location.
 
 When both nodes record a settled job but disagree on its provider, credits or receipt hash, the difference includes a `changes` object. Each differing field shows its `local` and `partner` values. For example, `"credits": {"local": 1, "partner": 2}` means the partner recorded one more credit for that job.
 

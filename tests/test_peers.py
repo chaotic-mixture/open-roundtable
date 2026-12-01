@@ -255,6 +255,9 @@ class PeerRecoveryTests(unittest.TestCase):
             result = cli(base/'圆桌', 'reconcile', 'Council', str(statement), '--list-matched', '--read-only')
             self.assertEqual(json.loads(result.stdout), dict(matched=1, differences=[], matched_jobs=[key]))
             for name, contents in before.items():
+                account = json.loads(cli(base/name, 'account', '--read-only').stdout)
+                expected = (2, 0) if name == 'Council' else (0, 2)
+                self.assertEqual((account['contributed'], account['consumed']), expected)
                 self.assertEqual((base/name/'network.sqlite3').read_bytes(), contents)
 
     def test_settled_statement_differences_name_changed_fields(self):
