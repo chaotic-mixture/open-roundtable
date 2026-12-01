@@ -296,6 +296,18 @@ python -m open_roundtable.data runtime/consumer share-public https://peer-a.exam
 python -m examples.peer_node runtime/consumer send B https://peer-a.example/topics/weekend
 ```
 
+#### Exercise receipt recovery across the two machines
+
+For a dedicated recovery trial, use fresh trial stores and start B with the following command **in place of its normal listener** before the first send. Complete the same registration, grant and publication steps above. This listener deliberately exits when it handles the consultation.
+
+```sh
+python -m examples.peer_node runtime/provider serve 8443 --interrupt-before-receipt
+```
+
+Send the published topic once from A. Expect A's send to fail and B's listener to exit with status 76. On A, run `python -m examples.peer_node runtime/consumer account --read-only` and save the job ID from `pending_jobs`. On B, run `python -m examples.peer_node runtime/provider dispatch-status JOB_ID --checkpoint --usage`. For this interruption window, expect a saved model response and a saved consultation receipt, with the network job still pending. Keep the original topic shared.
+
+Restart B on the same address and port using `python -m examples.peer_node runtime/provider serve 8443`. On A, run `python -m examples.peer_node runtime/consumer resume` twice. The first run should report `received` for the saved job ID and the second should return `{}`. On B, repeat the dispatch-status check and compare the number of attempts and token counts with the pre-restart observation. For the single synthetic consultation, A's account should now show two consumed credits and B's two contributed credits.
+
 After a consultation, A can export its statement with `python -m examples.peer_node runtime/consumer statement B A-to-B.json --read-only`. On B, run `python -m examples.peer_node runtime/provider statement A B-to-A.json --read-only`. Bring those two files to a reviewer with the source checkout and run:
 
 ```sh
