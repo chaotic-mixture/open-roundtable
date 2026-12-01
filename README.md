@@ -318,6 +318,8 @@ The reviewer needs only the two statements. The first file supplies the local pe
 
 For the two-credit recovery trial, add `--expect-credits 2` alongside `--require-job JOB_ID`. The report shows the expected charge and the charge confirmed by both statements. An agreed charge of a different amount returns exit status 1. A pending or missing job has a null confirmed charge.
 
+Add `--expect-provider B` to verify that both statements credit B with providing the required job. The provider check works with either file order. A different provider yields exit status 1 even when the amount matches.
+
 ### Keep a private preference and publish a service notice
 
 From the repository root, create two UTF-8 JSON files. In `preference.json`, save `[{"source":"profile","body":"I prefer morning meetings."}]`. In `notice.json`, save `[{"source":"https://example.org/hours","body":"Office hours start at 9."}]`. The HTTPS address identifies the notice. Importing the file reads its contents from disk.
