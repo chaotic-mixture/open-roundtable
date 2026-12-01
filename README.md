@@ -352,6 +352,8 @@ For the two-credit recovery trial, add `--expect-credits 2` alongside `--require
 
 Add `--expect-provider B` to verify that both statements credit B with providing the required job. The provider check works with either file order. A different provider yields exit status 1 even when the amount matches.
 
+For a privacy check, seed each fresh trial store with its own distinctive synthetic private record before sending the topic. After replay, each operator runs `python -m examples.audit_peer_traffic STORE` locally, using the consumer, provider or directory store as appropriate. Exchange the three count reports. Exit status 0 means the recorded routes, directions and message bodies contained zero matches for that store's private sources and bodies, including fields in nested JSON. Status 1 reports matching rows, and missing controls or empty traffic fail the check. The report covers the local application log and only the controls installed on that node.
+
 ### Keep a private preference and publish a service notice
 
 From the repository root, create two UTF-8 JSON files. In `preference.json`, save `[{"source":"profile","body":"I prefer morning meetings."}]`. In `notice.json`, save `[{"source":"https://example.org/hours","body":"Office hours start at 9."}]`. The HTTPS address identifies the notice. Importing the file reads its contents from disk.

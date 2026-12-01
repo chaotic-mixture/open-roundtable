@@ -11,29 +11,12 @@ import time
 import uuid
 from urllib.parse import urlencode
 
+from examples.audit_peer_traffic import evidence_strings
 from examples.peer_node import packed,digest,verify_offer
 from open_roundtable.data import initialize, ingest, catalog, share_public
 
 
 SOURCE='https://roundtable.example/topics/weekend'
-
-
-def evidence_strings(value):
-    if isinstance(value, str):
-        yield value
-        if value.lstrip().startswith(('{', '[', '"')):
-            try:
-                decoded = json.loads(value)
-            except ValueError:
-                return
-            yield from evidence_strings(decoded)
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            yield key
-            yield from evidence_strings(item)
-    elif isinstance(value, (tuple, list)):
-        for item in value:
-            yield from evidence_strings(item)
 
 
 def cli(root,*args,ok=True):
