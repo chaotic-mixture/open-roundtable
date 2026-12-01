@@ -1,5 +1,5 @@
 """Exercise discovery, lost receipt recovery and private-data boundaries over HTTP."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing, ExitStack
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
@@ -153,22 +153,25 @@ class PeerRecoveryTests(unittest.TestCase):
         calls = []
 
         live_model = os.environ.get('ROUNDTABLE_INTERRUPTION_TEST_MODEL')
-        usage_records = []
-        observed = threading.Event()
+        observed_usage = Future()
 
         class Model(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = self.rfile.read(int(self.headers['Content-Length']))
                 calls.append((self.path, digest(json.loads(body))))
                 if live_model:
-                    with closing(HTTPConnection('127.0.0.1', 11434, timeout=300)) as upstream:
-                        upstream.request('POST', self.path, body, {'Content-Type': 'application/json'})
-                        started.set()
-                        response = upstream.getresponse()
-                        if response.status == 200:
+                    try:
+                        with closing(HTTPConnection('127.0.0.1', 11434, timeout=300)) as upstream:
+                            upstream.request('POST', self.path, body, {'Content-Type': 'application/json'})
+                            started.set()
+                            response = upstream.getresponse()
+                            if response.status != 200:
+                                raise RuntimeError(f'Ollama returned HTTP {response.status}: {response.reason}')
                             result = json.load(response)
-                            usage_records.append((result['prompt_eval_count'], result['eval_count']))
-                        observed.set()
+                            observed_usage.set_result((result['prompt_eval_count'], result['eval_count']))
+                    except Exception as error:
+                        observed_usage.set_exception(error)
+                        started.set()
                     return
                 started.set()
                 release.wait(15)
@@ -194,6 +197,8 @@ class PeerRecoveryTests(unittest.TestCase):
                         set_permission(db,peer,True,1)
                 sent = pool.submit(cli,a,'send','B',SOURCE,ok=False)
                 self.assertTrue(started.wait(10))
+                if live_model and observed_usage.done():
+                    observed_usage.result()
                 receiver.terminate()
                 receiver.wait(timeout=10)
                 self.assertNotEqual(sent.result(timeout=10).returncode,0)
@@ -226,9 +231,7 @@ class PeerRecoveryTests(unittest.TestCase):
             inspected = json.loads(cli(b, 'dispatch-status', key, '--request-hash').stdout)
             self.assertEqual(calls, [('/api/chat', inspected['attempts'][0]['request_sha256'])])
             if live_model:
-                self.assertTrue(observed.wait(300))
-                self.assertEqual(len(usage_records), 1)
-                input_tokens, output_tokens = usage_records[0]
+                input_tokens, output_tokens = observed_usage.result(timeout=300)
                 self.assertGreater(input_tokens, 0)
                 self.assertGreater(output_tokens, 0)
                 print(json.dumps(dict(model=live_model, job=key, request_sha256=calls[0][1],
