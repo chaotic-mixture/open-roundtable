@@ -20,6 +20,12 @@ Reproduce with `python tests/verify_snapshot.py reports/check-4c2e1b1 --revision
 
 At commit `53f2cf0`, all 133 tests passed in the extracted 89-file snapshot with OpenSSL enabled. Separate peer tests replayed a budget-limited unknown result and a proven weekly worker capacity failure, both at zero charge. SQLite readback and the same-machine registration exercise passed. Reproduce with `python tests/verify_snapshot.py reports/check-53f2cf0 --revision 53f2cf0 --openssl openssl` using a fresh directory. The ZIP SHA-256 was `3d73ce3f04f7b0b1db6ad99914f05dcc8642077304d6f8488e2c53b9210cbb35`.
 
+### Independent statement review snapshot (2026-12-01)
+
+Commit `3d90010` exported 94 files matching the Git inventory. All 145 tests passed from the extracted tree with OpenSSL enabled. The recovery test used two loopback nodes and a fixture model. The independent reviewer checked the recovered job ID, provider B and two settled credits against both exported statements. SQLite readback and directory publication, withdrawal and republication also passed.
+
+Reproduce with `python tests/verify_snapshot.py reports/check-3d90010 --revision 3d90010 --openssl openssl` in a fresh output directory. The ZIP SHA-256 was `cef8bb2ea7dc5f9053a12fa2149b81c151eeff5300e7d894656ee310475c8872`. This run checked archive membership against Git. Separate file approval and cross-host recovery remain open.
+
 ## Review the candidate files
 
 The post-v0.0.6 snapshot at `d3e2d72` contained 92 files matching the Git inventory (ZIP SHA-256 `4904ac2b636675e63011f81aed21a90e3704628433fa1d0e5350b053f31b2041`). All 139 tests passed in the extracted tree with OpenSSL enabled. Independent SQLite readback and loopback node publication, withdrawal and republication also passed. Running `python -m examples.summarize_detection examples/paired_601_metrics.csv` there reproduced two resolved panel decisions and one paused decision. Reproduce the snapshot with `python tests/verify_snapshot.py reports/check-d3e2d72 --revision d3e2d72 --openssl openssl`. This check used the commit inventory without a separately approved path list.
