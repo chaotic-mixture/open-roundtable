@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import shutil
 import ssl
+import subprocess
+import sys
 import tempfile
 import unittest
 from urllib.error import HTTPError, URLError
@@ -228,6 +230,15 @@ class PeerTLSTests(unittest.TestCase):
                              dict(matched=1,differences=[]))
             listed = json.loads(cli(folder/'A','reconcile-online','B','--list-matched').stdout)
             self.assertEqual(listed, dict(matched=1, matched_jobs=[receipt['id']], differences=[]))
+            statements = []
+            for node, partner in [('A', 'B'), ('B', 'A')]:
+                path = base/f'{node}-to-{partner}.json'
+                cli(folder/node, 'statement', partner, str(path), '--read-only')
+                statements.append(str(path))
+            review = subprocess.run([sys.executable, '-m', 'examples.compare_statements', *statements,
+                                     '--require-job', receipt['id']], capture_output=True, check=True, timeout=30)
+            self.assertEqual(json.loads(review.stdout), dict(matched=1, differences=[],
+                             required_job=dict(job=receipt['id'], matched=True)))
             with closing(ledger(folder/'A')) as db:
                 with self.assertRaises(HTTPError) as denied:
                     transfer(db,f'https://127.0.0.1:{new_port}/statement',dict(sender='C'),peer_name='B')
