@@ -236,9 +236,12 @@ class PeerTLSTests(unittest.TestCase):
                 cli(folder/node, 'statement', partner, str(path), '--read-only')
                 statements.append(str(path))
             review = subprocess.run([sys.executable, '-m', 'examples.compare_statements', *statements,
-                                     '--require-job', receipt['id']], capture_output=True, check=True, timeout=30)
+                                     '--require-job', receipt['id'], '--expect-credits', '2', '--expect-provider', 'B'],
+                                    capture_output=True, check=True, timeout=30)
             self.assertEqual(json.loads(review.stdout), dict(matched=1, differences=[],
-                             required_job=dict(job=receipt['id'], matched=True)))
+                             required_job=dict(job=receipt['id'], matched=True,
+                                               expected_credits=2, settled_credits=2, credits_match=True,
+                                               expected_provider='B', settled_provider='B', provider_match=True)))
             with closing(ledger(folder/'A')) as db:
                 with self.assertRaises(HTTPError) as denied:
                     transfer(db,f'https://127.0.0.1:{new_port}/statement',dict(sender='C'),peer_name='B')
