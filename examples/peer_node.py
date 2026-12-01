@@ -992,6 +992,9 @@ if __name__=='__main__':
     registration = commands.add_parser('register')
     registration.add_argument('source')
     registration.add_argument('url')
+    draft = commands.add_parser('draft-repair', help='validate and store a scheduling request for public review')
+    draft.add_argument('source')
+    draft.add_argument('file', type=Path)
     imported = commands.add_parser('import-registration')
     imported.add_argument('name')
     imported.add_argument('source')
@@ -1129,6 +1132,15 @@ if __name__=='__main__':
         with closing(connection) as db:
             if args.action == 'register':
                 result = register(args.directory, args.source, args.url)
+            elif args.action == 'draft-repair':
+                try:
+                    https_url(args.source)
+                    spec = json.loads(args.file.read_bytes())
+                    validate_roster(spec)
+                    ingest(args.directory, 'public', [dict(source=args.source, body=packed(spec).decode())])
+                    result = dict(source=args.source, sha256=digest(spec))
+                except (ValueError, OSError) as error:
+                    parser.error(str(error))
             elif args.action == 'import-registration':
                 result = import_registration(args.directory, db, args.name, args.source, args.url)
             elif args.action == 'offer':

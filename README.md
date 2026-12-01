@@ -280,6 +280,22 @@ python -m open_roundtable.data runtime/directory share-public https://peer-b.exa
 
 Use the hash from the directory review for `DIRECTORY_HASH`. Run the consumer's discovery command again to see B. To withdraw this listing, run `python -m open_roundtable.data runtime/directory share-public https://peer-b.example/node --off` on the directory host. The consumer's next discovery refresh removes B from this directory snapshot.
 
+For a consultation, keep B's listing published. Start A's listener on the consumer host and repeat the registration, import and publication steps for A using A's own hostname and certificate. Allow A's origin on B and the directory, and allow B's origin on A. On B, discover A through the directory and grant A one consultation:
+
+```sh
+python -m examples.peer_node runtime/provider discover https://directory.example:8443 --directory-name directory
+python -m examples.peer_node runtime/provider permission A allow --remaining 1
+```
+
+With local Ollama ready on B and B discovered on A, prepare the synthetic English request on A. Review its contents and substitute the reviewed hash for `TOPIC_HASH` before sharing:
+
+```sh
+python -m examples.peer_node runtime/consumer draft-repair https://peer-a.example/topics/weekend examples/consult_input.en.json
+python -m open_roundtable.data runtime/consumer review-public https://peer-a.example/topics/weekend
+python -m open_roundtable.data runtime/consumer share-public https://peer-a.example/topics/weekend --if-sha256 TOPIC_HASH
+python -m examples.peer_node runtime/consumer send B https://peer-a.example/topics/weekend
+```
+
 After a consultation, A can export its statement with `python -m examples.peer_node runtime/consumer statement B A-to-B.json --read-only`. On B, run `python -m examples.peer_node runtime/provider statement A B-to-A.json --read-only`. Bring those two files to a reviewer with the source checkout and run:
 
 ```sh
