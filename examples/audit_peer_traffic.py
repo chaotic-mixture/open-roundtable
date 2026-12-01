@@ -53,16 +53,26 @@ def traffic_strings(row):
             yield from evidence_strings(value)
 
 
-def audit(root):
-    def open_store(filename):
-        return sqlite3.connect((root / filename).resolve().as_uri() + '?mode=ro', uri=True)
+def private_markers(root):
+    path = (root / 'private.sqlite3').resolve().as_uri() + '?mode=ro'
+    with closing(sqlite3.connect(path, uri=True)) as private:
+        private.execute('BEGIN')
+        if private.execute('SELECT scope FROM metadata').fetchall() != [('private',)]:
+            raise ValueError('private control store identity mismatch')
+        if private.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
+            raise ValueError('private control store integrity check failed')
 
-    with closing(open_store('private.sqlite3')) as private:
         markers = {value for row in private.execute('SELECT source, body FROM records') for value in row}
     if not markers or not all(isinstance(value, str) and value for value in markers):
         raise ValueError('expected nonempty private controls in the trial store')
+    return markers
+
+
+def audit(root):
+    markers = private_markers(root)
     rows = hits = 0
-    with closing(open_store('network.sqlite3')) as network:
+    path = (root / 'network.sqlite3').resolve().as_uri() + '?mode=ro'
+    with closing(sqlite3.connect(path, uri=True)) as network:
         for row in network.execute('SELECT direction, route, body FROM traffic'):
             rows += 1
             if any(marker in field for field in traffic_strings(row) for marker in markers):

@@ -751,6 +751,15 @@ class PeerRecoveryTests(unittest.TestCase):
                     audit(folder)
                 with directory:
                     directory.execute("UPDATE traffic SET route='/nodes' WHERE route='/missing'")
+            with closing(sqlite3.connect(folder/'directory'/'private.sqlite3')) as private:
+                with private:
+                    private.execute("UPDATE metadata SET scope='public'")
+                with self.assertRaisesRegex(ValueError, 'store identity mismatch'):
+                    audit_local_traffic(folder/'directory')
+                with self.assertRaisesRegex(ValueError, 'store identity mismatch'):
+                    audit(folder)
+                with private:
+                    private.execute("UPDATE metadata SET scope='private'")
             self.assertEqual(result, audit(folder))
             with closing(sqlite3.connect(folder / 'A' / 'network.sqlite3')) as network, network:
                 resend, route = network.execute("SELECT rowid,route FROM traffic WHERE direction='send' AND route LIKE '%/consult' ORDER BY rowid DESC LIMIT 1").fetchone()

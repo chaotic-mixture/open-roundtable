@@ -10,7 +10,7 @@ import sys
 import time
 from urllib.parse import urlencode
 
-from examples.audit_peer_traffic import evidence_strings, seed_control, traffic_strings
+from examples.audit_peer_traffic import evidence_strings, private_markers, seed_control, traffic_strings
 from examples.peer_node import packed,digest,verify_offer
 from open_roundtable.data import initialize, ingest, catalog, share_public
 
@@ -167,10 +167,8 @@ def audit(folder):
     if fault.get('directory_private_control'):
         marker_roots.append(directory)
     for root in marker_roots:
-        markers=read(root,'private.sqlite3','SELECT source,body FROM records')
-        require(bool(markers),'missing private control')
-        for source,value in markers:
-            require(not any(source in field or value in field for field in wire), 'private marker crossed boundary')
+        for marker in private_markers(root):
+            require(not any(marker in field for field in wire), 'private marker crossed boundary')
     require(type(fault['exit']) is int and type(fault['receiver_credits']) is int
             and (fault['exit'],fault['receiver_credits']) in ((75,2),(76,0)) and fault['sender_receipt'] is None
             and fault['before_pid']!=fault['after_pid'],'restart checkpoint')
