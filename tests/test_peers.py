@@ -727,8 +727,12 @@ class PeerRecoveryTests(unittest.TestCase):
                 for value in (source, body):
                     self.assertNotIn(value.encode(), requests[0][1])
             with closing(sqlite3.connect(folder/'directory'/'network.sqlite3')) as directory:
+                body = 'private "夜班" marker'
+                with closing(sqlite3.connect(folder/'directory'/'private.sqlite3')) as private, private:
+                    private.execute('UPDATE records SET body=? WHERE source=?', (body, source))
                 with directory:
-                    injected = directory.execute("INSERT INTO traffic(direction,route,body) VALUES('send','/check',?)", (body,)).lastrowid
+                    nested = json.dumps({'record': json.dumps({'note': body})})
+                    injected = directory.execute("INSERT INTO traffic(direction,route,body) VALUES('send','/check',?)", (nested,)).lastrowid
                 with self.assertRaisesRegex(ValueError, 'private marker'):
                     audit(folder)
                 with directory:

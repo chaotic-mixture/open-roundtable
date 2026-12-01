@@ -18,6 +18,24 @@ from open_roundtable.data import initialize, ingest, catalog, share_public
 SOURCE='https://roundtable.example/topics/weekend'
 
 
+def evidence_strings(value):
+    if isinstance(value, str):
+        yield value
+        if value.lstrip().startswith(('{', '[', '"')):
+            try:
+                decoded = json.loads(value)
+            except ValueError:
+                return
+            yield from evidence_strings(decoded)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from evidence_strings(item)
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            yield from evidence_strings(item)
+
+
 def cli(root,*args,ok=True):
     return subprocess.run([sys.executable,'-m','examples.peer_node',str(root),*args],
                           capture_output=True,timeout=320,check=ok)
@@ -160,7 +178,7 @@ def audit(folder):
             discovery_routes.add(receipts[0][0])
         require(len(discovery_routes) == 1, 'nodes used different discovery endpoints')
         traffic += directory_traffic
-    wire=packed([traffic,calls,charges,shared,catalog(b),directory_snapshot])
+    wire = set(evidence_strings([traffic, calls, charges, shared, catalog(b), directory_snapshot]))
     marker_roots = [a, b]
     if fault.get('directory_private_control'):
         marker_roots.append(directory)
@@ -168,7 +186,7 @@ def audit(folder):
         markers=read(root,'private.sqlite3','SELECT source,body FROM records')
         require(bool(markers),'missing private control')
         for source,value in markers:
-            require(source.encode() not in wire and value.encode() not in wire,'private marker crossed boundary')
+            require(not any(source in field or value in field for field in wire), 'private marker crossed boundary')
     require(type(fault['exit']) is int and type(fault['receiver_credits']) is int
             and (fault['exit'],fault['receiver_credits']) in ((75,2),(76,0)) and fault['sender_receipt'] is None
             and fault['before_pid']!=fault['after_pid'],'restart checkpoint')
