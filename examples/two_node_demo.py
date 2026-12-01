@@ -8,10 +8,9 @@ import tempfile
 import subprocess
 import sys
 import time
-import uuid
 from urllib.parse import urlencode
 
-from examples.audit_peer_traffic import evidence_strings, traffic_strings
+from examples.audit_peer_traffic import evidence_strings, seed_control, traffic_strings
 from examples.peer_node import packed,digest,verify_offer
 from open_roundtable.data import initialize, ingest, catalog, share_public
 
@@ -195,14 +194,14 @@ def run(folder,model,fault='after-commit', *, credentials=None, bind_offer=False
         scheme = 'https' if credentials else 'http'
         directory = folder/'directory'
         initialize(directory)
-        ingest(directory,'private',[dict(source='private-key-'+uuid.uuid4().hex,body='secret-'+uuid.uuid4().hex)])
+        seed_control(directory)
         directory_config = dict(name='directory')
         if credentials:
             directory_config.update(transport='mtls', credentials=str((credentials/'directory').resolve()))
         (directory/'node.json').write_bytes(packed(directory_config))
         for name,root in [('A',a),('B',b)]:
             initialize(root)
-            ingest(root,'private',[dict(source='private-key-'+uuid.uuid4().hex,body='secret-'+uuid.uuid4().hex)])
+            seed_control(root)
             config = dict(name=name,model=model)
             if credentials:
                 config.update(transport='mtls', credentials=str((credentials/name).resolve()))

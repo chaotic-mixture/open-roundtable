@@ -4,8 +4,26 @@ from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
+import re
+import uuid
 from urllib.parse import parse_qsl
 
+from open_roundtable.data import connect
+
+
+def seed_control(root):
+    """Install one synthetic control in a fresh private store, including on concurrent retries."""
+    with closing(connect(root, 'private')) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        records = db.execute('SELECT source, body FROM records LIMIT 2').fetchall()
+        if not records:
+            db.execute('INSERT INTO records(source,body) VALUES (?,?)',
+                       ('private-key-' + uuid.uuid4().hex, 'secret-' + uuid.uuid4().hex))
+            return {'control_created': True}
+        if (len(records) == 1 and re.fullmatch(r'private-key-[0-9a-f]{32}', records[0][0])
+                and re.fullmatch(r'secret-[0-9a-f]{32}', records[0][1])):
+            return {'control_created': False}
+        raise ValueError('seed controls in a fresh trial store')
 
 def evidence_strings(value):
     if isinstance(value, str):
@@ -57,10 +75,11 @@ def audit(root):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
+    parser.add_argument('--seed-control', action='store_true', help='initialize a synthetic private control before the trial')
     args = parser.parse_args()
     try:
-        result = audit(args.directory)
+        result = seed_control(args.directory) if args.seed_control else audit(args.directory)
     except (ValueError, sqlite3.Error) as error:
         parser.error(str(error))
     print(json.dumps(result))
-    raise SystemExit(int(result['matching_rows'] > 0))
+    raise SystemExit(int(result.get('matching_rows', 0) > 0))
