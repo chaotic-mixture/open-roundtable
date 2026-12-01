@@ -61,6 +61,23 @@ class PeerRecoveryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'receipt identity mismatch'):
                     reconcile_dispatch(db, source, ['B'])
 
+    def test_draft_repair_rejects_audit_operation_before_replacing_shared_topic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)/'A'
+            initialize(root)
+            fixture = Path(__file__).resolve().parents[1]/'examples'/'consult_input.en.json'
+            spec = json.loads(fixture.read_bytes())
+            draft = json.loads(cli(root, 'draft-repair', SOURCE, str(fixture)).stdout)
+            share_public(root, SOURCE, True, draft['sha256'])
+            mixed = Path(tmp)/'mixed.json'
+            mixed.write_text(json.dumps(dict(spec, operation='schedule-audit-v1')))
+            rejected = cli(root, 'draft-repair', SOURCE, str(mixed), ok=False)
+            self.assertEqual(rejected.returncode, 2)
+            self.assertIn(b'schedule-audit-v1 selects an audit', rejected.stderr)
+            with closing(connect(root, 'public')) as public:
+                body, shared = public.execute('SELECT body,shared FROM records WHERE source=?', (SOURCE,)).fetchone()
+            self.assertEqual((json.loads(body), shared), (spec, 1))
+
     def test_rejected_import_preserves_reviewed_registration(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)/'A'

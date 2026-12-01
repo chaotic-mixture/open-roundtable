@@ -1136,6 +1136,8 @@ if __name__=='__main__':
                 try:
                     https_url(args.source)
                     spec = json.loads(args.file.read_bytes())
+                    if isinstance(spec, dict) and spec.get('operation') == 'schedule-audit-v1':
+                        raise ValueError('draft-repair requires a repair request; schedule-audit-v1 selects an audit')
                     validate_roster(spec)
                     ingest(args.directory, 'public', [dict(source=args.source, body=packed(spec).decode())])
                     result = dict(source=args.source, sha256=digest(spec))
