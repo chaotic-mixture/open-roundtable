@@ -219,11 +219,14 @@ def run(folder,model,fault='after-commit', *, credentials=None, bind_offer=False
         for root in (a,b):
             cli(root, *discovery)
         cli(b,'permission','A','allow','--remaining','1')
-        spec=json.loads(Path(__file__).with_name(fixture).read_text(encoding='utf8'))
+        topic_file = Path(__file__).with_name(fixture)
         if not with_criteria:
-            spec.pop('criteria',None)
-        ingest(a,'public',[dict(source=SOURCE,body=packed(spec).decode())])
-        share_public(a,SOURCE,True,digest(spec))
+            spec = json.loads(topic_file.read_bytes())
+            spec.pop('criteria', None)
+            topic_file = folder/'scheduling-request.json'
+            topic_file.write_bytes(packed(spec))
+        draft = json.loads(cli(a, 'draft-repair', SOURCE, str(topic_file)).stdout)
+        share_public(a, SOURCE, True, draft['sha256'])
         offer_args = []
         recipient = 'B'
         if bind_offer:
