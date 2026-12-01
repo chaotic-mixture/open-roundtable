@@ -6,7 +6,7 @@ The phases below track separate research questions. The linked experiments give 
 | --- | --- | --- |
 | 0 · Persistent decisions | A synthetic topic survives a restart. An independent reader checks the SQLite balance, participants, messages, ballots and feedback. [Kernel verifier](../tests/verify_core.py) | Accounting uses local integer test credits. |
 | 1 · Expert and model consultation | A local model and a scheduling expert check conflicts and propose repairs. Nine-roster comparisons measure preference satisfaction and costs. [Experiment results](../PROJECT_INDEX.md#scheduling-experiment-results) | How well the results transfer to operational rosters and new preferences. |
-| 2 · Independent nodes | Same-host nodes discovered each other through a public directory over mutual TLS. With the consultation result saved, replay recovered the decision both before and after the receiver posted the charge. Each English trial recorded two deliveries, one expert call, one model call and two credits. [Recovery walkthrough](../README.md#recover-a-consultation-after-a-disconnect) · [Tagged release evidence](V0.0.6.md) | Cross-host operation and independently reconciling an interrupted model call before its receipt is saved. |
+| 2 · Independent nodes | Same-host nodes discovered each other over mutual TLS and recovered saved results after a disconnect. In a separate trial, the receiver lost the model reply. A surviving observer measured one call while both ledgers showed zero posted credits. [Saved receipt recovery](#live-recovery-and-independent-receipt-comparison-2026-12-01) · [Independent usage measurement](#receiver-interruption-with-independent-model-usage-2026-12-01) · [Tagged release evidence](V0.0.6.md) | Recovery on separate physical hosts. Accounting when the upstream call is cancelled or its usage record is lost. |
 | 3 · Roundtables as members | A parent delegates a budget and receives a child decision after settlement. All 18 paired scheduling trials produced the same proposed repair in direct and delegated mode. All proposals paused pending agreement. [Paired results](../PROJECT_INDEX.md#does-delegating-the-repair-change-the-decision) | Whether a child panel with different expertise improves outcomes on more complex tasks. |
 | 4 · Resource exchange | Nodes reconcile consumption and contribution, limit admissions and record private feedback against a receipt. [Node commands](../examples/peer_node.py) | Verifying entitlements across providers and preventing one participant from claiming rewards under multiple identities. |
 | 5 · Testing proposed improvements | An experiment registered its acceptance criteria before comparing ranking policies on nine fresh rosters. Preference points rose from 32/63 to 44/63. Both policies passed the hard constraints. [Experiment](../examples/meta_consult.py) | Authenticating multiple operators and applying approved changes across nodes. |
@@ -27,7 +27,7 @@ python -m examples.peer_node reports/live-review/B statement A reports/live-revi
 python -m examples.compare_statements reports/live-review/A-to-B.json reports/live-review/B-to-A.json --require-job REQUEST_ID
 ```
 
-Each export contained one entry. The independent comparison returned one matched job, zero differences and a positive match for the requested ID. Cross-host recovery and interruption during inference remain open.
+Each export contained one entry. The independent comparison returned one matched job, zero differences and a positive match for the requested ID.
 
 ### Receiver interruption with independent model usage (2026-12-01)
 
@@ -38,6 +38,8 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 ## 路线图
 
 路线可根据新证据调整，不把原型局限固化成愿景限制。
+
+截至 2026-12-01，Phase 2 已在同机验证两种情况。接收节点保存会诊结果后中断，两端导出的账单可确认同一笔 2 credits。接收节点在保存模型回复前中断，只要独立观察端继续等待上游响应，就能按请求摘要核对实际用量：本次为 345 个输入 tokens、7 个输出 tokens，两端均待结算。跨物理主机恢复，以及上游取消调用或用量记录丢失后的核算，仍待验证。
 
 ## Phase 0 — 已实现：来源与可执行状态内核
 
