@@ -13,6 +13,22 @@ The phases below track separate research questions. The linked experiments give 
 
 In a separate Phase 2 trial with ordered preferences, the sender recovered a paused decision after replay. The selected schedule missed the pickup deadline while preserving the late shift's start. An offline revision met the higher priority with one changed shift and remained pending a second vote in its own ledger. [Reconcile and revise a recovered decision](../README.md#reconcile-two-nodes-receipts-offline)
 
+### Live recovery and independent receipt comparison (2026-12-01)
+
+On one host, two nodes and a directory used temporary mutual TLS credentials with a local `qwen3.5:9b` model. After the consultation result was saved, the provider stopped before posting the network charge and returning its receipt. Two deliveries produced one expert call, one model call (346 input and 7 output tokens) and two settled credits. The scheduling decision remained `PAUSED`. The audit checked private markers from A, B and the directory and found none in the recorded traffic.
+
+To reproduce from the source checkout, choose a fresh output directory and run the commands below. Replace `openssl` with its executable path if needed. Copy `request_id` from the verification output into the final command.
+
+```sh
+python -m examples.two_node_demo run reports/live-review --language en --with-criteria --bind-offer --fault before-receipt --temporary-tls openssl
+python -m examples.two_node_demo verify reports/live-review
+python -m examples.peer_node reports/live-review/A statement B reports/live-review/A-to-B.json --read-only
+python -m examples.peer_node reports/live-review/B statement A reports/live-review/B-to-A.json --read-only
+python -m examples.compare_statements reports/live-review/A-to-B.json reports/live-review/B-to-A.json --require-job REQUEST_ID
+```
+
+Each export contained one entry. The independent comparison returned one matched job, zero differences and a positive match for the requested ID. Cross-host recovery and interruption during inference remain open.
+
 ## 路线图
 
 路线可根据新证据调整，不把原型局限固化成愿景限制。
