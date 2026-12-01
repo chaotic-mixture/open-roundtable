@@ -248,7 +248,24 @@ The node certificate must cover the hostname or IP used by clients and identify 
 
 Before starting each service, run `python -m examples.peer_node runtime/provider check-listener` with that node's directory. This offline check loads the configured server credentials for mutual TLS, applies the listener's address policy and validates each entry in `allowed_origins`. An invalid entry is identified by its zero-based position. The JSON output on success shows the address and transport. Binding the interface, verifying peer identities and testing connectivity require the live trial.
 
-For a directory whose configured node name is `directory`, start its service on the directory host. The following examples assume initialized stores and configured certificates on both machines:
+For a fresh two-machine trial, put consumer A and the directory on the first machine. From the project checkout on that machine, initialize two separate stores:
+
+```sh
+python -m open_roundtable.data runtime/consumer init
+python -m open_roundtable.data runtime/directory init
+```
+
+On the second machine run `python -m open_roundtable.data runtime/provider init`. Create a `node.json` in each store using the matching row below. Replace the example IPs with addresses assigned to the two hosts and configure the example hostnames to resolve to those addresses.
+
+| Store | Contents of `node.json` |
+|---|---|
+| `runtime/consumer` | `{"name":"A","transport":"mtls","listen_address":"192.0.2.10","allowed_origins":["https://directory.example:8443","https://peer-b.example:8443"]}` |
+| `runtime/directory` | `{"name":"directory","transport":"mtls","listen_address":"192.0.2.10","allowed_origins":["https://peer-b.example:8443"]}` |
+| `runtime/provider` | `{"name":"B","model":"qwen3.5:9b","transport":"mtls","listen_address":"192.0.2.20","allowed_origins":[],"statement_partners":["A"]}` |
+
+Install credentials for each identity in its own store. All three must trust the issuing CA. The directory certificate must cover `directory.example` and B's certificate must cover `peer-b.example`. B needs the configured model available locally. A initiates requests from the command line, so only the directory and B need listening ports for this trial. Each can use port 8443 on its respective machine.
+
+Start the directory service on the first machine:
 
 ```sh
 python -m examples.peer_node runtime/directory serve 8443
