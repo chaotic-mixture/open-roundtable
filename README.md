@@ -188,6 +188,26 @@ The five digits give the positions of A through E. The child seats A, B and C. I
 
 `leaf_ballots` replaces linked representatives with their underlying seats and counts recorded votes only. Different or missing explicit proposal texts and panels without local links yield a null comparison with reasons in `comparison_issues`. Seat counts do not establish distinct identities. This diagnostic omits member names, messages and motion text.
 
+### Keep the final voters and record advice
+
+For an issue that needs outside opinions, the owner can keep the original electorate. Try two groups split one vote each way, with all five people voting at the final table.
+
+```sh
+python -m examples.ballot_experiment --advisory
+python -m examples.ballot_experiment --advisory --layout two_pairs --positions 10101 --db advice.sqlite3
+```
+
+The two tallies appear in `advice`. The final table approves by three votes to two. Its own `account` covers one credit of work. `experiment.work_credits` totals five, including the two independently funded groups. See [the comparison](docs/CONSULTATION_THEORY.md#results-with-advisory-groups) for the additional ballots and the limits of this accounting.
+
+To record advice in your own local ledger, use two different topics with identical, explicit proposal text. Substitute the receiving and source topic IDs and their current proposal versions. The source needs at least one actual vote. The recipient must be open to receive new evidence.
+
+```sh
+python -m open_roundtable observe-vote DB TARGET SOURCE --target-version 1 --source-version 1
+python -m open_roundtable explain-vote DB TARGET
+```
+
+The snapshot stores topic and version references and vote counts. Unchanged retries return the existing observation. If the source gains a vote or revises its proposal, the old observation remains and `matches_current_ballot` becomes false. A new observation can be recorded while both texts still match. Revising the receiving proposal moves its earlier observations to `prior_advice` in the report. Observations grant no seat, transfer no funds and do not settle a required child. No message bodies or member identities are copied into the snapshot. Counts from a small group can still reveal individual positions.
+
 ### Compare direct and delegated scheduling decisions
 
 Use the original `weekend.sqlite3` from the consultation above. Run the same request with the same model in a fresh ledger, this time delegating the decision to a child roundtable. Then compare the two saved decisions offline:
@@ -542,6 +562,8 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 用 `python -m open_roundtable reduce-disruption priority-zh.sqlite3 --checks 10000` 尝试把班次移近初始时间。程序保留已决议的每一项偏好结果，不增加任何班次的偏移。新草案只供审阅，不改写原账本，也不继承投票。完整一轮无法改善只代表单班调整的局部结果。
 
 用 `python -m examples.ballot_experiment` 枚举 5 名成员在 6 种结构下的 192 次表决。用 `python -m open_roundtable explain-vote DB TOPIC_ID` 只读查看当前版本的实际选票、未投席位、通过门槛及子桌结算进度。提案文字不同、缺少明确提案或外部圆桌无法展开时，不汇总末端席位票数。[表决实验与局限](docs/CONSULTATION_THEORY.md#中文摘要)
+
+使用 `python -m examples.ballot_experiment --advisory` 比较小组只提供意见、五名成员保留最终投票权的效果。用 `python -m open_roundtable observe-vote DB TARGET SOURCE --target-version 1 --source-version 1` 在同一数据库内为文字相同的明确提案记录一次票数快照。它不转移票权和预算，不解除原有结算要求。来源投票有变化时，旧记录的 `matches_current_ballot` 变为 false。人数很少时，仅凭汇总票数也可能推知个人立场。
 
 追加本地预算时用 `python -m open_roundtable top-up DB TOPIC_ID 3 --request-id deposit-1`。重试时复用同一议题的同一编号和金额，只会记入一次。不提供编号时每次成功都会追加。用 `python -m open_roundtable account DB TOPIC_ID --expected-credits 8` 将累计拨款与外部总额核对。旧库没有初始拨款凭据时，`funding.source` 为 `reconstructed`，反推金额仅供核查。
 

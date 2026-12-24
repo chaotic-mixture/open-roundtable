@@ -89,6 +89,10 @@ python -m open_roundtable reduce-disruption reports/priority-disruption/1106-ori
 
 The CSV records flags in priority order. A `first_gain` of 4 means the fourth flag was the earliest improvement. Zero means no improvement. An `unknown` row includes the best plan retained when the limit was reached. The flags after `optimal_prefix` describe that plan and can still change.
 
+### Fresh run with recorded funding
+
+After adding a separate record of each opening grant, we exported local commit `14124bd` to an isolated directory. Its verifier accepted the 1,008 earlier databases. We then reran the four batches into fresh directories. Each of the 1,008 new databases contained one opening grant of three credits. Matching root and child roles in place of their randomly generated IDs gave identical topic states, balances, rosters, messages, proposals, votes and delegations for every pair. All 1,080 CSV rows agreed on every field except elapsed time, which we excluded from the comparison. The draft experiment contributes two CSV rows per database. Timing figures above refer to the first runs.
+
 ## 中文结论
 
 在 27 张合成班表、81 组需求上，同层复核和委派子圆桌选出的排班逐组相同。额外搜索上限为 10,000 次时，701、706、708 三组组合偏好得到改善，其中 708 需多改一个班次。按需委派跳过 52 次复核，节省 104 credits，搜索访问总数保持相同。预算降至 200 次后只有 701 改善，14 组保留可行提案并暂停。实验只比较已编码偏好与程序专家，无法推断真实员工满意度。
@@ -96,3 +100,5 @@ The CSV records flags in priority order. A `first_gain` of 4 means the fourth fl
 另取 18 张班表、72 组需求，加入班次成对检查后，只需对 903 和 907 的组合偏好发起追加会诊。先搜索可选时间少的班次后，组合策略总计访问 1,273 个位置，消耗 76 credits，保留两次改善。907 的两份同分方案有 10 个班次的开始时间不同，说明同样的改动班次数仍可能带来不同影响。
 
 再取 18 张新班表做 72 组实验，原会诊消耗 84 credits。保持每项偏好不变，在每份草案最多检查 10,000 个候选时间时，18 组减少累计偏移，12 组缩小最大偏移，3 组减少改动班次。总偏移从 21,871 降到 21,346 小时，其中 234 小时来自同一张表的三组需求。这个指标衡量开始时间相对原表的移动距离，不能解释为节省工时。新草案只在本地计算，没有额外扣费。
+
+独立源码快照回放了 1,008 份旧账本，并从头生成带拨款凭据的 1,008 份新账本。按父子角色对齐随机编号后，提案、选票、发言和资金记录一致。核对 1,080 行指标时排除了耗时。

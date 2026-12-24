@@ -27,6 +27,8 @@ The kernel writes each opening grant or deposit to `funding_entries` in the same
 
 The [vote inspector](../open_roundtable/decisions.py) reads current proposals, seats, votes and funding in one transaction. It separates the logical ability to pass a vote from the availability of credits. It expands members only along actual kernel delegations. The leaf comparison requires identical explicit proposal bodies at all levels. A reference to a historical decision adds no votes.
 
+For optional advice, `Kernel.observe` records a [versioned tally](../open_roundtable/advice.py) between two topics in one SQLite database. The source can have an unresolved ballot. The recipient keeps its own membership and voting threshold. Reading a snapshot compares its counts with the recorded votes for that version, including archived ballots. These checks can reject impossible counts. They cannot recover the exact order of earlier votes or prove that someone read an observation before voting. Separate advisory roots retain separate accounts.
+
 Node discovery, permission grants and network receipts live in a [separate transport example](../examples/peer_node.py). The priority review uses a local ledger. It sends no roster or private record over the network.
 
 ## 目标形态（非已实现宣称）

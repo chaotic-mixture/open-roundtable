@@ -66,6 +66,14 @@ class Kernel:
         self.db.execute("""CREATE TABLE IF NOT EXISTS citations (
             topic TEXT NOT NULL REFERENCES topics(id), source TEXT NOT NULL, version INTEGER NOT NULL,
             PRIMARY KEY(topic,source,version), FOREIGN KEY(source,version) REFERENCES proposals(topic,version))""")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS ballot_advice (
+            id INTEGER PRIMARY KEY, target TEXT NOT NULL, target_version INTEGER NOT NULL,
+            source TEXT NOT NULL, source_version INTEGER NOT NULL,
+            yes INTEGER NOT NULL, no INTEGER NOT NULL, uncast INTEGER NOT NULL,
+            UNIQUE(target,target_version,source,source_version,yes,no),
+            CHECK(target<>source AND yes>=0 AND no>=0 AND uncast>=0 AND yes+no>0),
+            FOREIGN KEY(target,target_version) REFERENCES proposals(topic,version),
+            FOREIGN KEY(source,source_version) REFERENCES proposals(topic,version))""")
         self.db.commit()
 
     def close(self):
@@ -141,6 +149,13 @@ class Kernel:
                 raise ValueError('closed topic cannot receive new evidence')
             self.db.execute('INSERT INTO citations VALUES (?,?,?)', (topic, source, version))
             return version
+
+    def observe(self, target, source, *, target_version, source_version):
+        """Save a non-voting tally on identical proposals at two local tables."""
+        from .advice import record_advice
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            return record_advice(self.db, target, source, target_version, source_version)
 
     def tag(self, topic, member, label):
         _text(label, 'label')
@@ -253,7 +268,8 @@ class Kernel:
                             (current['credits'] + amount, state, topic))
             self.db.execute("INSERT INTO funding_entries(topic,kind,amount,request_id) VALUES (?,'top_up',?,?)",
                             (topic, amount, request_id))
-        return True
+        if request_id is not None:
+            return True
 
     def delegate(self, parent, member, title, budget):
         """Fund a new child topic and seat it on its parent's draft roster."""

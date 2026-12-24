@@ -4,7 +4,7 @@
 
 See the [roadmap](docs/ROADMAP.md) for evidence and open questions across all six phases.
 
-For a comparison of six ways to group five participants under the same voting rule, see [the nested majority experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots). The [vote inspector](README.md#explain-a-vote) distinguishes missing ballots, insufficient support and pending settlement.
+For a comparison of six ways to group five participants under the same voting rule, see [the nested majority experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots). The [vote inspector](README.md#explain-a-vote) distinguishes missing ballots, insufficient support and pending settlement. [Advisory groups](README.md#keep-the-final-voters-and-record-advice) can share a tally while the original participants keep their votes.
 
 For the two-node discovery and recovery test, see the [v0.0.6 acceptance results, reproduction commands and verification limits](docs/V0.0.6.md).
 

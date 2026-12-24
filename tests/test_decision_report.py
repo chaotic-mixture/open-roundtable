@@ -88,6 +88,10 @@ class DecisionReportTests(unittest.TestCase):
         self.assertEqual(closed['root']['no'], 0)
         self.assertEqual(closed['root']['additional_yes_needed'], 0)
         self.assertEqual(closed['leaf_ballots']['support'], 'majority')
+        with k.db as db:
+            db.execute('INSERT INTO votes VALUES (?,?,1)', (topic, 'C'))
+        with self.assertRaisesRegex(ValueError, 'majority'):
+            decision_report(k.db, topic)
 
     def test_unlinked_panels_and_implicit_proposals_do_not_supply_leaf_evidence(self):
         k = self.k

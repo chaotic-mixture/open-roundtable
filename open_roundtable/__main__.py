@@ -65,6 +65,12 @@ def main():
     tally = commands.add_parser('explain-vote', help='explain a current ballot and compare matching delegated motions')
     tally.add_argument('db', type=Path)
     tally.add_argument('topic')
+    observe = commands.add_parser('observe-vote', help='save a non-voting tally on identical local motions')
+    observe.add_argument('db', type=Path)
+    observe.add_argument('topic', help='receiving topic')
+    observe.add_argument('source', help='advisory topic')
+    observe.add_argument('--target-version', type=int, required=True)
+    observe.add_argument('--source-version', type=int, required=True)
     post = commands.add_parser('post', help='record a member message and its cost in local credits')
     post.add_argument('db', type=Path)
     post.add_argument('topic')
@@ -155,7 +161,7 @@ def main():
         elif args.command=='verify-batch':
             from examples.verify_preferences import verify
             result=verify(args.directory)
-        elif args.command in ('create','topics','show','join','start','post','top-up','delegate','settle','cite','propose','vote'):
+        elif args.command in ('create','topics','show','join','start','post','top-up','delegate','settle','cite','propose','vote','observe-vote'):
             if args.command != 'create' and not args.db.is_file():
                 raise ValueError('database missing')
             with closing(Kernel(args.db)) as k:
@@ -168,6 +174,9 @@ def main():
                     result = dict(parent=args.parent, child=child, budget=args.budget)
                 elif args.command=='settle':
                     result = dict(child=args.child, spent=k.settle(args.child))
+                elif args.command == 'observe-vote':
+                    result = k.observe(args.topic, args.source, target_version=args.target_version,
+                                       source_version=args.source_version)
                 else:
                     if args.command=='join':
                         k.join(args.topic,args.member,kind=args.kind,source=args.source)

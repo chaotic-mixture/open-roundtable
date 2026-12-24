@@ -1,5 +1,6 @@
 """Read local majorities and compare only explicit, matching motions across tables."""
 from .accounting import BRANCH, budget_report
+from .advice import read_advice
 
 
 def _tally(votes):
@@ -15,7 +16,7 @@ def _tally(votes):
 
 def _explain(state, tally, pending, requires_proposal):
     accepted = tally['support'] == 'majority'
-    if (state == 'RESOLVED') != accepted:
+    if (state == 'RESOLVED') != accepted or tally['yes'] > tally['majority']:
         raise ValueError('recorded state disagrees with strict majority')
     cast = tally['yes'] + tally['no']
     if state == 'DRAFT':
@@ -105,5 +106,8 @@ def _read_decision(db, topic):
     leaf_ballots = None if issues else _tally(leaves)
     if leaf_ballots and root['status'] == 'accepted' and leaf_ballots['support'] != 'majority':
         raise ValueError('resolved tree has no leaf majority on its motion')
+    notes = read_advice(db, topic)
     return dict(root=root, descendants=list(tables.values()), leaf_ballots=leaf_ballots,
+                advice=[n for n in notes if n['target_version'] == root['version']],
+                prior_advice=[n for n in notes if n['target_version'] != root['version']],
                 comparison_issues=issues, account=account)

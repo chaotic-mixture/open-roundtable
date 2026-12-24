@@ -155,7 +155,7 @@ For example, in the trio layout, positions `11100` put all three supporters in o
 
 With two pairs, E cannot change the final decision. Each pair must approve before the parent votes. Once both have approved and their representatives vote yes on the same text, they already control two of the three parent seats. Giving each seat one vote at its own table can therefore leave a participant with no influence on approval. E might still influence what others propose or learn in a real discussion. Here the motion, positions and representatives' behavior were fixed.
 
-The owner should distinguish a **required approval** from a request for advice. Under these settlement rules the child can prevent the parent from voting. If a previous result is only evidence, the existing `cite` operation adds no seat and requires no child settlement. A protocol for delivering unresolved dissent as advice remains open. These measurements do not change the kernel's voting rule.
+The owner should distinguish a **required approval** from a request for advice. Under these settlement rules the child can prevent the parent from voting. If a previous result is only evidence, the existing `cite` operation adds no seat and requires no child settlement. The next comparison tests a way to preserve unresolved dissent. These measurements do not change the kernel's voting rule.
 
 Run `python -m examples.ballot_experiment` for the full comparison. The [read-only CLI](../README.md#explain-a-vote) shows actual ballots in a saved case.
 
@@ -169,6 +169,23 @@ Use the same six layouts and 32 assignments as above. In the advisory arm each g
 
 Reject a difference from flat approval, a missing or duplicated observation, any change to the final electorate or any total work charge other than five per assignment. Track both the number of unresolved observations and the number of cases where a final approval coexists with one. Demonstrate that an observation cannot release a required child reservation, carry votes to a different proposal or silently follow later ballot changes.
 
+### Results with advisory groups
+
+The design was recorded in local commit `0d96ae3` before the follow-up. In 192 more SQLite trials every advisory layout gave the same 16 approvals as flat voting. Each of the five positions could change the decision in 6 of the 16 configurations of the remaining four. All layouts used 160 work credits across 32 assignments. Recorded ballots varied because voting ends at a majority and a blocked parent cannot vote.
+
+| Layout | Ballots with delegation | Ballots with advice | Observations | Without group approval | Final approvals with at least one unapproved observation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flat | 153 | 153 | 0 | 0 | 0 |
+| Pair | 95 | 217 | 32 | 24 | 9 |
+| Trio | 136 | 245 | 32 | 16 | 3 |
+| Quartet | 146 | 279 | 32 | 22 | 6 |
+| Two pairs | 133 | 281 | 64 | 48 | 14 |
+| Nested | 91 | 309 | 64 | 40 | 9 |
+
+With positions `10101`, both pairs split one to one. Required delegation leaves the parent waiting. With advisory groups the two split ballots are recorded before the five final participants vote three to two. Changing E alone then changes the outcome. The advisor can convey disagreement while the owner retains a decision process that includes E.
+
+The advisory design adds votes at intermediate tables. Voting and reading a tally consume no work credits in this kernel. They could take substantial time for people or require inference calls for models. The study establishes a procedural property only. No participant was persuaded by new evidence, no human labor was measured and no correct answer was specified. Use a required child when its approval is necessary. Use a [local observation](../README.md#keep-the-final-voters-and-record-advice) when the group supplies evidence and the final roster should keep its votes.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
@@ -180,3 +197,5 @@ Reject a difference from flat approval, a missing or duplicated observation, any
 同一明确提案、固定席位、严格过半且父桌必须等待全部子桌结算时，父桌通过意味着展开后的末端席位中已有过半实际赞成票。反过来不成立。将两名赞成者合为一个子桌席位，再与一名反对者共同表决，父桌会打平。末端席位计数不代表独立人数，也不代表结论正确。若父子提案不同，就不能把两层的票混为同一表决。
 
 5 名成员共有 32 种立场组合。同桌通过 16 种，三人子桌通过 12 种，两个二人子桌只通过 2 种。后者一旦两个子桌都通过且各自代表投赞成，父桌已经拿到 3 席中的 2 票。否则父桌无法投票。剩余独立席位在 16 种其他成员立场组合下都无法单独改变结果。这里固定了提案和立场，未模拟讨论中相互说服的作用。
+
+再跑 192 次，把小组改为提供票数记录，保留五名成员的最终表决权。六种结构都恢复到同桌的 16 种通过组合。两个二人小组的投票总数由 133 增至 281。每种结构累计仍扣 160 credits，因为当前仅对工作消息收费。实际讨论和人工投票的额外成本尚未测量。
