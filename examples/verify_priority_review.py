@@ -27,7 +27,8 @@ def _replay(db, expected_input):
     spec = saved['input']
     if expected_input is not None and encoded(spec) != encoded(expected_input):
         raise ValueError('unexpected review input')
-    rows, rules, plan = prepare(spec, saved['mode'], saved['review_limit'])
+    strategy = saved.get('strategy', 'basic')
+    rows, rules, plan, explanations = prepare(spec, saved['mode'], saved['review_limit'], strategy)
     if messages[0] != (root, 'planner', encoded(plan), 1):
         raise ValueError('planner evidence differs from the ranked repair')
     route = plan['route']
@@ -43,7 +44,8 @@ def _replay(db, expected_input):
     if reviewing:
         members.update((topic, name, 'expert', None) for name in ('searcher', 'reviewer'))
         initial = [item['start'] for item in plan['schedule']]
-        search = search_priorities(rows, rules, initial, plan['review_limit'])
+        search = search_priorities(rows, rules, initial, plan['review_limit'],
+                                   tight_first=strategy in ('tight-first', 'combined'))
         if len(messages) < 3 or messages[1] != (topic, 'searcher', encoded(search), 1):
             raise ValueError('search evidence differs from replay')
     result = proposal(plan, rows, search)
@@ -77,4 +79,4 @@ def _replay(db, expected_input):
         raise ValueError('unexpected priority ballots')
     if set(db.execute('SELECT id,state,credits FROM topics')) != topics:
         raise ValueError('incorrect review states or balances')
-    return report(db, root, child, plan, result)
+    return report(db, root, child, plan, result, explanations)

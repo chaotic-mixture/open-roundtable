@@ -1,0 +1,77 @@
+# Does another table improve the schedule?
+
+[Decision rule and study design](../docs/CONSULTATION_THEORY.md) · [中文结论](#中文结论)
+
+The original planner ranks a finite menu. A search specialist can look outside it. An hourly reviewer checks the selected schedule against worker overlap, room overlap, minimum rest and maximum continuous work. The planner and reviewer use the same declared priority order. These experiments use deterministic programs on synthetic rosters, with zero model calls and zero model tokens.
+
+## Same capabilities, different organization
+
+We recorded the [comparison criteria](../docs/CONSULTATION_THEORY.md#paired-experiment-design) in local commit `fcadc94` before running the trials. There are 81 cases on 27 rosters. Each case has four SQLite ledgers per budget. All 648 proposed schedules passed the independent hourly check. Within each budget, direct, delegated and selective review produced identical schedules and status on every case.
+
+| Additional visit limit | Approach | Improved over ranking | Search undecided | All flags true | Changes | Work credits | Visits | Seconds |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 | Ranked | — | — | 34 | 863 | 81 | 0 | 34.02 |
+| 10,000 | Direct | 3 | 1 | 37 | 864 | 243 | 19,185 | 36.71 |
+| 10,000 | Delegated | 3 | 1 | 37 | 864 | 243 | 19,185 | 47.59 |
+| 10,000 | Selective | 3 | 1 | 37 | 864 | 139 | 19,185 | 45.01 |
+| 200 | Ranked | — | — | 34 | 863 | 81 | 0 | 45.03 |
+| 200 | Direct | 1 | 14 | 35 | 863 | 243 | 3,963 | 50.37 |
+| 200 | Delegated | 1 | 14 | 35 | 863 | 243 | 3,963 | 50.18 |
+| 200 | Selective | 1 | 14 | 35 | 863 | 139 | 3,963 | 50.18 |
+
+Each row totals 81 runs. Changes count shifts moved relative to each input, including provisional schedules. All improvements in these two batches were completed and approved. The ranked baseline makes no global optimality claim. A three-credit ceiling applies to every run. Each work message costs one credit. Visits count only the extra search for priority improvements. Timings include planning and writing local ledgers, with one measurement per case and approach. The offline verifier runs outside that interval. Elapsed time varied even for the unchanged planner across batches.
+
+Selective review skipped 52 consultations, saving 104 of 243 credits (42.8%) compared with unconditional delegation. The skipped reviews needed no search visits in these runs. The saving represents 52 fewer searcher reports and 52 fewer hourly reviews. It did not reduce the total visit count. On the 200-visit run, all 14 paused child tables together had already used 28 credits awaiting parent settlement. Counting only settled work would understate consumption.
+
+### Where the extra work mattered
+
+| Case | Starting flags → reviewed flags | Changes before → after | Visits | Result at 200 |
+| --- | --- | --- | ---: | --- |
+| 701 coupled | 1110 → 1111 | 5 → 5 | 163 | Improved |
+| 706 coupled | 1110 → 1111 | 9 → 9 | 343 | Undecided |
+| 708 coupled | 1110 → 1111 | 18 → 19 | 835 | Undecided |
+
+The fourth priority puts D on day 1. For 701 and 706, an extra search met it without increasing the number of changes. For 708, it cost one additional change. The same specialist on a flat table found all three gains. The extra organizational layer contributed no further gain on this workload.
+
+At the larger limit, the 29 escalations produced three improvements, 25 confirmations of the original flags and one unresolved case. All 17 escalations for fixed starts were confirmations. The forced exception profile contains a contradiction by design. All 18 exception cases attained their relaxed upper bound without meeting every flag. A gate that only stopped when every flag was true would have requested 18 unnecessary consultations.
+
+## Can the planner rule out unnecessary reviews?
+
+After inspecting the first batch we recorded a [follow-up design](../docs/CONSULTATION_THEORY.md#follow-up-design-after-inspecting-the-first-batch) in local commit `0ef4db8`. On development case 707 the basic method used 157 visits to exclude the third preference and exhausted its remaining 9,843 visits on the fourth. Putting tightly constrained shifts first ruled out the third in two visits and found a witness for the fourth in 1,096 more. It changed 20 starts, the same number as the original proposal.
+
+We then held the review limit at 10,000 and ran four selective strategies on 18 other rosters with four profiles each. All 288 schedules passed the hourly checks. Each approach returned the same priority flags on all 72 cases. The two unresolved basic cases were fixed starts on 902 and 904.
+
+| Strategy | Reviews requested | Improvements | Undecided | Work credits | Visits | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Basic | 26 | 2 | 2 | 124 | 29,146 | 41.91 |
+| Pair checks only | 2 | 2 | 0 | 76 | 3,378 | 39.58 |
+| Tightest domains first | 26 | 2 | 0 | 124 | 1,384 | 34.71 |
+| Combined | 2 | 2 | 0 | 76 | 1,273 | 36.78 |
+
+The pair check removed 24 reviews. Search order reduced the work inside the reviews. Compared with basic selection, combining the changes saved 38.7% of the work credits and 95.6% of the additional search visits. These percentages describe this case mix. The timing includes substantial work outside the search and does not decrease proportionally.
+
+Only the coupled profiles on 903 and 907 needed the combined review. On 903 it preserved C's start, moving from `1100` to `1110` in 105 visits with five starts changed. On 907 it placed D on day 1, moving from `1100` to `1101` in 1,168 visits with 20 starts changed. Both kept the planner's change count.
+
+**Same score, different consequences.** On 907, ten starts differed between the basic and combined results. Summed absolute displacement from the original rose from 737 to 750 hours, even though both met the same priorities and changed 20 shifts. These numbers measure displacement of start times across a week. They are not hours worked. The verifier reports the differing shift IDs in `different_plans_at_equal_priority`. A requester who cares about the distance of a move needs to price or constrain that change explicitly.
+
+The single-case command defaults to `combined`. The first experiment fixes `basic` for all four modes to retain the original comparison. The second runs each strategy explicitly. Both experiments use the same generator. The second batch tests different seeds within that generator, so generalization to operational schedules remains open.
+
+## Reproduce
+
+From the source checkout with Python 3.11 or later, choose fresh output directories. Running each command creates the per-case ledgers, verifies them and writes `metrics.csv`. Append `--verify-only` to check the corresponding directory again without writing. Use the same limit and comparison options.
+
+```sh
+python -m examples.priority_benchmark reports/priority-full
+python -m examples.priority_benchmark reports/priority-small --review-nodes 200
+python -m examples.priority_benchmark reports/priority-holdout --compare-strategies
+python -m examples.priority_benchmark reports/priority-holdout --compare-strategies --verify-only
+python -m open_roundtable verify-priorities reports/priority-full/708-coupled-selective.sqlite3
+```
+
+The CSV records flags in priority order. A `first_gain` of 4 means the fourth flag was the earliest improvement. Zero means no improvement. An `unknown` row includes the best plan retained when the limit was reached. The flags after `optimal_prefix` describe that plan and can still change.
+
+## 中文结论
+
+在 27 张合成班表、81 组需求上，同层复核和委派子圆桌选出的排班逐组相同。额外搜索上限为 10,000 次时，701、706、708 三组组合偏好得到改善，其中 708 需多改一个班次。按需委派跳过 52 次复核，节省 104 credits，搜索访问总数保持相同。预算降至 200 次后只有 701 改善，14 组保留可行提案并暂停。实验只比较已编码偏好与程序专家，无法推断真实员工满意度。
+
+另取 18 张班表、72 组需求，加入班次成对检查后，只需对 903 和 907 的组合偏好发起追加会诊。先搜索可选时间少的班次后，组合策略总计访问 1,273 个位置，消耗 76 credits，保留两次改善。907 的两份同分方案有 10 个班次的开始时间不同，说明同样的改动班次数仍可能带来不同影响。

@@ -86,8 +86,20 @@ Previously impossible positives stay impossible when more requirements are added
 
 Check every returned schedule, including provisional ones. Reject any priority loss relative to the ranked start, any disagreement between completed priority vectors, or any claim of optimality contradicted by another feasible witness. Count calls avoided, work credits, unresolved cases, search visits, changed shifts and elapsed time separately. A tighter bound should never increase the number of consultations. Search order may improve or worsen the work needed for a given instance and can change which tied witness appears first. Include any increases in disruption or uncertainty in the report.
 
+## A second objective after the priority decision
+
+Two schedules can tie on every flag and move the same number of shifts while placing very different burdens on individual workers. For a start time `s[i]` and its original value `o[i]`, measure the absolute shift in hours `d[i] = abs(s[i] - o[i])`. The following optional policy asks whether any one shift can return closer to its original start without moving any other shift or changing any flag. The original decision and votes remain on record. A different schedule needs its own authorization.
+
+Try each affected shift in input order, testing strictly smaller distances from zero upwards, with the earlier hour first at a tie. Accept the first hard-feasible move preserving the entire flag vector. Repeat until a full pass makes no change or the check budget expires. Count every proposed start tested, including one rejected on a preference. Every accepted step strictly decreases the sum of nonnegative integer distances. No individual distance, number of changed shifts or largest displacement can increase. A full unchanged pass rules out a strictly closer single-shift move. A budget cutoff gives no such guarantee.
+
+This test cannot rule out coordinated moves. Consider two one-hour shifts with different workers sharing one room. Both prefer day zero. Their original starts are 9 and 10. A schedule that swaps them admits no closer single move even though swapping both back satisfies the same flags and saves two hours. Distance from the original is only one proxy for disruption. A smaller distance can still cross a day boundary or interfere with a personal commitment.
+
+Use 907 coupled as a diagnostic only. On fresh seeds 1101–1109 and 1201–1209, compare the unchanged combined decision with drafts after 200 and 10,000 checks, using all four profiles. Keep any undecided cases in the denominator and report them separately. Reject a changed flag, an invalid schedule, a larger distance on any shift, or a shorter run that outperforms the longer run on any shift. Record changes, total displacement, largest displacement, actual checks, elapsed time and the number of unfinished passes. No new paid work message is sent. Only a verified decision with completed priority search is eligible for a draft.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
 
 实验将新增搜索能力、改变组织层级和按需调用分别对照。子圆桌尚未结算时也会产生实际消耗，结算后不能重复计入父子两层。票决状态、方案质量和资源使用分别报告。即使所有偏好都已达到可行最优，也可能存在改动更少的方案。此策略只处理显式编码的条件。
+
+偏好相同的两份方案对个人的影响可能很不同。可在原决议之外生成草案，每次只把一个班次移近原时间，保持硬约束和每一项偏好不变。完整一轮没有改进，只说明逐一移动班次已无收益。两个班次互换就可能突破这种局部限制。草案不继承原来的赞成票。

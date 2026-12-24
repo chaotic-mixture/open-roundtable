@@ -43,6 +43,8 @@ Review each path for the proposed revision. Candidates include the license, noti
 
 On the main branch, the English companion fixture `examples/consult_input.en.json` is also a candidate for review. Both fixtures encode the same shifts and ordered preference ranges.
 
+For the Phase 3 priority study, review [the consultation theory](CONSULTATION_THEORY.md) and [the synthetic measurements](../examples/priority_results.md) alongside the source and tests. The reproducible inputs use generated rosters. Leave generated ledgers, timings, working directories and verification reports outside the archive.
+
 Keep private references, local reports, runtime directories, databases, `.hermes.md`, environment files, keys, model files, user inputs, original sharing links, conversation IDs, machine-specific paths and files from other projects out of the snapshot. The published source must run independently of private research materials.
 
 ## Verify and publish
@@ -70,6 +72,7 @@ v0.0.6 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。
 - v0.0.4 公开 examples/repair_results.md、repair_501_metrics.csv 和 select_501_metrics.csv（后两者同属 examples/），只发布合成实验的说明和指标。
 - v0.0.5 公开 examples/preference_results.md 和 examples/preference_501_metrics.csv，只含合成需求说明和经过核对的指标。
 - v0.0.6 新增 docs/V0.0.6.md 与原创合成输入 examples/consult_input.json。新增程序和测试沿用上述源码范围。
+- Phase 3 优先级实验可审查 docs/CONSULTATION_THEORY.md、examples/priority_results.md 及对应源码与测试。合成账本、运行日志和本地验收报告留在公开快照之外。
 - docs/ARCHITECTURE.md、DECISIONS_AND_OPEN_QUESTIONS.md、ROADMAP.md、OPEN_SOURCE_LANDSCAPE.md、PUBLIC_RELEASE_CHECKLIST.md
 - references/README.md（仅索引说明，不包含原文）
 

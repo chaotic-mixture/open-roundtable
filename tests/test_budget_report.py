@@ -70,6 +70,37 @@ class BudgetReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'settlement'):
             budget_report(db, self.root)
 
+    def test_duplicate_or_unrelated_delivery_is_not_a_second_charge(self):
+        self.resolve(self.leaf)
+        db = self.kernel.db
+        with db:
+            db.execute("""INSERT INTO messages(topic,member,body,cost)
+                          SELECT topic,member,body,cost FROM messages WHERE member='specialist'""")
+        with self.assertRaisesRegex(ValueError, 'settlement'):
+            budget_report(db, self.root)
+        independent = self.kernel.create('other', 8)
+        self.assertEqual(budget_report(db, independent)['accounted_credits'], 8)
+
+    def test_zero_cost_delivery_refunds_in_full(self):
+        k = self.kernel
+        root = k.create('read-only opinion', 4)
+        child = k.delegate(root, 'panel', 'vote', 4)
+        k.join(child, 'member', kind='human')
+        k.start(root)
+        k.start(child)
+        version = k.propose(child, 'no message charge', previous_version=0)
+        k.vote(child, 'member', True, version=version)
+        k.settle(child)
+        self.assertEqual(budget_report(k.db, child)['refunded_credits'], 4)
+        self.assertEqual(budget_report(k.db, root)['work_messages'], 0)
+        self.assertEqual(budget_report(k.db, root)['available_credits'], 4)
+
+    def test_changed_delegated_seat_is_not_valid_evidence(self):
+        with self.kernel.db as db:
+            db.execute("UPDATE members SET source='elsewhere' WHERE topic=? AND id='panel'", (self.root,))
+        with self.assertRaisesRegex(ValueError, 'seat'):
+            budget_report(self.kernel.db, self.root)
+
     def test_cli_reads_without_modifying_ledger(self):
         before = self.path.read_bytes()
         cmd = [sys.executable, '-m', 'open_roundtable', 'account', str(self.path)]

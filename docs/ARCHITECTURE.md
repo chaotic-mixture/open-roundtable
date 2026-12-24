@@ -1,4 +1,29 @@
-# 架构分层与实施边界
+# Architecture and implementation boundaries / 架构分层与实施边界
+
+## Current local decision path
+
+The [SQLite kernel](../open_roundtable/core.py) owns membership, proposals, versioned ballots and credit transfers. Domain programs decide which work to request and what a vote means. A historical citation records a versioned result. A delegated member has a live child topic, a reserved budget and one seat at its parent.
+
+In the [priority review](../examples/priority_review.py), a planner computes a feasible schedule and an optimistic vector of priority flags before the roster freezes. It can finish locally when the vector is attained. Otherwise a searcher and an hourly reviewer work at the same table or at a child table.
+
+```mermaid
+flowchart TD
+    A[Rank feasible candidates] --> B{Priority bound attained?}
+    B -->|Yes| C[Record the planner's decision]
+    B -->|No| D[Reserve two credits for the child]
+    D --> E[Search in priority order]
+    E --> F[Check the witness hour by hour]
+    F --> G{All priorities decided?}
+    G -->|Yes| H[Vote on child report and settle once]
+    H --> I[Parent votes on the delivered report]
+    G -->|No| J[Keep the child proposal pending]
+```
+
+The diagram shows selective delegation after a feasible start. Invalid inputs and failed witness checks abort the run. Bounded search can leave a valid, partial result. The planner alone votes on a skipped review. In a completed direct review the searcher and reviewer supply two votes out of three. In a completed delegated review they both vote in the child. The panel and planner then vote at the parent. These are scripted decisions under a fixed policy. The parent cannot vote while a child reservation remains unsettled.
+
+[Budget accounting](../open_roundtable/accounting.py) reads a consistent snapshot of the subtree. [Offline verification](../examples/verify_priority_review.py) repeats the deterministic search and compares its result with the saved roles, messages, proposals, votes and balances. The independent occupancy check validates an actual schedule. Replaying a negative search still relies on the search implementation. The [small-domain tests](../tests/test_priority_review.py) independently enumerate alternatives for additional coverage.
+
+Node discovery, permission grants and network receipts live in a [separate transport example](../examples/peer_node.py). The priority review uses a local ledger. It sends no roster or private record over the network.
 
 ## 目标形态（非已实现宣称）
 

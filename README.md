@@ -125,11 +125,15 @@ python -m open_roundtable review-priorities examples/consult_input.en.json --db 
 python -m open_roundtable verify-priorities priorities.sqlite3
 ```
 
-The planner first checks whether its ranked repair attains the best priority flags possible when worker and room conflicts are relaxed. If so, it stops after one credit. Otherwise it funds a child table with two credits. One specialist searches for a better schedule and the other checks the proposed schedule hour by hour. The weekend example returns `[true, false]`. The 26 visits for the second condition rule out preserving the late start while meeting the pickup deadline.
+The default `combined` strategy checks whether the ranked repair reaches an upper bound on the ordered preferences. It considers each shift's possible hours and checks for pairs that cannot coexist. When the bound is attained, the planner stops after one credit. Otherwise it funds a child table with two credits. One specialist searches the most restricted shifts first and the other checks the proposed schedule hour by hour.
+
+The weekend example returns `[true, false]` and uses one credit. Alex's two six-hour shifts cannot occupy the same eight-hour work block. Keeping the late start at hour 12 leaves too little rest after any early shift that meets the pickup deadline. Read `bound_exclusions` for the conflicting shift and the indices of the earlier conditions (`given`, zero-based) assumed by the bound. Each exclusion is conditional. Read `changes` for the old and new times. `total_start_displacement_hours` sums absolute changes in start hours, so moving a shift one day contributes 24.
 
 Read `status` and `optimal_prefix` alongside `state`. An `optimal` result has the best feasible sequence of preference flags. Among tied schedules, there may be one with fewer changes. Free text stays in the local ledger and only the encoded conditions affect this experiment. A `ranked` result is the starting proposal with no optimality claim.
 
-To see an interrupted review, use a new ledger and add `--review-nodes 1`. This limits additional search across all priorities. The planner's original `search_nodes` setting still governs its own fallback searches. On exit 4 with a saved review, the response includes a feasible schedule, `status: unknown` and the number of priority positions decided before search stopped. The child remains paused and its proposal has no approval votes. When the planner itself finds no starting schedule, exit 3 means infeasible and exit 4 means unknown. Both return a null schedule without creating a review ledger. Input errors exit 2.
+To see an interrupted review, use a new ledger and add `--strategy basic --review-nodes 1`. The basic strategy checks each shift separately at the planner, so it needs a child to examine this conflict. With a larger limit it rules out the second condition after 26 visits. The review limit applies across all priorities. The planner's original `search_nodes` setting still governs its own fallback searches.
+
+On exit 4 with a saved review, the response includes a feasible schedule, `status: unknown` and the number of priority positions decided before search stopped. The child remains paused and its proposal has no approval votes. When the planner itself finds no starting schedule, exit 3 means infeasible and exit 4 means unknown. Both return a null schedule without creating a review ledger. Input errors exit 2. Verification exits 0 when the saved record matches the deterministic replay, including an accurately recorded pause.
 
 Use `--mode ranked`, `direct`, `delegated` or `selective` (default) to compare the same planner under a three-credit ceiling. Copy the root `topic` from a result to inspect resource use at any depth.
 
@@ -138,6 +142,8 @@ python -m open_roundtable account priorities.sqlite3 TOPIC_ID
 ```
 
 `work_credits` counts each underlying work charge once. `posted_credits` measures charges already visible at this topic. `unsettled_work_credits` is work still awaiting delivery. A child can have used its entire reservation while the parent is still waiting. `accounted_credits` reconstructs the allocation from balances and recorded work. It includes any refund to the parent when inspecting a settled child.
+
+The [paired experiments](examples/priority_results.md) compare the four modes and then test the two changes to the stopping rule and search order on a separate set of rosters.
 
 ### Compare direct and delegated scheduling decisions
 
@@ -483,6 +489,12 @@ Run `python -m examples.rule_discovery --dispatch` from the repository root. A r
 Here `extra` and `missed` count providers relative to the declared requirements. An extra selection triggers an offer check before the requester sends any shifts. Filtering earlier saved 21 such requests in this run. Both modes completed the same audits without calling a model. [Experiment and provider definitions](examples/rule_discovery.py)
 
 ## 中文指南
+
+### 何时追加会诊
+
+用 `python -m open_roundtable review-priorities examples/consult_input.json --db priority-zh.sqlite3` 在新账本中检查有明确优先级的排班。默认策略先检查各班次的可选时段和两个班次之间的冲突。当前方案达到偏好上界时只消耗 1 credit，否则委派搜索和逐小时复核两位程序专家。该实验只按 `criteria` 排序。自然语言偏好由原有的 `consult` 命令处理。
+
+运行 `python -m open_roundtable verify-priorities priority-zh.sqlite3` 离线复核。查看 `bound_exclusions` 可了解在满足哪些高优先级条件时，某个条件无法兼顾。编号从 0 开始。`optimal_prefix` 表示已判定的优先级项数。搜索超限时会保留可行提案并返回 `unknown`。用输出中的根议题编号运行 `python -m open_roundtable account priority-zh.sqlite3 TOPIC_ID`，`work_credits` 包含子圆桌已经消耗、尚未上报的费用。[实验数据和局限](examples/priority_results.md#中文结论)
 
 开放圆桌探索一个由模型、专家系统、人类和其他圆桌共同参与的协作环境：遇到难题时临时组织会诊，在有限资源下讨论与实践反馈，并逐步支持跨节点供给、历史重访和圆桌递归组合。
 

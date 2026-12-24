@@ -29,33 +29,40 @@ def _read_budget(db, topic):
     budgets = {}
     seats = set()
     if has_links:
-        links = db.execute(branch + '''SELECT parent,member,child,budget,spent
-            FROM delegations WHERE child IN branch OR parent IN branch''', (topic,))
-        for parent, member, child, budget, spent in links:
+        links = db.execute(branch + '''
+            SELECT d.parent, d.member, d.child, d.budget, d.spent, t.state,
+                   seat.kind, seat.source, m.id, m.cost,
+                   m.body=(SELECT body FROM proposals WHERE topic=d.child ORDER BY version DESC LIMIT 1)
+            FROM delegations d
+            LEFT JOIN topics t ON t.id=d.child
+            LEFT JOIN members seat ON seat.topic=d.parent AND seat.id=d.member
+            LEFT JOIN messages m ON m.topic=d.parent AND m.member=d.member
+            WHERE d.child IN branch OR d.parent IN branch''', (topic,))
+        for parent, member, child, budget, spent, state, kind, source, message, cost, matches in links:
             if child not in balances or (child == topic and parent in balances):
                 raise ValueError('missing or cyclic delegation')
+            if kind != 'roundtable' or source != child:
+                raise ValueError('invalid delegated seat')
+            if child in budgets:
+                raise ValueError('duplicate child settlement')
             if type(budget) is not int or budget < 1:
                 raise ValueError('invalid delegation budget')
             budgets[child] = budget
             seats.add((parent, member))
-            delivery = db.execute('''SELECT cost, body=(SELECT body FROM proposals
-                WHERE topic=? ORDER BY version DESC LIMIT 1) FROM messages
-                WHERE topic=? AND member=?''', (child, parent, member)).fetchall()
             if spent is None:
-                if delivery:
+                if message is not None:
                     raise ValueError('delivery before settlement')
                 reserved[parent] += budget
             else:
-                state = db.execute('SELECT state FROM topics WHERE id=?', (child,)).fetchone()[0]
                 if (type(spent) is not int or not 0 <= spent <= budget or balances[child]
-                        or state != 'RESOLVED' or [tuple(row) for row in delivery] != [(spent, 1)]):
+                        or state != 'RESOLVED' or cost != spent or matches != 1):
                     raise ValueError('inconsistent child settlement')
                 refunds[child] = budget - spent
 
     posted = Counter()
     work = count = 0
-    for owner, member, cost in db.execute(branch + '''SELECT topic,member,cost FROM messages
-                                                        WHERE topic IN branch''', (topic,)):
+    charges = db.execute(branch + 'SELECT topic,member,cost FROM messages WHERE topic IN branch', (topic,))
+    for owner, member, cost in charges:
         if type(cost) is not int or cost < 0:
             raise ValueError('invalid message cost')
         posted[owner] += cost

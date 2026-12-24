@@ -22,6 +22,21 @@ class PriorityBenchmarkTests(unittest.TestCase):
             self.assertEqual(profiles['exception']['criteria'][1], dict(shift='A', field='delta', min=1, max=1))
             self.assertEqual([item['shift'] for item in profiles['fixed']['criteria']], list('ABCD'))
 
+    def test_holdout_is_disjoint_and_checks_cross_strategy_evidence(self):
+        original = {seed for seed, _, _ in batch.cases()}
+        fresh = list(batch.cases((901, 1001)))
+        self.assertEqual(len(fresh), 72)
+        self.assertFalse(original & {seed for seed, _, _ in fresh})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(batch, 'cases', return_value=[fresh[0]]):
+            folder = Path(tmp) / 'holdout'
+            summary = batch.run(folder, 10000, strategies=True)
+            self.assertEqual(set(summary['arms']), {'basic', 'pairs', 'tight-first', 'combined'})
+            self.assertEqual(summary, batch.run(folder, 10000, strategies=True, verify_only=True))
+            metrics = folder / 'metrics.csv'
+            metrics.write_text(metrics.read_text().replace('basic', 'other'))
+            with self.assertRaisesRegex(ValueError, 'metrics'):
+                batch.run(folder, 10000, strategies=True, verify_only=True)
+
     def test_replay_compares_saved_receipts_and_timing(self):
         case = next(batch.cases())
         with tempfile.TemporaryDirectory() as tmp, patch.object(batch, 'cases', return_value=[case]):

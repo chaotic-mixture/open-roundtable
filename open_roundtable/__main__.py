@@ -26,6 +26,7 @@ def main():
     review.add_argument('input', type=Path)
     review.add_argument('--db', required=True, type=Path, help='new review ledger')
     review.add_argument('--mode', choices=('ranked', 'direct', 'delegated', 'selective'), default='selective')
+    review.add_argument('--strategy', choices=('basic', 'pairs', 'tight-first', 'combined'), default='combined')
     review.add_argument('--review-nodes', type=int, default=10000, help='additional search visits across all priorities')
     replay = commands.add_parser('verify-priorities', help='replay a saved priority review offline')
     replay.add_argument('db', type=Path)
@@ -105,7 +106,8 @@ def main():
                 spec = json.loads(args.input.read_bytes())
                 if args.command == 'review-priorities':
                     from examples.priority_review import review
-                    result = review(spec, args.db, mode=args.mode, review_nodes=args.review_nodes)
+                    result = review(spec, args.db, mode=args.mode, review_nodes=args.review_nodes,
+                                    strategy=args.strategy)
                 else:
                     result = repair_preview(spec, require_preferences=args.require_preferences)
             except NoFeasibleCandidate as exc:

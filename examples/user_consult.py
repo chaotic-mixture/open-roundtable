@@ -5,7 +5,7 @@ from examples.auto_consult import api, assert_post, encoded
 from examples.overnight_score import expected
 from examples.repair_benchmark import candidates, schedule
 from examples.select_repair import choice
-from examples.roster_criteria import compile_criteria, evaluate
+from examples.roster_criteria import compile_criteria, evaluate, matches
 from examples.refine_schedule import exceeds_weekly_capacity, refine, feasibility
 from open_roundtable.core import Kernel
 from open_roundtable.run_journal import initialize, dispatch
@@ -94,17 +94,27 @@ def prepare_candidates(spec, rows, rules):
     return plans, menu, proof
 
 
-def preference_feasibility(rows, rules, budget):
-    starts = [row[1] for row in rows]
-    by_shift = [[] for row in rows]
+def preference_feasibility(rows, rules, budget, *, tight_first=False):
+    domains = {}
     for rule in rules:
-        by_shift[rule[0]].append(rule)
+        index = rule[0]
+        hours = domains.get(index, range(169 - rows[index][2]))
+        domains[index] = {hour for hour in hours if matches(rule, rows, hour)}
+    order = list(range(len(rows)))
+    if tight_first:
+        order.sort(key=lambda i: len(domains[i]) if i in domains else 169)
 
     def allowed_start(index, hour):
-        starts[index] = hour
-        return all(evaluate(by_shift[index], rows, starts))
+        shift = order[index]
+        return shift not in domains or hour in domains[shift]
 
-    return feasibility(rows, lambda plan: True, budget, allowed_start=allowed_start)
+    result = feasibility([rows[i] for i in order], lambda plan: True, budget, allowed_start=allowed_start)
+    if tight_first and result['plan'] is not None:
+        original_order = [None] * len(rows)
+        for index, start in zip(order, result['plan'], strict=True):
+            original_order[index] = start
+        result['plan'] = original_order
+    return result
 
 
 def repair_preview(spec, *, require_preferences=False):
@@ -126,12 +136,15 @@ def repair_preview(spec, *, require_preferences=False):
     else:
         plans, menu, proof = prepare_candidates(spec, rows, rules)
         plan, selected = plans[0], menu[0]
-    changes = [dict(id=old['id'], old_start=old['start'], old_end=old['end'],
-                    new_start=new['start'], new_end=new['end'])
-               for old, new in zip(spec['shifts'], selected, strict=True)
-               if old['start'] != new['start']]
+    changes = schedule_changes(spec['shifts'], selected)
     return dict(schedule=selected, original_criteria_met=met, criteria_met=evaluate(rules, rows, plan),
                 changed_shifts=len(changes), changes=changes, top_priority_search=proof)
+
+
+def schedule_changes(original, selected):
+    return [dict(id=old['id'], old_start=old['start'], old_end=old['end'],
+                 new_start=new['start'], new_end=new['end'])
+            for old, new in zip(original, selected, strict=True) if old['start'] != new['start']]
 
 
 def consult(source, database, model, *, nested=False):

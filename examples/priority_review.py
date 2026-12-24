@@ -8,30 +8,58 @@ from examples.auto_consult import assert_post, encoded
 from examples.compare_panel_receipts import candidate_score
 from examples.repair_benchmark import schedule
 from examples.roster_criteria import evaluate, matches
-from examples.user_consult import preference_feasibility, repair_preview, validate_roster
+from examples.user_consult import preference_feasibility, repair_preview, schedule_changes, validate_roster
 from open_roundtable.accounting import budget_report
 from open_roundtable.core import Kernel
 from open_roundtable.schedule_expert import check
 
 
 MODES = ('ranked', 'direct', 'delegated', 'selective')
+STRATEGIES = ('basic', 'pairs', 'tight-first', 'combined')
 
 
-def priority_bound(rows, rules):
-    """Maximize the flag vector after relaxing interactions between shifts."""
+def pair_possible(left, hours, right, other):
+    """Necessary pair conditions on two sorted, nonempty start domains."""
+    a, _, duration = left
+    b, _, length = right
+    same_worker = a[1] == b[1]
+    if not same_worker and a[2] != b[2]:
+        return True
+    rest = 8 if same_worker else 0
+    if hours[0] + duration + rest <= other[-1] or other[0] + length + rest <= hours[-1]:
+        return True
+    if not same_worker or duration + length > 8:
+        return False
+    # Another shift may fill a short gap and make one legal work block.
+    return any((start + duration <= second and second + length <= start + 8)
+               or (second + length <= start and start + duration <= second + 8)
+               for start in hours for second in other)
+
+
+def priority_bound(rows, rules, *, pairs=False):
+    """Bound the flag vector by relaxing interactions between shifts."""
     domains = {}
     flags = []
-    for rule in rules:
+    exclusions = []
+    for position, rule in enumerate(rules):
         index = rule[0]
         hours = domains.get(index, range(169 - rows[index][2]))
         kept = [hour for hour in hours if matches(rule, rows, hour)]
-        flags.append(bool(kept))
-        if kept:
+        conflict = None
+        if pairs and kept:
+            conflict = next((j for j, other in domains.items() if j != index
+                             and not pair_possible(rows[index], kept, rows[j], other)), None)
+        if kept and conflict is None:
             domains[index] = kept
-    return flags
+            flags.append(True)
+        else:
+            given = [i for i, met in enumerate(flags) if met and rules[i][0] in (index, conflict)]
+            exclusions.append((position, conflict, given))
+            flags.append(False)
+    return flags, exclusions
 
 
-def search_priorities(rows, rules, initial, budget):
+def search_priorities(rows, rules, initial, budget, *, tight_first=False):
     """Keep a feasible witness and decide the longest possible priority prefix."""
     if type(budget) is not int or budget < 1:
         raise ValueError('review nodes must be a positive integer')
@@ -48,7 +76,7 @@ def search_priorities(rows, rules, initial, budget):
         if matches(rule, rows, starts[rule[0]]):
             status = 'witness'
         elif remaining:
-            attempt = preference_feasibility(rows, required + [rule], remaining)
+            attempt = preference_feasibility(rows, required + [rule], remaining, tight_first=tight_first)
             visits = attempt['nodes']
             remaining -= visits
             status = attempt['status']
@@ -70,9 +98,11 @@ def search_priorities(rows, rules, initial, budget):
                 optimal_prefix=len(steps) if complete else len(steps) - 1, review_nodes=budget - remaining)
 
 
-def prepare(spec, mode, review_nodes):
+def prepare(spec, mode, review_nodes, strategy):
     if mode not in MODES:
         raise ValueError('unknown priority review mode')
+    if strategy not in STRATEGIES:
+        raise ValueError('unknown priority review strategy')
     if type(review_nodes) is not int or review_nodes < 1:
         raise ValueError('review nodes must be a positive integer')
     rows, rules = validate_roster(spec)
@@ -80,13 +110,22 @@ def prepare(spec, mode, review_nodes):
         raise ValueError('priority review requires explicit criteria')
     baseline = repair_preview(spec)
     flags = list(baseline['criteria_met'])
-    bound = priority_bound(rows, rules)
+    bound, excluded = priority_bound(rows, rules, pairs=strategy in ('pairs', 'combined'))
+    explanations = []
+    for position, conflict, given in excluded:
+        reason = dict(criterion=position, shift=spec['criteria'][position]['shift'], given=given,
+                      reason='empty_domain' if conflict is None else 'incompatible_pair')
+        if conflict is not None:
+            reason['other_shift'] = spec['shifts'][conflict]['id']
+        explanations.append(reason)
     route = mode
     if mode == 'selective':
         route = 'bound_attained' if flags == bound else 'delegated'
     plan = dict(input=spec, mode=mode, route=route, review_limit=review_nodes, bound=bound,
                 schedule=baseline['schedule'], criteria_met=flags, changed_shifts=baseline['changed_shifts'])
-    return rows, rules, plan
+    if strategy != 'basic':
+        plan['strategy'] = strategy
+    return rows, rules, plan, explanations
 
 
 def proposal(plan, rows, search):
@@ -113,7 +152,7 @@ def inspect_witness(plan, rows, rules, result):
     return dict(hard_pass=True, criteria_met=flags, priority_improved=flags > plan['criteria_met'])
 
 
-def _record(kernel, rows, rules, plan):
+def _record(kernel, rows, rules, plan, explanations):
     root = kernel.create(plan['input']['title'], credits=3)
     kernel.join(root, 'planner', kind='expert')
     route = plan['route']
@@ -132,7 +171,8 @@ def _record(kernel, rows, rules, plan):
     search = None
     if reviewing:
         initial = [shift['start'] for shift in plan['schedule']]
-        search = search_priorities(rows, rules, initial, plan['review_limit'])
+        search = search_priorities(rows, rules, initial, plan['review_limit'],
+                                   tight_first=plan.get('strategy') in ('tight-first', 'combined'))
         assert_post(kernel, topic, 'searcher', encoded(search))
     result = proposal(plan, rows, search)
     if reviewing:
@@ -154,28 +194,32 @@ def _record(kernel, rows, rules, plan):
             version = kernel.propose(root, delivered, previous_version=0)
             kernel.vote(root, 'panel', True, version=version)
             kernel.vote(root, 'planner', True, version=version)
-    return report(kernel.db, root, child, plan, result)
+    return report(kernel.db, root, child, plan, result, explanations)
 
 
-def report(db, root, child, plan, result):
+def report(db, root, child, plan, result, explanations):
     def state(topic):
         return db.execute('SELECT state FROM topics WHERE id=?', (topic,)).fetchone()[0]
 
+    changes = schedule_changes(plan['input']['shifts'], result['schedule'])
+    displacement = sum(abs(change['old_start'] - change['new_start']) for change in changes)
     return dict(topic=root, child=child, state=state(root), child_state=state(child) if child else None,
-                mode=plan['mode'], route=plan['route'], review_limit=plan['review_limit'],
+                mode=plan['mode'], route=plan['route'], strategy=plan.get('strategy', 'basic'),
+                review_limit=plan['review_limit'],
                 initial_criteria_met=plan['criteria_met'], initial_changed_shifts=plan['changed_shifts'],
-                bound=plan['bound'], account=budget_report(db, root), **result)
+                changes=changes, total_start_displacement_hours=displacement,
+                bound=plan['bound'], bound_exclusions=explanations, account=budget_report(db, root), **result)
 
 
-def review(spec, database, *, mode='selective', review_nodes=10000):
+def review(spec, database, *, mode='selective', review_nodes=10000, strategy='combined'):
     """Publish only a complete ledger or an intentional budget-limited result."""
     if database.exists():
         raise FileExistsError('refusing existing review ledger')
-    rows, rules, plan = prepare(spec, mode, review_nodes)
+    rows, rules, plan, explanations = prepare(spec, mode, review_nodes, strategy)
     with tempfile.TemporaryDirectory(dir=database.parent) as folder:
         staging = Path(folder) / 'review.sqlite3'
         with closing(Kernel(staging)) as kernel:
-            result = _record(kernel, rows, rules, plan)
+            result = _record(kernel, rows, rules, plan, explanations)
         if os.name == 'nt':
             staging.rename(database)
         else:

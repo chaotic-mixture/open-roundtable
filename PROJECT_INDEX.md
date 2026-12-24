@@ -10,6 +10,8 @@ The current directory indexes published node registrations. In a local SQLite co
 
 ## Scheduling experiment results
 
+The [priority review experiment](examples/priority_results.md) compares a ranked starting schedule, two additional specialists at one table, a child table and selective delegation. It tests the [stopping rule](docs/CONSULTATION_THEORY.md) on an explicit ordering of preferences. The [CLI guide](README.md#decide-when-to-consult-another-table) explains how to run and replay a single case.
+
 The comparisons in the table use nine synthetic rosters, with three rosters each at 7, 11 and 22 shifts. Each report includes per-roster metrics and commands for reproduction. The observed gains depend on the rules, candidate plans and local model used in these runs.
 
 | Question | Result on these rosters | Evidence |
@@ -113,6 +115,7 @@ In the summary, `ranked_candidates` scores the shared candidate menu once per ro
 | 检查本机模型是否保留中文记录中的否定、例外与偏好归属 | [三组合成记录对照](examples/private_summary_cases.py) |
 | 复现同机节点发现、断线重发与对账 | [双节点演练](examples/two_node_demo.py) · [故障时点与查账步骤](README.md#接收节点断线后如何查账) |
 | 比较直接会诊与委派子圆桌 | [九表配对实验](examples/paired_panel_benchmark.py) |
+| 判断何时值得追加搜索，核对跨层扣费 | [理论与反例](docs/CONSULTATION_THEORY.md#中文摘要) · [优先级复核实验](examples/priority_results.md#中文结论) |
 | 比较合作方账单的分页读取成本 | [合成账本实验](examples/statement_benchmark.py) |
 | 用预定标准验证排序策略的改进提案 | [元议题实验](examples/meta_consult.py) |
 
@@ -124,4 +127,4 @@ In the summary, `ranked_candidates` scores the shared candidate menu once per ro
 
 ## 当前验证边界
 
-排班会诊已有真实模型与专家工具的对照结果。节点演练在同机独立进程中验证了目录发现、双向证书认证和回执恢复。跨物理主机部署、真实业务排班上的泛化效果，以及引入异构子圆桌能否改善结果，仍待实测。各阶段的证据与待验证项见[主分支路线图](docs/ROADMAP.md)。
+排班会诊已有真实模型与专家工具的对照结果。节点演练在同机独立进程中验证了目录发现、双向证书认证和回执恢复。新增搜索与复核专家在部分合成排班上改善了偏好满足情况，同样的专家放在同层与子圆桌得到了相同方案。跨物理主机部署、真实业务排班上的泛化效果及成员分歧对表决的影响仍待实测。各阶段的证据与待验证项见[路线图](docs/ROADMAP.md)。

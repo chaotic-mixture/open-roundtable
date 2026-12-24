@@ -7,9 +7,15 @@ The phases below track separate research questions. The linked experiments give 
 | 0 · Persistent decisions | A synthetic topic survives a restart. An independent reader checks the SQLite balance, participants, messages, ballots and feedback. [Kernel verifier](../tests/verify_core.py) | Accounting uses local integer test credits. |
 | 1 · Expert and model consultation | A local model and a scheduling expert check conflicts and propose repairs. Nine-roster comparisons measure preference satisfaction and costs. [Experiment results](../PROJECT_INDEX.md#scheduling-experiment-results) | How well the results transfer to operational rosters and new preferences. |
 | 2 · Independent nodes | Same-host nodes discovered each other over mutual TLS and recovered saved results after a disconnect. In a separate trial, the receiver lost the model reply. A surviving observer measured one call while both ledgers showed zero posted credits. [Saved receipt recovery](#live-recovery-and-independent-receipt-comparison-2026-12-01) · [Independent usage measurement](#receiver-interruption-with-independent-model-usage-2026-12-01) · [Tagged release evidence](V0.0.6.md) | Recovery on separate physical hosts. Accounting when the upstream call is cancelled or its usage record is lost. |
-| 3 · Roundtables as members | A parent delegates a budget and receives a child decision after settlement. All 18 paired scheduling trials produced the same proposed repair in direct and delegated mode. All proposals paused pending agreement. [Paired results](../PROJECT_INDEX.md#does-delegating-the-repair-change-the-decision) | Whether a child panel with different expertise improves outcomes on more complex tasks. |
+| 3 · Roundtables as members | A parent delegates a budget and receives a child decision after settlement. In 18 model comparisons the proposed repairs matched and all paused. A later deterministic trial isolated the value of a searcher and an hourly reviewer. [Model comparison](../PROJECT_INDEX.md#does-delegating-the-repair-change-the-decision) · [Specialist comparison](../examples/priority_results.md) | Whether new information and dissent change results, and how to value disruption among tied proposals. |
 | 4 · Resource exchange | Nodes reconcile consumption and contribution, limit admissions and record private feedback against a receipt. [Node commands](../examples/peer_node.py) | Verifying entitlements across providers and preventing one participant from claiming rewards under multiple identities. |
 | 5 · Testing proposed improvements | An experiment registered its acceptance criteria before comparing ranking policies on nine fresh rosters. Preference points rose from 32/63 to 44/63. Both policies passed the hard constraints. [Experiment](../examples/meta_consult.py) | Authenticating multiple operators and applying approved changes across nodes. |
+
+### Phase 3 · When extra work helps
+
+At 10,000 additional search visits, specialists improved 3 of 81 ranked scheduling proposals. Flat and delegated specialists selected the same schedules. On another 72 cases, checking pairs before delegation and ordering the most restricted shifts first reduced the number of child reviews from 26 to 2, retaining both improvements. The [study design](CONSULTATION_THEORY.md) and [reproduction guide](../examples/priority_results.md) separate the effects of search, organization and stopping. These deterministic trials use one machine and synthetic rosters.
+
+### Phase 2 · Recovered decisions
 
 In a separate Phase 2 trial with ordered preferences, the sender recovered a paused decision after replay. The selected schedule missed the pickup deadline while preserving the late shift's start. An offline revision met the higher priority with one changed shift and remained pending a second vote in its own ledger. [Reconcile and revise a recovered decision](../README.md#reconcile-two-nodes-receipts-offline)
 
@@ -58,6 +64,8 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 ## Phase 3 — 圆桌作为成员
 
 实现子圆桌实际参与与多层资源核算；区分活圆桌与历史制品。检验递归是否提升任务完成能力，而非仅延长讨论。
+
+新实验把搜索专家和逐小时检查器放在同层或子圆桌。两种组织方式的方案逐组相同。额外搜索在 81 组需求上改善 3 组。另用 72 组需求检验会诊触发条件，班次成对检查避免了 24 次委派，保留两次改善。[实验结果](../examples/priority_results.md#中文结论)
 
 ## Phase 4 — 贡献与资源交换
 
