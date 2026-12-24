@@ -26,6 +26,10 @@ Commit `3d90010` exported 94 files matching the Git inventory. All 145 tests pas
 
 Reproduce with `python tests/verify_snapshot.py reports/check-3d90010 --revision 3d90010 --openssl openssl` in a fresh output directory. The ZIP SHA-256 was `cef8bb2ea7dc5f9053a12fa2149b81c151eeff5300e7d894656ee310475c8872`. This run checked archive membership against Git. Separate file approval and cross-host recovery remain open.
 
+### Phase 3 decision and budget snapshot
+
+The local snapshot at `14124bd04e4491972c28861acee4a6c968312e2d` contained 112 files. Its path inventory matched the reviewed list and the archive. The extracted tree passed 194 tests with OpenSSL, independent SQLite readback of funding and charges, and loopback registration, withdrawal and republication. The ZIP SHA-256 was `f367c7c583e29ea9c53b959b6a6f081395fc3a40fbc70c878a6622108e42b2b3`. The reviewed list SHA-256 was `506917ce77625f183ee0f44f1b33511a57c7465304bbccec5c28676370fa9e0c`. This snapshot predates the advisory comparison. It covers one machine and local test credits.
+
 ## Review the candidate files
 
 The isolated snapshot of `538e905` contained 95 files. Its only added path since `3d90010` was `examples/audit_peer_traffic.py`. The local privacy-check CLI loaded from the extracted source, all 145 tests passed with OpenSSL enabled, and the independent SQLite readback and directory registration exercise passed. Reproduce with `python tests/verify_snapshot.py reports/check-538e905 --revision 538e905 --openssl openssl` using a fresh output directory. ZIP SHA-256 was `6ecc9603e584ecfebdabb2d96e35043f74235b53a6927b6321fc8c0774a31f7d`. This run compared archive membership with Git and exercised nodes on one host.

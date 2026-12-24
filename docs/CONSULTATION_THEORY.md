@@ -159,6 +159,16 @@ The owner should distinguish a **required approval** from a request for advice. 
 
 Run `python -m examples.ballot_experiment` for the full comparison. The [read-only CLI](../README.md#explain-a-vote) shows actual ballots in a saved case.
 
+### Keeping decision rights at the final table
+
+The two-pair result motivates a second comparison. Separate the path that carries information from the rule that assigns decision rights. A table can report how many members supported a motion, how many dissented and how many had yet to vote. It needs no additional seat to share this information. An unresolved ballot cannot be represented as an approved recommendation. The receiving table owns its decision. A snapshot can go stale if the source votes again or revises its proposal.
+
+If the final roster, motion, threshold and members' positions remain fixed, moving discussion into advisory groups cannot change which positions produce approval. Only the final roster votes there. This invariance is a design check. It says nothing about how exposure to dissent might change a person's position. Counting the same person's subgroup vote again in the final total would break the invariant.
+
+Use the same six layouts and 32 assignments as above. In the advisory arm each group holds a separate ballot of all its underlying participants. Each participant posts one charged position at the innermost table where they appear directly. A subgroup reports its current counts before the next table votes, even if the subgroup did not approve. The final table keeps all five voters. Nested advisory groups can therefore add ballots without adding work messages. Count these ballots separately. Keep the five-credit total across independently funded tables. No votes or balances are transferred. Compare actual outcomes with the original delegated arm.
+
+Reject a difference from flat approval, a missing or duplicated observation, any change to the final electorate or any total work charge other than five per assignment. Track both the number of unresolved observations and the number of cases where a final approval coexists with one. Demonstrate that an observation cannot release a required child reservation, carry votes to a different proposal or silently follow later ballot changes.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
