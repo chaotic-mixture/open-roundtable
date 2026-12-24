@@ -1,6 +1,7 @@
 """Command line entry point for offline demonstrations and local consultations."""
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 from contextlib import closing
@@ -46,6 +47,9 @@ def main():
     show = commands.add_parser('show', help='display the saved topic, balance, messages and ballots')
     show.add_argument('db', type=Path)
     show.add_argument('topic')
+    account = commands.add_parser('account', help='count work once across a topic and its delegated tables')
+    account.add_argument('db', type=Path)
+    account.add_argument('topic')
     post = commands.add_parser('post', help='record a member message and its cost in local credits')
     post.add_argument('db', type=Path)
     post.add_argument('topic')
@@ -81,7 +85,11 @@ def main():
             command.add_argument('ballot',choices=['yes','no'])
     args = parser.parse_args()
     try:
-        if args.command == 'repair-preview':
+        if args.command == 'account':
+            from .accounting import budget_report
+            with closing(sqlite3.connect(args.db.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+                result = budget_report(db, args.topic)
+        elif args.command == 'repair-preview':
             from examples.user_consult import NoFeasibleCandidate, repair_preview
             try:
                 result = repair_preview(json.loads(args.input.read_bytes()), require_preferences=args.require_preferences)
@@ -146,7 +154,7 @@ def main():
                     result=k.get(args.topic)
         else:
             result = run_demo(args.db)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=True, indent=2))
     if args.command == 'audit' and args.fail_on_findings and any(result['findings'].values()):
