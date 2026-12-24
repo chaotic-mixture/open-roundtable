@@ -10,6 +10,20 @@ Suppose a planner has a feasible answer and a finite menu. Another member can co
 
 For example, two members supporting a proposal and one opposing it form a majority at a flat table. Put the two supporters in a child table, give that table one parent seat and keep the dissenter at the parent. The same individual preferences now yield a tie at the parent. When evaluating delegation, hold the information, work and decision rule fixed where possible. Measure the schedule, the ballots and the cost separately.
 
+### What would make a call worthwhile?
+
+The decision to compute more has its own cost and uncertain outcome. This follows the metareasoning question studied by Russell and Wefald and by Hay and colleagues. The specific scheduling bound below is a deterministic test for this project. [Principles of Metareasoning](https://iiif.library.cmu.edu/file/Newell_box00014_fld01011_doc0001/Newell_box00014_fld01011_doc0001.pdf) · [Selecting Computations](https://proceedings.mlr.press/r10/hay12a.html)
+
+Suppose an owner can express all outcomes in one utility scale. Let X be the decision they would use now, Y the decision they would use after review, and C the cost of the review including delay. A risk-neutral owner who may decline an inferior proposal would ask when
+
+$$
+\mathbb E[U(Y)-U(X)\mid E] > \mathbb E[C\mid E],
+$$
+
+where E is the evidence available **before** the call. Y must include the fallback actually used after a timeout. This comparison needs a specified utility, a distribution of outcomes for similar cases, and an account of the outside option. A bound showing no possible improvement makes a positive-cost call unnecessary for that objective. When a review is required for independent assurance or legal approval, that assurance has separate value.
+
+The prototype keeps flags, changed shifts, local credits and elapsed time in their own units. It can identify a strict priority gain, a no-gain review or an unresolved search. An owner still needs to decide whether a particular improvement justifies its cost. A change from `[false,true,true]` to `[true,false,false]` is an improvement under the declared order despite meeting fewer conditions. The same change can be undesirable under a different decision rule. [Reference on hierarchical objectives](https://docs.gurobi.com/projects/optimizer/en/current/features/multiobjective.html)
+
 ## A stopping rule for ordered priorities
 
 Let F be the nonempty set of schedules satisfying the hard rules. For each schedule x let b(x) be its vector of true/false preferences in priority order. A true flag beats a false flag at the first difference. The requester must explicitly choose that order. For example, keeping a pickup deadline can outrank any number of lower-priority requests. Count changed shifts separately.
@@ -56,6 +70,21 @@ Use seeds 501–509 with the original two criteria as a historical control. Use 
 Use 10,000 additional search visits per review, shared across all prefix queries. Repeat with 200 visits to test interruption. Keep the original planner budget unchanged. Rotate execution order. Record first differences, full and partial results, changed shifts, work costs, unresolved reservations, search visits and elapsed time. Timings include local SQLite work and exclude offline verification. Zero visits can still involve computation.
 
 Reject the policy on any invalid witness, regression in priority order, inconsistent credit total, or difference in the proposed schedule or certification status between direct and delegated review. Selective review must match delegated priority and status and spend no more credits. A successful saving requires at least one skipped review. Count an improvement after interruption as a provisional proposal only. Report the number of completed improvements separately.
+
+## Follow-up design after inspecting the first batch
+
+The fixed-start cases often paid to disprove two mutually conflicting starts. On the coupled request for seed 707, the fourth condition ran out of visits. Putting the most restricted shifts first found a witness in a diagnostic run. Treat both observations as development evidence. Test the following changes on untouched roster seeds 901–909 and 1001–1009 with the four fresh profiles above, for 72 paired cases. Use selective delegation, three credits and 10,000 additional visits for each strategy.
+
+1. **Basic** uses the per-shift bound and searches in input order.
+2. **Pairs** tightens the bound by looking for incompatible pairs of start domains.
+3. **Tight first** keeps the original bound and orders the constrained shifts by the number of available starts, retaining input order on ties and among unconstrained shifts.
+4. **Combined** applies both changes.
+
+For the pair check, two shifts sharing a room or worker need nonoverlapping intervals. When they share a worker, a gap of less than eight hours forces the entire span into a single work block. Allow that pair in the relaxation if the span is at most eight hours. A third shift might fill a short gap, so rejecting every gap shorter than eight would be unsound. A pair that cannot coexist under even this relaxation rules out that combination of priority flags. Pairwise compatibility alone cannot prove feasibility for all shifts. For example, any two of three one-hour shifts in one room can fit into two available hours.
+
+Previously impossible positives stay impossible when more requirements are added. At each stage, keep a newly filtered domain only if every pair retains at least one possible placement. Thus the first position at which a feasible vector could exceed this bound would require an excluded pair or an empty domain, a contradiction. The bound may still be optimistic because different pairs may rely on different starts of the same shift.
+
+Check every returned schedule, including provisional ones. Reject any priority loss relative to the ranked start, any disagreement between completed priority vectors, or any claim of optimality contradicted by another feasible witness. Count calls avoided, work credits, unresolved cases, search visits, changed shifts and elapsed time separately. A tighter bound should never increase the number of consultations. Search order may improve or worsen the work needed for a given instance and can change which tied witness appears first. Include any increases in disruption or uncertainty in the report.
 
 ## 中文摘要
 

@@ -22,6 +22,13 @@ def main():
     preview = commands.add_parser('repair-preview', help='preview the expert default repair offline')
     preview.add_argument('--require-preferences', action='store_true', help='require every encoded preference')
     preview.add_argument('input', type=Path, help='scheduling consultation JSON file')
+    review = commands.add_parser('review-priorities', help='review ranked repairs with a bounded priority search')
+    review.add_argument('input', type=Path)
+    review.add_argument('--db', required=True, type=Path, help='new review ledger')
+    review.add_argument('--mode', choices=('ranked', 'direct', 'delegated', 'selective'), default='selective')
+    review.add_argument('--review-nodes', type=int, default=10000, help='additional search visits across all priorities')
+    replay = commands.add_parser('verify-priorities', help='replay a saved priority review offline')
+    replay.add_argument('db', type=Path)
     consult = commands.add_parser('consult', help='submit a weekly roster and plain-language preferences')
     consult.add_argument('input',type=Path)
     consult.add_argument('--db',required=True,type=Path)
@@ -89,10 +96,18 @@ def main():
             from .accounting import budget_report
             with closing(sqlite3.connect(args.db.resolve().as_uri() + '?mode=ro', uri=True)) as db:
                 result = budget_report(db, args.topic)
-        elif args.command == 'repair-preview':
+        elif args.command == 'verify-priorities':
+            from examples.verify_priority_review import verify
+            result = verify(args.db)
+        elif args.command in ('repair-preview', 'review-priorities'):
             from examples.user_consult import NoFeasibleCandidate, repair_preview
             try:
-                result = repair_preview(json.loads(args.input.read_bytes()), require_preferences=args.require_preferences)
+                spec = json.loads(args.input.read_bytes())
+                if args.command == 'review-priorities':
+                    from examples.priority_review import review
+                    result = review(spec, args.db, mode=args.mode, review_nodes=args.review_nodes)
+                else:
+                    result = repair_preview(spec, require_preferences=args.require_preferences)
             except NoFeasibleCandidate as exc:
                 print(json.dumps(dict(status=exc.status, nodes=exc.nodes, schedule=None)))
                 raise SystemExit(3 if exc.status == 'infeasible' else 4)
@@ -157,6 +172,8 @@ def main():
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=True, indent=2))
+    if args.command == 'review-priorities' and result['status'] == 'unknown':
+        raise SystemExit(4)
     if args.command == 'audit' and args.fail_on_findings and any(result['findings'].values()):
         raise SystemExit(1)
 

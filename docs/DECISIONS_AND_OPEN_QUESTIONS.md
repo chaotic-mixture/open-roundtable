@@ -1,4 +1,17 @@
-# 决定、候选与未决问题
+# Decisions and open questions / 决定、候选与未决问题
+
+[中文立项记录](#记录类型) · [Current evidence](ROADMAP.md)
+
+The charter describes the project's aims. A prototype choice governs the named experiment only. Proposals become project policy through an explicit decision. Keep measurements tied to the version, workload and comparison that produced them.
+
+| Question | Current experiment | What could change the decision? |
+| --- | --- | --- |
+| When should a planner ask for help? | Check whether a hard-feasible witness already attains an upper bound on the ordered priorities. Escalate a remaining gap to a bounded search. | Additional objectives, uncertain inputs or preferences coupling several shifts require another bound. |
+| How should a child table affect the result? | Compare the same search and hourly review at one table and at a child with a single parent seat. | Different majorities can arise from the same individual votes. Tests with differing evidence and dissent are still needed. |
+| What counts as work? | Count charged work once throughout the tree. Reconcile reported costs, outstanding reservations and refunds. | Model usage lost before a receipt, untrusted operators and exchange across providers remain separate problems. |
+| What does an interrupted review mean? | Keep a feasible proposal and its decided prefix. A partial search cannot authorize a claim of optimality. | An owner may later specify how much uncertainty is acceptable, or fund a new search. |
+
+See [the stopping rule, counterexamples and paired experiment](CONSULTATION_THEORY.md). The original Chinese notes below describe the initial build and its questions.
 
 ## 记录类型
 

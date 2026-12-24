@@ -6,6 +6,8 @@
 
 For measured results on when a second participant helps, see the [scheduling experiment index](PROJECT_INDEX.md#scheduling-experiment-results).
 
+To decide when to ask another table for help, try the [offline priority review](#decide-when-to-consult-another-table). The [decision theory and experiment design](docs/CONSULTATION_THEORY.md) explain what the stopping rule can establish.
+
 ## English quick start
 
 Open Roundtable lets models and rule-based experts work on the same proposal. A SQLite ledger records each participant’s messages, votes and credit use so you can inspect how a decision was reached.
@@ -113,6 +115,29 @@ python -m examples.revise_panel_proposal weekend.sqlite3 weekend-revised.sqlite3
 ```
 
 The revision reuses the verified candidates and ranks them by the declared priorities. In one run of the English example, `previous.criteria_met` was `[false, true]`: the model kept the late shift’s start but missed the early shift’s deadline. Version 2 scored `[true, false]`, meeting the higher priority. Each proposal moved one shift relative to the original roster, but switching between proposals changed both shifts’ start times. The expert approved version 2; the ledger stayed `PAUSED` pending a new vote. This step runs offline and preserves the original ledger.
+
+### Decide when to consult another table
+
+Use a request with explicit, ordered `criteria` and a fresh database path. These commands run locally with deterministic scheduling specialists.
+
+```sh
+python -m open_roundtable review-priorities examples/consult_input.en.json --db priorities.sqlite3
+python -m open_roundtable verify-priorities priorities.sqlite3
+```
+
+The planner first checks whether its ranked repair attains the best priority flags possible when worker and room conflicts are relaxed. If so, it stops after one credit. Otherwise it funds a child table with two credits. One specialist searches for a better schedule and the other checks the proposed schedule hour by hour. The weekend example returns `[true, false]`. The 26 visits for the second condition rule out preserving the late start while meeting the pickup deadline.
+
+Read `status` and `optimal_prefix` alongside `state`. An `optimal` result has the best feasible sequence of preference flags. Among tied schedules, there may be one with fewer changes. Free text stays in the local ledger and only the encoded conditions affect this experiment. A `ranked` result is the starting proposal with no optimality claim.
+
+To see an interrupted review, use a new ledger and add `--review-nodes 1`. This limits additional search across all priorities. The planner's original `search_nodes` setting still governs its own fallback searches. On exit 4 with a saved review, the response includes a feasible schedule, `status: unknown` and the number of priority positions decided before search stopped. The child remains paused and its proposal has no approval votes. When the planner itself finds no starting schedule, exit 3 means infeasible and exit 4 means unknown. Both return a null schedule without creating a review ledger. Input errors exit 2.
+
+Use `--mode ranked`, `direct`, `delegated` or `selective` (default) to compare the same planner under a three-credit ceiling. Copy the root `topic` from a result to inspect resource use at any depth.
+
+```sh
+python -m open_roundtable account priorities.sqlite3 TOPIC_ID
+```
+
+`work_credits` counts each underlying work charge once. `posted_credits` measures charges already visible at this topic. `unsettled_work_credits` is work still awaiting delivery. A child can have used its entire reservation while the parent is still waiting. `accounted_credits` reconstructs the allocation from balances and recorded work. It includes any refund to the parent when inspecting a settled child.
 
 ### Compare direct and delegated scheduling decisions
 

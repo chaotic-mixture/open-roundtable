@@ -21,11 +21,12 @@ def compile_criteria(spec, ids):
     return rules
 
 
+def matches(rule, rows, hour):
+    index, field, low, high = rule
+    values = dict(start=hour, hour=hour % 24, day=hour // 24,
+                  delta=hour - rows[index][1], end=hour + rows[index][2])
+    return low <= values[field] <= high
+
+
 def evaluate(rules, rows, starts):
-    flags = []
-    for idx,field,low,high in rules:
-        hour=starts[idx]
-        values=dict(start=hour,hour=hour%24,day=hour//24,
-                    delta=hour-rows[idx][1],end=hour+rows[idx][2])
-        flags.append(low<=values[field]<=high)
-    return tuple(flags)
+    return tuple(matches(rule, rows, starts[rule[0]]) for rule in rules)

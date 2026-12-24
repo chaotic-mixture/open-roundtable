@@ -1,6 +1,26 @@
-# Open Roundtable — 项目章程
+# Open Roundtable — Project charter / 项目章程
 
-状态：独立开源探索项目；Phase 0 基础搭建。工作名：Open Roundtable / 开放圆桌。立项日期：2026-11-10。
+[中文章程](#项目章程) · [Current evidence by phase](docs/ROADMAP.md) · [Experimental decision theory](docs/CONSULTATION_THEORY.md)
+
+## Purpose
+
+When a local agent has insufficient grounds for a decision, the issue owner can convene a temporary roundtable. A participant may be a person, a model, a specialist program or a live roundtable. Each brings an input/output capability and an explicitly limited supply of resources. Independent owners can organize their own tables and choose local, remote or mixed deployment.
+
+The central research question is when consulting others improves a decision enough to justify the work. A result can be useful even when it identifies a remaining uncertainty or preserves dissent. A procedural majority records what a table accepted. Correctness, usefulness in practice and resource use each need their own evidence.
+
+## Design directions
+
+- **Participation.** Keep interfaces open to different implementations. A nonverbal tool can submit a checkable result directly. Humans can own issues and sit at the table. The founding voting rule is agreement by more than half the members. Roster and revision policies remain experimental.
+- **Composition.** A live child table can contribute a decision as one member of a parent. A citation to a past decision provides evidence without a vote. Members can tag work for future discussion. Budget exhaustion may suspend an issue while preserving its history.
+- **Resources and feedback.** Participants can offer authorized spare capacity. Track work supplied and consumed, peer assessments and the owner's feedback after use. The proposal to link net contribution to future access needs evidence about quality, units and abuse. Exchange mechanisms, including a possible ledger on a blockchain, remain open research questions.
+- **Deployment.** Keep room for direct and group communication, local isolation, different anonymity goals and independent operators. A directory is one way to discover participants. The current project demonstrates a limited set of these interactions.
+- **Improvement.** Low-priority meta-issues can compare changes to the system itself. Adoption requires its own authority and evaluation. Begin with reproducible, open-source experiments that others can run and change.
+
+The Chinese founding record below preserves the scope at inception. The [roadmap](docs/ROADMAP.md) tracks subsequent implementation. Experimental policies and measured results can change without silently redefining the charter.
+
+## 项目章程
+
+立项时状态：独立开源探索项目；Phase 0 基础搭建。工作名：Open Roundtable / 开放圆桌。立项日期：2026-11-10。以下保留立项时的范围，当前实现与证据见[路线图](docs/ROADMAP.md)。
 
 ## 为什么现在可以独立立项
 
@@ -27,13 +47,13 @@
 13. **低优先级自改进**：常驻极低优先级元议题，根据主议题和本地条件优化/个性化项目；这是研究对象，不是当前已运行的后台自修改程序。
 14. **开源 DIY 起步**：先有可重复实验与清晰接口，再决定扩大网络规模。
 
-## 当前授权与本轮实现范围
+## 立项时授权与首轮实现范围
 
 已获授权：建立独立本地项目、保存参考会话、搭建并测试基础。Phase 0 做离线持久化状态内核与明确标为 synthetic 的 CLI 示例，不连接付费模型、不做真实专家会诊。
 
 Phase 0 的冻结名册、整数测试 credits、手动记录反馈、SQLite 单机实现仅是实验简化，不是最终协议。原型的 RESOLVED 代表程序通过，保留全部记录，不是删除历史、自动执行外部操作或宣布结论为真。
 
-## 未授权或尚未实现
+## 立项时未授权或尚未实现
 
 - 公开发行范围为本项目的 MIT 源码和原创文档。原始会话保存在私有目录。
 - 无全网发现、身份认证、匿名通信、模型适配器、真实多方协作质量证据。
