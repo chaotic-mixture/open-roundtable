@@ -2,6 +2,11 @@
 from collections import Counter
 
 
+BRANCH = '''WITH RECURSIVE branch(id) AS (
+    VALUES (?) UNION SELECT child FROM delegations JOIN branch ON parent=branch.id
+) '''
+
+
 def budget_report(db, topic):
     """Reconstruct credit use from one snapshot, including pending children."""
     if db.in_transaction:
@@ -13,11 +18,7 @@ def budget_report(db, topic):
 
 def _read_budget(db, topic):
     has_links = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='delegations'").fetchone()
-    branch = 'WITH branch(id) AS (VALUES (?)) '
-    if has_links:
-        branch = '''WITH RECURSIVE branch(id) AS (
-            VALUES (?) UNION SELECT child FROM delegations JOIN branch ON parent=branch.id
-        ) '''
+    branch = BRANCH if has_links else 'WITH branch(id) AS (VALUES (?)) '
     balances = dict(db.execute(branch + 'SELECT id,credits FROM topics JOIN branch USING(id)', (topic,)))
     if topic not in balances:
         raise ValueError('unknown topic')

@@ -125,6 +125,38 @@ Keep one explicit motion, one credit of work per ordinary seat, and five total c
 
 Compare the SQLite result with independent threshold arithmetic on all 32 assignments for every layout. Reject any inconsistent work total, any resolved root without a recorded leaf majority, any nested approval missing from the flat approvals, or any disagreement with arithmetic. Separate parent votes that fell short from votes blocked by an unresolved child. Report counts of assignments. These counts give no estimate of how often real participants agree or how accurate their decisions are.
 
+### Results on all 192 ballots
+
+The [experiment](../examples/ballot_experiment.py) followed the design saved in local commit `a757825`. Each of the 192 SQLite runs recorded five charged messages. Every outcome agreed with the separate arithmetic check. All resolved roots had a recorded majority among leaf seats. No delegated layout accepted an assignment that failed flat voting.
+
+| Layout | Approved out of 32 | Waiting for settlement | Parent short of votes | Flat approvals lost to settlement | Flat approvals lost at parent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flat | 16 | 0 | 16 | 0 | 0 |
+| Pair | 4 | 24 | 4 | 9 | 3 |
+| Trio | 12 | 16 | 4 | 3 | 1 |
+| Quartet | 5 | 22 | 5 | 6 | 5 |
+| Two pairs | 2 | 30 | 0 | 14 | 0 |
+| Nested | 3 | 28 | 1 | 12 | 1 |
+
+For example, in the trio layout, positions `11100` put all three supporters in one child. The child resolves on its first two yes votes and the third supporter never casts a ballot. The parent then records one yes and two no votes. With positions `10011`, the same three declared supporters split across the tables. The child falls short and the parent cannot yet vote. The three credits already spent by the child still count.
+
+**Follow-up question.** Can every participant change the outcome? Hold the other four positions fixed and switch just one participant. Count the number of the 16 possible settings of the other positions where the decision changes. This calculation reuses the outcomes above.
+
+| Layout | A | B | C | D | E |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flat | 6 | 6 | 6 | 6 | 6 |
+| Pair | 4 | 4 | 2 | 2 | 2 |
+| Trio | 6 | 6 | 6 | 4 | 4 |
+| Quartet | 3 | 3 | 3 | 3 | 5 |
+| Two pairs | 2 | 2 | 2 | 2 | 0 |
+| Nested | 3 | 3 | 3 | 1 | 1 |
+
+With two pairs, E cannot change the final decision. Each pair must approve before the parent votes. Once both have approved and their representatives vote yes on the same text, they already control two of the three parent seats. Giving each seat one vote at its own table can therefore leave a participant with no influence on approval. E might still influence what others propose or learn in a real discussion. Here the motion, positions and representatives' behavior were fixed.
+
+The owner should distinguish a **required approval** from a request for advice. Under these settlement rules the child can prevent the parent from voting. If a previous result is only evidence, the existing `cite` operation adds no seat and requires no child settlement. A protocol for delivering unresolved dissent as advice remains open. These measurements do not change the kernel's voting rule.
+
+Run `python -m examples.ballot_experiment` for the full comparison. The [read-only CLI](../README.md#explain-a-vote) shows actual ballots in a saved case.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
@@ -134,3 +166,5 @@ Compare the SQLite result with independent threshold arithmetic on all 32 assign
 偏好相同的两份方案对个人的影响可能很不同。可在原决议之外生成草案，每次只把一个班次移近原时间，保持硬约束和每一项偏好不变。完整一轮没有改进，只说明逐一移动班次已无收益。两个班次互换就可能突破这种局部限制。草案不继承原来的赞成票。
 
 同一明确提案、固定席位、严格过半且父桌必须等待全部子桌结算时，父桌通过意味着展开后的末端席位中已有过半实际赞成票。反过来不成立。将两名赞成者合为一个子桌席位，再与一名反对者共同表决，父桌会打平。末端席位计数不代表独立人数，也不代表结论正确。若父子提案不同，就不能把两层的票混为同一表决。
+
+5 名成员共有 32 种立场组合。同桌通过 16 种，三人子桌通过 12 种，两个二人子桌只通过 2 种。后者一旦两个子桌都通过且各自代表投赞成，父桌已经拿到 3 席中的 2 票。否则父桌无法投票。剩余独立席位在 16 种其他成员立场组合下都无法单独改变结果。这里固定了提案和立场，未模拟讨论中相互说服的作用。

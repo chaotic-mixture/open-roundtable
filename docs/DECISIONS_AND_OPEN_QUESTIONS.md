@@ -7,7 +7,7 @@ The charter describes the project's aims. A prototype choice governs the named e
 | Question | Current experiment | What could change the decision? |
 | --- | --- | --- |
 | When should a planner ask for help? | Check whether a hard-feasible witness already attains an upper bound on the ordered priorities. Escalate a remaining gap to a bounded search. | Additional objectives, uncertain inputs or preferences coupling several shifts require another bound. |
-| How should a child table affect the result? | Compare the same search and hourly review at one table and at a child with a single parent seat. | Different majorities can arise from the same individual votes. Tests with differing evidence and dissent are still needed. |
+| How should a child table affect the result? | Compare the same search and hourly review at one table and at a child with a single parent seat. [Five-seat comparisons](CONSULTATION_THEORY.md#results-on-all-192-ballots) show how settlement can block an otherwise sufficient majority. | A child can provide evidence or be a required approver. How should a requester choose, and how should disagreement reach the parent? |
 | What counts as work? | Count charged work once throughout the tree. Reconcile reported costs, outstanding reservations and refunds. | Model usage lost before a receipt, untrusted operators and exchange across providers remain separate problems. |
 | What does an interrupted review mean? | Keep a feasible proposal and its decided prefix. A partial search cannot authorize a claim of optimality. | An owner may later specify how much uncertainty is acceptable, or fund a new search. |
 

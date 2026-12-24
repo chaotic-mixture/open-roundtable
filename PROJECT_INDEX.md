@@ -4,6 +4,8 @@
 
 See the [roadmap](docs/ROADMAP.md) for evidence and open questions across all six phases.
 
+For a comparison of six ways to group five participants under the same voting rule, see [the nested majority experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots). The [vote inspector](README.md#explain-a-vote) distinguishes missing ballots, insufficient support and pending settlement.
+
 For the two-node discovery and recovery test, see the [v0.0.6 acceptance results, reproduction commands and verification limits](docs/V0.0.6.md).
 
 The current directory indexes published node registrations. In a local SQLite comparison, two stores contained the same 100,000 synthetic records, including 100 node registrations of which 90 were published. The directory query returned the same 90 records in the same order on every run. Across 40 warmed reads per store in alternating order, median query time was 10.699 ms without the index and 0.225 ms with it. These timings cover the database query and fetching its rows. Index construction, HTTP transport and peer identity checks were outside the measurement.

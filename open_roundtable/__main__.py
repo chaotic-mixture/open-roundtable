@@ -61,6 +61,9 @@ def main():
     account = commands.add_parser('account', help='count work once across a topic and its delegated tables')
     account.add_argument('db', type=Path)
     account.add_argument('topic')
+    tally = commands.add_parser('explain-vote', help='explain a current ballot and compare matching delegated motions')
+    tally.add_argument('db', type=Path)
+    tally.add_argument('topic')
     post = commands.add_parser('post', help='record a member message and its cost in local credits')
     post.add_argument('db', type=Path)
     post.add_argument('topic')
@@ -96,10 +99,12 @@ def main():
             command.add_argument('ballot',choices=['yes','no'])
     args = parser.parse_args()
     try:
-        if args.command == 'account':
+        if args.command in ('account', 'explain-vote'):
             from .accounting import budget_report
+            from .decisions import decision_report
             with closing(sqlite3.connect(args.db.resolve().as_uri() + '?mode=ro', uri=True)) as db:
-                result = budget_report(db, args.topic)
+                reader = budget_report if args.command == 'account' else decision_report
+                result = reader(db, args.topic)
         elif args.command == 'verify-priorities':
             from examples.verify_priority_review import verify
             result = verify(args.db)

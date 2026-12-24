@@ -157,6 +157,22 @@ Compare `before` and `after` with the input roster. The `revisions` list shows c
 
 The command reads the source without changing it or charging new credits. A changed schedule is a draft without approval. `limit_reached` means that some possible changes may still be unchecked. `local_minimum` means no strictly closer single move was available during a full pass. Moving several shifts together may still help. A paused or unverified source exits 2.
 
+### Explain a vote
+
+Run the complete five-participant [ballot experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots), or save a single case to inspect. Replace `TOPIC_ID` with `root.topic` from the saved case.
+
+```sh
+python -m examples.ballot_experiment
+python -m examples.ballot_experiment --layout trio --positions 11100 --db vote.sqlite3
+python -m open_roundtable explain-vote vote.sqlite3 TOPIC_ID
+```
+
+The five digits give the positions of A through E. The child seats A, B and C. It approves the motion after two yes votes. D and E vote no at the parent, where the child has only one seat. The parent needs two yes votes. It cannot reach that threshold on this version.
+
+`explain-vote` reads a current kernel ledger without writing. Each table reports its version, current votes, uncast seats, threshold and outstanding deliveries. `insufficient_support` means the current proposal cannot pass even if all uncast votes are yes. `awaiting_settlement` means a child has yet to deliver. Inspect its `delivery` for `waiting_for_decision` or `ready_to_settle`. A paused budget still allows voting. The command never votes or settles a child.
+
+`leaf_ballots` replaces linked representatives with their underlying seats and counts recorded votes only. Different or missing explicit proposal texts and panels without local links yield a null comparison with reasons in `comparison_issues`. Seat counts do not establish distinct identities. This diagnostic omits member names, messages and motion text.
+
 ### Compare direct and delegated scheduling decisions
 
 Use the original `weekend.sqlite3` from the consultation above. Run the same request with the same model in a fresh ledger, this time delegating the decision to a child roundtable. Then compare the two saved decisions offline:
@@ -509,6 +525,8 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 运行 `python -m open_roundtable verify-priorities priority-zh.sqlite3` 离线复核。查看 `bound_exclusions` 可了解在满足哪些高优先级条件时，某个条件无法兼顾。编号从 0 开始。`optimal_prefix` 表示已判定的优先级项数。搜索超限时会保留可行提案并返回 `unknown`。用输出中的根议题编号运行 `python -m open_roundtable account priority-zh.sqlite3 TOPIC_ID`，`work_credits` 包含子圆桌已经消耗、尚未上报的费用。[实验数据和局限](examples/priority_results.md#中文结论)
 
 用 `python -m open_roundtable reduce-disruption priority-zh.sqlite3 --checks 10000` 尝试把班次移近初始时间。程序保留已决议的每一项偏好结果，不增加任何班次的偏移。新草案只供审阅，不改写原账本，也不继承投票。完整一轮无法改善只代表单班调整的局部结果。
+
+用 `python -m examples.ballot_experiment` 枚举 5 名成员在 6 种结构下的 192 次表决。用 `python -m open_roundtable explain-vote DB TOPIC_ID` 只读查看当前版本的实际选票、未投席位、通过门槛及子桌结算进度。提案文字不同、缺少明确提案或外部圆桌无法展开时，不汇总末端席位票数。[表决实验与局限](docs/CONSULTATION_THEORY.md#中文摘要)
 
 开放圆桌探索一个由模型、专家系统、人类和其他圆桌共同参与的协作环境：遇到难题时临时组织会诊，在有限资源下讨论与实践反馈，并逐步支持跨节点供给、历史重访和圆桌递归组合。
 
