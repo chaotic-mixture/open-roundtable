@@ -145,6 +145,18 @@ python -m open_roundtable account priorities.sqlite3 TOPIC_ID
 
 The [paired experiments](examples/priority_results.md) compare the four modes and then test the two changes to the stopping rule and search order on a separate set of rosters.
 
+### Try moving shifts closer to their original times
+
+Run this optional command on a completed priority review. It verifies the original ledger, holds every priority flag fixed and tests changes to one shift at a time. Each accepted move brings that shift strictly closer to its original start.
+
+```sh
+python -m open_roundtable reduce-disruption priorities.sqlite3 --checks 10000
+```
+
+Compare `before` and `after` with the input roster. The `revisions` list shows changes relative to the voted schedule. The weekend example leaves that decision unchanged. The [follow-up experiment](examples/priority_results.md#can-a-tied-plan-disrupt-fewer-shifts) includes cases that did improve.
+
+The command reads the source without changing it or charging new credits. A changed schedule is a draft without approval. `limit_reached` means that some possible changes may still be unchecked. `local_minimum` means no strictly closer single move was available during a full pass. Moving several shifts together may still help. A paused or unverified source exits 2.
+
 ### Compare direct and delegated scheduling decisions
 
 Use the original `weekend.sqlite3` from the consultation above. Run the same request with the same model in a fresh ledger, this time delegating the decision to a child roundtable. Then compare the two saved decisions offline:
@@ -495,6 +507,8 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 用 `python -m open_roundtable review-priorities examples/consult_input.json --db priority-zh.sqlite3` 在新账本中检查有明确优先级的排班。默认策略先检查各班次的可选时段和两个班次之间的冲突。当前方案达到偏好上界时只消耗 1 credit，否则委派搜索和逐小时复核两位程序专家。该实验只按 `criteria` 排序。自然语言偏好由原有的 `consult` 命令处理。
 
 运行 `python -m open_roundtable verify-priorities priority-zh.sqlite3` 离线复核。查看 `bound_exclusions` 可了解在满足哪些高优先级条件时，某个条件无法兼顾。编号从 0 开始。`optimal_prefix` 表示已判定的优先级项数。搜索超限时会保留可行提案并返回 `unknown`。用输出中的根议题编号运行 `python -m open_roundtable account priority-zh.sqlite3 TOPIC_ID`，`work_credits` 包含子圆桌已经消耗、尚未上报的费用。[实验数据和局限](examples/priority_results.md#中文结论)
+
+用 `python -m open_roundtable reduce-disruption priority-zh.sqlite3 --checks 10000` 尝试把班次移近初始时间。程序保留已决议的每一项偏好结果，不增加任何班次的偏移。新草案只供审阅，不改写原账本，也不继承投票。完整一轮无法改善只代表单班调整的局部结果。
 
 开放圆桌探索一个由模型、专家系统、人类和其他圆桌共同参与的协作环境：遇到难题时临时组织会诊，在有限资源下讨论与实践反馈，并逐步支持跨节点供给、历史重访和圆桌递归组合。
 

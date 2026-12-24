@@ -96,6 +96,35 @@ This test cannot rule out coordinated moves. Consider two one-hour shifts with d
 
 Use 907 coupled as a diagnostic only. On fresh seeds 1101–1109 and 1201–1209, compare the unchanged combined decision with drafts after 200 and 10,000 checks, using all four profiles. Keep any undecided cases in the denominator and report them separately. Reject a changed flag, an invalid schedule, a larger distance on any shift, or a shorter run that outperforms the longer run on any shift. Record changes, total displacement, largest displacement, actual checks, elapsed time and the number of unfinished passes. No new paid work message is sent. Only a verified decision with completed priority search is eligible for a draft.
 
+## What does a nested majority establish?
+
+The kernel fixes the roster when discussion starts. A table resolves when affirmative ballots exceed half its seats. An uncast ballot contributes no support. A funded child occupies one parent seat, and every funded child must settle before the parent can vote. Settlement requires a resolved child. The parent seat has its own ballot. The kernel allows a parent to consider a different proposal from the one the child delivered.
+
+Consider the narrower case where every live table votes on **the same explicit proposal text** and all use the rule above. Count each ordinary seat at the level where it sits, replacing each delegated seat with the seats in its child recursively. Call these the leaf seats. The resulting count is a diagnostic. It does not identify distinct people or independent sources. Let a table's margin be twice its recorded yes count minus its number of seats. A strictly positive margin establishes a majority even if some votes are missing.
+
+**Claim.** A resolved root in this setting implies a strict majority of recorded yes ballots among its leaf seats.
+
+For a table without children the two margins coincide. For a table that resolves, every funded child must already have resolved. By induction each child contributes a leaf margin of at least one. Its single representative contributed at most one to the parent's margin. Replacing each representative with its child's leaf seats therefore cannot lower the margin. Repeat until only leaves remain. The argument even covers a representative who did not vote at the parent.
+
+The converse fails. Two supporters at a child can face one dissenter at the parent. Two of three leaf seats support the proposal but only one of two parent seats agrees. If a child fails to resolve, even a parent majority among other participants must wait. A majority on different texts, an unlinked external panel, or a different rule for resolving a child falls outside the claim. Identical wording also does not establish common interpretation or factual correctness.
+
+### Ballot experiment design
+
+For each assignment of yes or no positions to five synthetic participants A through E, compare one flat table with five delegations. Parentheses denote one table in each layout.
+
+| Layout | Structure |
+| --- | --- |
+| Flat | (A B C D E) |
+| Pair | ((A B) C D E) |
+| Trio | ((A B C) D E) |
+| Quartet | ((A B C D) E) |
+| Two pairs | ((A B) (C D) E) |
+| Nested | (((A B) C) D E) |
+
+Keep one explicit motion, one credit of work per ordinary seat, and five total credits. Record all five positions as work messages before voting. Vote bottom up, with dissent first, stopping when a table resolves. A settled child supports the identical motion at its parent. An unsettled child blocks that parent's ballot. The declared positions support a separate flat comparison even where actual votes were never cast. The read-only diagnostic must use only actual ballots for its leaf counts.
+
+Compare the SQLite result with independent threshold arithmetic on all 32 assignments for every layout. Reject any inconsistent work total, any resolved root without a recorded leaf majority, any nested approval missing from the flat approvals, or any disagreement with arithmetic. Separate parent votes that fell short from votes blocked by an unresolved child. Report counts of assignments. These counts give no estimate of how often real participants agree or how accurate their decisions are.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
@@ -103,3 +132,5 @@ Use 907 coupled as a diagnostic only. On fresh seeds 1101–1109 and 1201–1209
 实验将新增搜索能力、改变组织层级和按需调用分别对照。子圆桌尚未结算时也会产生实际消耗，结算后不能重复计入父子两层。票决状态、方案质量和资源使用分别报告。即使所有偏好都已达到可行最优，也可能存在改动更少的方案。此策略只处理显式编码的条件。
 
 偏好相同的两份方案对个人的影响可能很不同。可在原决议之外生成草案，每次只把一个班次移近原时间，保持硬约束和每一项偏好不变。完整一轮没有改进，只说明逐一移动班次已无收益。两个班次互换就可能突破这种局部限制。草案不继承原来的赞成票。
+
+同一明确提案、固定席位、严格过半且父桌必须等待全部子桌结算时，父桌通过意味着展开后的末端席位中已有过半实际赞成票。反过来不成立。将两名赞成者合为一个子桌席位，再与一名反对者共同表决，父桌会打平。末端席位计数不代表独立人数，也不代表结论正确。若父子提案不同，就不能把两层的票混为同一表决。

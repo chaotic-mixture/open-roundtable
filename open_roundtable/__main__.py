@@ -30,6 +30,9 @@ def main():
     review.add_argument('--review-nodes', type=int, default=10000, help='additional search visits across all priorities')
     replay = commands.add_parser('verify-priorities', help='replay a saved priority review offline')
     replay.add_argument('db', type=Path)
+    disruption = commands.add_parser('reduce-disruption', help='draft closer starts from a verified priority decision')
+    disruption.add_argument('db', type=Path)
+    disruption.add_argument('--checks', type=int, default=10000, help='maximum number of alternative starts to test')
     consult = commands.add_parser('consult', help='submit a weekly roster and plain-language preferences')
     consult.add_argument('input',type=Path)
     consult.add_argument('--db',required=True,type=Path)
@@ -100,6 +103,9 @@ def main():
         elif args.command == 'verify-priorities':
             from examples.verify_priority_review import verify
             result = verify(args.db)
+        elif args.command == 'reduce-disruption':
+            from examples.reduce_disruption import draft
+            result = draft(args.db, checks=args.checks)
         elif args.command in ('repair-preview', 'review-priorities'):
             from examples.user_consult import NoFeasibleCandidate, repair_preview
             try:

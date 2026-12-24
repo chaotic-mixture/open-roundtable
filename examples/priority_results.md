@@ -56,6 +56,22 @@ Only the coupled profiles on 903 and 907 needed the combined review. On 903 it p
 
 The single-case command defaults to `combined`. The first experiment fixes `basic` for all four modes to retain the original comparison. The second runs each strategy explicitly. Both experiments use the same generator. The second batch tests different seeds within that generator, so generalization to operational schedules remains open.
 
+## Can a tied plan disrupt fewer shifts?
+
+The [draft policy](../docs/CONSULTATION_THEORY.md#a-second-objective-after-the-priority-decision) was recorded in local commit `c373583` before running this batch. It moves one shift at a time while keeping all flags fixed, including the false ones. On the earlier diagnostic case 907 coupled, 1,143 checks found no such move. A different plan with a smaller total can put some individual shifts farther from their original starts.
+
+We made 72 decisions on 18 new rosters with the combined strategy. All 72 completed, using 84 work credits once. We generated two drafts independently from each decision. All 144 passed hourly verification, kept every flag and left each shift no farther from its original start. The drafts used local computation and no additional work messages, model calls or credits. They did not change the decisions or inherit their votes.
+
+| Checks allowed per draft | Lower total displacement | Fewer shifts moved | Smaller worst move | Unfinished | Shifts moved | Total displacement (h) | Checks used | Seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original decision | — | — | — | — | 763 | 21,871 | 0 | — |
+| 200 | 15 | 3 | 5 | 44 | 758 | 21,622 | 12,191 | 0.29 |
+| 10,000 | 18 | 3 | 12 | 0 | 758 | 21,346 | 45,455 | 1.38 |
+
+At 10,000 checks, 8 of 24 seven-shift cases improved, as did 7 of 24 eleven-shift cases and 3 of 24 twenty-two-shift cases. At 200 checks, all 24 large cases reached the limit with no improvement. A cutoff says little about the remaining opportunity. The longer runs saved 525 displacement hours in total. Three profiles on roster 1106 contributed 78 hours each to that sum. Those are repeated observations on one roster. On 1208 coupled, displacement fell from 846 to 805 hours with the same 20 moves.
+
+Timings cover draft generation and checking after the initial replay. The verifier recomputes the schedules and metrics and checks the format of the reported times. Elapsed time cannot be reconstructed from the schedules. The measure of disruption ignores effects such as crossing a date boundary, changes to childcare or a worker's preferred direction of travel.
+
 ## Reproduce
 
 From the source checkout with Python 3.11 or later, choose fresh output directories. Running each command creates the per-case ledgers, verifies them and writes `metrics.csv`. Append `--verify-only` to check the corresponding directory again without writing. Use the same limit and comparison options.
@@ -66,6 +82,9 @@ python -m examples.priority_benchmark reports/priority-small --review-nodes 200
 python -m examples.priority_benchmark reports/priority-holdout --compare-strategies
 python -m examples.priority_benchmark reports/priority-holdout --compare-strategies --verify-only
 python -m open_roundtable verify-priorities reports/priority-full/708-coupled-selective.sqlite3
+python -m examples.disruption_benchmark reports/priority-disruption
+python -m examples.disruption_benchmark reports/priority-disruption --verify-only
+python -m open_roundtable reduce-disruption reports/priority-disruption/1106-original.sqlite3
 ```
 
 The CSV records flags in priority order. A `first_gain` of 4 means the fourth flag was the earliest improvement. Zero means no improvement. An `unknown` row includes the best plan retained when the limit was reached. The flags after `optimal_prefix` describe that plan and can still change.
@@ -75,3 +94,5 @@ The CSV records flags in priority order. A `first_gain` of 4 means the fourth fl
 在 27 张合成班表、81 组需求上，同层复核和委派子圆桌选出的排班逐组相同。额外搜索上限为 10,000 次时，701、706、708 三组组合偏好得到改善，其中 708 需多改一个班次。按需委派跳过 52 次复核，节省 104 credits，搜索访问总数保持相同。预算降至 200 次后只有 701 改善，14 组保留可行提案并暂停。实验只比较已编码偏好与程序专家，无法推断真实员工满意度。
 
 另取 18 张班表、72 组需求，加入班次成对检查后，只需对 903 和 907 的组合偏好发起追加会诊。先搜索可选时间少的班次后，组合策略总计访问 1,273 个位置，消耗 76 credits，保留两次改善。907 的两份同分方案有 10 个班次的开始时间不同，说明同样的改动班次数仍可能带来不同影响。
+
+再取 18 张新班表做 72 组实验，原会诊消耗 84 credits。保持每项偏好不变，在每份草案最多检查 10,000 个候选时间时，18 组减少累计偏移，12 组缩小最大偏移，3 组减少改动班次。总偏移从 21,871 降到 21,346 小时，其中 234 小时来自同一张表的三组需求。这个指标衡量开始时间相对原表的移动距离，不能解释为节省工时。新草案只在本地计算，没有额外扣费。

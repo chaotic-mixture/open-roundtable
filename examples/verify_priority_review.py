@@ -8,6 +8,11 @@ from examples.priority_review import inspect_witness, prepare, proposal, report,
 
 
 def verify(path, *, expected_input=None):
+    return verify_with_input(path, expected_input=expected_input)[0]
+
+
+def verify_with_input(path, *, expected_input=None):
+    """Read the verified decision and its original request from a single snapshot."""
     with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
         db.execute('BEGIN')
         if db.execute('PRAGMA integrity_check').fetchall() != [('ok',)] or db.execute('PRAGMA foreign_key_check').fetchone():
@@ -79,4 +84,4 @@ def _replay(db, expected_input):
         raise ValueError('unexpected priority ballots')
     if set(db.execute('SELECT id,state,credits FROM topics')) != topics:
         raise ValueError('incorrect review states or balances')
-    return report(db, root, child, plan, result, explanations)
+    return report(db, root, child, plan, result, explanations), spec
