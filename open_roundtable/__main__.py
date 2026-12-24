@@ -61,6 +61,7 @@ def main():
     account = commands.add_parser('account', help='count work once across a topic and its delegated tables')
     account.add_argument('db', type=Path)
     account.add_argument('topic')
+    account.add_argument('--expected-credits', type=int, help='check the total allocation against an outside record')
     tally = commands.add_parser('explain-vote', help='explain a current ballot and compare matching delegated motions')
     tally.add_argument('db', type=Path)
     tally.add_argument('topic')
@@ -74,6 +75,7 @@ def main():
     top_up.add_argument('db', type=Path)
     top_up.add_argument('topic')
     top_up.add_argument('amount', type=int)
+    top_up.add_argument('--request-id', help='use the same ID for retries of one deposit on this topic')
     cite = commands.add_parser('cite', help='attach a resolved local proposal as historical evidence')
     cite.add_argument('db', type=Path)
     cite.add_argument('topic')
@@ -105,6 +107,9 @@ def main():
             with closing(sqlite3.connect(args.db.resolve().as_uri() + '?mode=ro', uri=True)) as db:
                 reader = budget_report if args.command == 'account' else decision_report
                 result = reader(db, args.topic)
+                if (args.command == 'account' and args.expected_credits is not None
+                        and result['accounted_credits'] != args.expected_credits):
+                    raise ValueError('accounted credits differ from expected allocation')
         elif args.command == 'verify-priorities':
             from examples.verify_priority_review import verify
             result = verify(args.db)
@@ -169,7 +174,7 @@ def main():
                     elif args.command=='start':
                         k.start(args.topic)
                     elif args.command=='top-up':
-                        k.top_up(args.topic,args.amount)
+                        applied = k.top_up(args.topic, args.amount, request_id=args.request_id)
                     elif args.command=='post':
                         if not k.post(args.topic,args.member,args.body,cost=args.cost):
                             raise ValueError('insufficient credits: topic paused, message not recorded')
@@ -180,6 +185,8 @@ def main():
                     elif args.command=='vote':
                         k.vote(args.topic,args.member,args.ballot=='yes',version=args.version)
                     result=k.get(args.topic)
+                    if args.command == 'top-up' and args.request_id is not None:
+                        result['top_up_applied'] = applied
         else:
             result = run_demo(args.db)
     except (ValueError, OSError, sqlite3.Error) as exc:

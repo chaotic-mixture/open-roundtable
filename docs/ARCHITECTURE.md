@@ -23,6 +23,10 @@ The diagram shows selective delegation after a feasible start. Invalid inputs an
 
 [Budget accounting](../open_roundtable/accounting.py) reads a consistent snapshot of the subtree. [Offline verification](../examples/verify_priority_review.py) repeats the deterministic search and compares its result with the saved roles, messages, proposals, votes and balances. The independent occupancy check validates an actual schedule. Replaying a negative search still relies on the search implementation. The [small-domain tests](../tests/test_priority_review.py) independently enumerate alternatives for additional coverage.
 
+The kernel writes each opening grant or deposit to `funding_entries` in the same transaction as the balance change. An optional deposit ID is unique within its topic. A matching retry returns the current state and leaves the balance untouched, even after the funds have been spent. A different amount under the same ID fails. Delegated topics receive their entire allocation through `delegations`. Earlier databases have no opening entries. The reader reports that limitation without inventing a grant from the current balance.
+
+The [vote inspector](../open_roundtable/decisions.py) reads current proposals, seats, votes and funding in one transaction. It separates the logical ability to pass a vote from the availability of credits. It expands members only along actual kernel delegations. The leaf comparison requires identical explicit proposal bodies at all levels. A reference to a historical decision adds no votes.
+
 Node discovery, permission grants and network receipts live in a [separate transport example](../examples/peer_node.py). The priority review uses a local ledger. It sends no roster or private record over the network.
 
 ## 目标形态（非已实现宣称）

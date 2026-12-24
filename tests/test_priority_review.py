@@ -255,3 +255,12 @@ class PriorityPanelTests(unittest.TestCase):
         self.assertEqual(result['total_start_displacement_hours'], 10)
         self.assertEqual(result['changes'], [dict(id='late', old_start=12, old_end=18, new_start=22, new_end=28)])
         self.assertEqual(verify(path), result)
+
+    def test_replay_rejects_replacing_initial_funding_with_a_later_deposit(self):
+        path = self.folder / 'funding.db'
+        result = review(self.spec, path)
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("UPDATE funding_entries SET amount=2 WHERE kind='opening'")
+            db.execute("INSERT INTO funding_entries(topic,kind,amount) VALUES (?,'top_up',1)", (result['topic'],))
+        with self.assertRaisesRegex(ValueError, 'funding'):
+            verify(path)

@@ -84,4 +84,7 @@ def _replay(db, expected_input):
         raise ValueError('unexpected priority ballots')
     if set(db.execute('SELECT id,state,credits FROM topics')) != topics:
         raise ValueError('incorrect review states or balances')
-    return report(db, root, child, plan, result, explanations), spec
+    summary = report(db, root, child, plan, result, explanations)
+    if summary['account']['funding']['top_ups']:
+        raise ValueError('unexpected funding change during priority review')
+    return summary, spec

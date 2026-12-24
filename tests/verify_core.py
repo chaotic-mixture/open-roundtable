@@ -34,14 +34,18 @@ output = json.loads(result.stdout)
 with closing(sqlite3.connect(DB)) as db:
     topic = output['topic']['id']
     state, credits = db.execute('SELECT state, credits FROM topics WHERE id=?', (topic,)).fetchone()
+    deposits = db.execute('SELECT kind,amount FROM funding_entries WHERE topic=? ORDER BY id', (topic,)).fetchall()
+    charged = db.execute('SELECT sum(cost) FROM messages WHERE topic=?', (topic,)).fetchone()[0]
     counts = {table: db.execute(f'SELECT COUNT(*) FROM {table} WHERE topic=?', (topic,)).fetchone()[0]
               for table in ('members', 'messages', 'votes', 'feedback', 'tags')}
     integrity = db.execute('PRAGMA integrity_check').fetchone()[0]
     foreign_keys = db.execute('PRAGMA foreign_key_check').fetchall()
     assert (state, credits) == ('RESOLVED', 2)
+    assert deposits == [('opening', 1), ('top_up', 3)]
+    assert charged == 2 and credits + charged == sum(amount for _, amount in deposits)
     assert counts == {'members': 4, 'messages': 2, 'votes': 3, 'feedback': 1, 'tags': 2}
     assert integrity == 'ok' and foreign_keys == []
-verification = {'state': state, 'credits': credits, 'counts': counts,
+verification = {'state': state, 'credits': credits, 'counts': counts, 'funding': deposits, 'charged': charged,
                 'integrity_check': integrity, 'foreign_key_check': foreign_keys}
 sections.append('## Independent SQLite readback\n\n```json\n' + json.dumps(verification, indent=2) + '\n```\n')
 print(json.dumps(verification))

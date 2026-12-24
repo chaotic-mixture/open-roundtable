@@ -16,6 +16,33 @@ def budget_report(db, topic):
         return _read_budget(db, topic)
 
 
+def _funding(db, branch, topic, allocation, accounted):
+    opening = allocation
+    source = 'delegation' if allocation is not None else 'reconstructed'
+    top_ups = total = 0
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='funding_entries'").fetchone():
+        entries = db.execute(branch + '''
+            SELECT topic,kind,amount FROM funding_entries WHERE topic IN branch ORDER BY id''', (topic,))
+        for owner, kind, amount in entries:
+            if owner != topic or allocation is not None:
+                raise ValueError('unexpected funding for a delegated topic')
+            if type(amount) is not int or amount < 0:
+                raise ValueError('invalid funding amount')
+            if kind == 'opening' and opening is None and not top_ups:
+                opening = amount
+                source = 'entries'
+            elif kind == 'top_up' and amount > 0:
+                top_ups += 1
+                total += amount
+            else:
+                raise ValueError('invalid funding entry')
+    recorded = None if opening is None else opening + total
+    if total > accounted or (recorded is not None and accounted != recorded):
+        raise ValueError('recorded funding does not reconcile with balances and work')
+    return dict(source=source, opening_credits=opening, top_ups=top_ups,
+                top_up_credits=total, recorded_credits=recorded)
+
+
 def _read_budget(db, topic):
     has_links = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='delegations'").fetchone()
     branch = BRANCH if has_links else 'WITH branch(id) AS (VALUES (?)) '
@@ -68,6 +95,8 @@ def _read_budget(db, topic):
             raise ValueError('invalid message cost')
         posted[owner] += cost
         if (owner, member) not in seats:
+            if not cost:
+                raise ValueError('uncharged work message')
             work += cost
             count += 1
 
@@ -79,7 +108,8 @@ def _read_budget(db, topic):
     accounted = balances[topic] + posted[topic] + reserved[topic] + refunds[topic]
     if accounted != sum(balances.values()) + work + refunds[topic]:
         raise ValueError('subtree budget does not reconcile')
-    return dict(topic=topic, accounted_credits=accounted, available_credits=balances[topic],
+    funding = _funding(db, branch, topic, budgets.get(topic), accounted)
+    return dict(topic=topic, funding=funding, accounted_credits=accounted, available_credits=balances[topic],
                 delegated_available_credits=sum(balances.values()) - balances[topic],
                 reserved_credits=reserved[topic], refunded_credits=refunds[topic],
                 posted_credits=posted[topic], work_credits=work, work_messages=count,

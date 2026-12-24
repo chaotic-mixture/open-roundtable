@@ -25,6 +25,14 @@ class Kernel:
             id TEXT PRIMARY KEY, title TEXT NOT NULL,
             state TEXT NOT NULL, credits INTEGER NOT NULL,
             kind TEXT NOT NULL, priority TEXT NOT NULL)''')
+        self.db.execute('''CREATE TABLE IF NOT EXISTS funding_entries (
+            id INTEGER PRIMARY KEY, topic TEXT NOT NULL REFERENCES topics(id),
+            kind TEXT NOT NULL CHECK(kind IN ('opening','top_up')),
+            amount INTEGER NOT NULL CHECK(typeof(amount)='integer' AND amount>=0),
+            request_id TEXT, UNIQUE(topic,request_id),
+            CHECK((kind='opening' AND request_id IS NULL) OR (kind='top_up' AND amount>0)))''')
+        self.db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS one_opening_per_topic
+                           ON funding_entries(topic) WHERE kind='opening'""")
         self.db.execute('''CREATE TABLE IF NOT EXISTS members (
             topic TEXT NOT NULL REFERENCES topics(id), id TEXT NOT NULL,
             kind TEXT NOT NULL, source TEXT, PRIMARY KEY(topic, id))''')
@@ -73,6 +81,8 @@ class Kernel:
             self.db.execute('INSERT INTO topics VALUES (?, ?, ?, ?, ?, ?)',
                             (topic, title, 'DRAFT', credits, kind,
                              'lowest' if kind == 'meta' else 'normal'))
+            self.db.execute("INSERT INTO funding_entries(topic,kind,amount) VALUES (?,'opening',?)",
+                            (topic, credits))
         return topic
 
     def list_topics(self):
@@ -216,11 +226,21 @@ class Kernel:
                             (remaining, 'ACTIVE' if remaining else 'PAUSED', topic))
         return True
 
-    def top_up(self, topic, amount):
+    def top_up(self, topic, amount, *, request_id=None):
+        """Add credits once per optional topic-scoped request, including across restarts."""
         _credits(amount, minimum=1)
+        if request_id is not None:
+            _text(request_id, 'request id')
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
             current = self.get(topic)
+            if request_id is not None:
+                prior = self.db.execute('SELECT amount FROM funding_entries WHERE topic=? AND request_id=?',
+                                        (topic, request_id)).fetchone()
+                if prior is not None:
+                    if prior[0] != amount:
+                        raise ValueError('request id already used for a different amount')
+                    return False
             if current['state'] == 'RESOLVED':
                 raise ValueError('resolved budget is closed')
             if self.db.execute('SELECT 1 FROM delegations WHERE child=?',(topic,)).fetchone():
@@ -231,6 +251,9 @@ class Kernel:
             state = 'ACTIVE' if current['state'] == 'PAUSED' else current['state']
             self.db.execute('UPDATE topics SET credits=?, state=? WHERE id=?',
                             (current['credits'] + amount, state, topic))
+            self.db.execute("INSERT INTO funding_entries(topic,kind,amount,request_id) VALUES (?,'top_up',?,?)",
+                            (topic, amount, request_id))
+        return True
 
     def delegate(self, parent, member, title, budget):
         """Fund a new child topic and seat it on its parent's draft roster."""

@@ -157,6 +157,21 @@ Compare `before` and `after` with the input roster. The `revisions` list shows c
 
 The command reads the source without changing it or charging new credits. A changed schedule is a draft without approval. `limit_reached` means that some possible changes may still be unchecked. `local_minimum` means no strictly closer single move was available during a full pass. Moving several shifts together may still help. A paused or unverified source exits 2.
 
+### Add credits and verify a retry
+
+Use a fresh file, then substitute the returned `id` for `TOPIC_ID` in the next three commands.
+
+```sh
+python -m open_roundtable create funding.sqlite3 "Review a decision" 5
+python -m open_roundtable top-up funding.sqlite3 TOPIC_ID 3 --request-id deposit-1
+python -m open_roundtable top-up funding.sqlite3 TOPIC_ID 3 --request-id deposit-1
+python -m open_roundtable account funding.sqlite3 TOPIC_ID --expected-credits 8
+```
+
+The first deposit returns `top_up_applied: true`, the retry returns `false` and the balance is 8. Reuse the request ID only for retries of the same amount on the same topic. Omit it and each successful command adds a new deposit. A reused ID with a different amount, a new deposit on a closed or delegated topic, or an unexpected total exits 2.
+
+`funding.source` is `entries` for an opening grant with any subsequent deposits, `delegation` for a fixed child allocation or `reconstructed` when no opening record is available. On older roots, `recorded_credits` is null and deposit counts cover only recorded entries. Use `--expected-credits` to compare total funding, including deposits, with an external record. Local test credits do not represent currency, tokens or a guarantee of service.
+
 ### Explain a vote
 
 Run the complete five-participant [ballot experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots), or save a single case to inspect. Replace `TOPIC_ID` with `root.topic` from the saved case.
@@ -527,6 +542,8 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 用 `python -m open_roundtable reduce-disruption priority-zh.sqlite3 --checks 10000` 尝试把班次移近初始时间。程序保留已决议的每一项偏好结果，不增加任何班次的偏移。新草案只供审阅，不改写原账本，也不继承投票。完整一轮无法改善只代表单班调整的局部结果。
 
 用 `python -m examples.ballot_experiment` 枚举 5 名成员在 6 种结构下的 192 次表决。用 `python -m open_roundtable explain-vote DB TOPIC_ID` 只读查看当前版本的实际选票、未投席位、通过门槛及子桌结算进度。提案文字不同、缺少明确提案或外部圆桌无法展开时，不汇总末端席位票数。[表决实验与局限](docs/CONSULTATION_THEORY.md#中文摘要)
+
+追加本地预算时用 `python -m open_roundtable top-up DB TOPIC_ID 3 --request-id deposit-1`。重试时复用同一议题的同一编号和金额，只会记入一次。不提供编号时每次成功都会追加。用 `python -m open_roundtable account DB TOPIC_ID --expected-credits 8` 将累计拨款与外部总额核对。旧库没有初始拨款凭据时，`funding.source` 为 `reconstructed`，反推金额仅供核查。
 
 开放圆桌探索一个由模型、专家系统、人类和其他圆桌共同参与的协作环境：遇到难题时临时组织会诊，在有限资源下讨论与实践反馈，并逐步支持跨节点供给、历史重访和圆桌递归组合。
 

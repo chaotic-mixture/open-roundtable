@@ -45,7 +45,9 @@ A work message consumes local test credits. Funding a child reserves part of the
 1. Root balance plus posted root costs plus outstanding child reservations.
 2. Sum of available balances throughout the tree plus the costs of all work messages, excluding parent deliveries.
 
-To see why, expand each open reservation into its child's balance, work and further reservations. Replace each settled delivery by the work it includes. The unused part of a settled allocation has already returned to the parent. Counting both the delivery and its source messages overstates consumption. Counting only delivered work understates it during a pause. For a subtree read after settlement, add the amount returned to its parent on both sides. The current kernel reconstructs this total from surviving entries. An independent funding record is needed to detect a consistently altered root balance.
+To see why, expand each open reservation into its child's balance, work and further reservations. Replace each settled delivery by the work it includes. The unused part of a settled allocation has already returned to the parent. Counting both the delivery and its source messages overstates consumption. Counting only delivered work understates it during a pause. For a subtree read after settlement, add the amount returned to its parent on both sides.
+
+Both totals include the root balance. Changing just that balance shifts both totals equally. For new roots the kernel also records the opening grant and every subsequent deposit separately. Their sum must agree with the two totals. A child uses its fixed allocation for this third comparison. Historical roots without a recorded opening remain reconstructible, with their original funding unknown. The ledger cannot show whether someone consistently rewrote all three accounts. The owner can supply a separate expected total using `account --expected-credits`.
 
 ## Paired experiment design
 
