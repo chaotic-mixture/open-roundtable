@@ -1,0 +1,52 @@
+# Does listening improve a decision?
+
+This protocol fixes the comparison before local inference. It extends the [five-seat experiment](CONSULTATION_THEORY.md#results-with-advisory-groups). Positions are now elicited from a model. A member can change its view after hearing other members.
+
+## Inputs and independent score
+
+Make 12 pairs of synthetic rosters. One in each pair is safe to release and one needs revision. Each pair targets exactly one boundary involving worker or room overlap, a gap below eight hours or continuous work above eight hours. Vary the amount of surrounding work and whether two reports have to be combined. Include overnight shifts. Use the same 24 rosters under two information conditions.
+
+* **Shared.** Every seat can inspect every shift from the start.
+* **Distributed.** Each seat sees the common roster and just its own additional shift. A first opinion is provisional on the facts visible to that seat. Some conflicts need facts held by two different members.
+
+A separate hourly occupancy calculation examines the complete roster. A second implementation using intervals must agree before the run. Either a positive overlap or a violation of the rest or continuous-work rules means **revise**. No finding means **release**. Scoring uses the full information truth in both rounds, including when a seat lacks relevant information. The oracle, pair ID, intended violation and scores are absent from prompts. An opinion is a binary recommendation and a short public reason. Factual correctness of the reason is a separate question.
+
+## Procedures and controls
+
+A through E receive different review emphases. Each call starts fresh. In every panel, elicit all five private first opinions before revealing any of them. Do not let later speakers in round two see earlier replies from that round. Record the five provisional positions even if a majority is already clear. The first poll cannot close the issue. Compute the result of stopping there by applying the same rule to those positions.
+
+| Procedure | Material in the second request besides the member's first opinion | Final authority |
+| --- | --- | --- |
+| Direct | All shifts and four peer opinions | Five original members |
+| Required delegation | Same material plus first-round tallies of AB and CD | Each pair must ratify the action. Two representatives and E form the parent. |
+| Advisory | Same material and same first-round tallies as delegation | Each pair records an advisory vote on the action. All five keep their final votes. |
+| Private recheck | Original facts only, no peers | Five original members |
+| Evidence only | All shifts, no peers | Five original members |
+
+Each procedure makes its own real calls. Use the same seeds across arms for a given round and seat. Rotate execution order across cases. Report any first-poll mismatches. Compare the effect of binding approval separately by applying both rules to the **same** five recorded recommendations. These arithmetic comparisons incur zero additional model calls.
+
+Both actions are specified in advance. Propose whichever action the final five recommendations favor, without consulting the oracle. A vote agrees if that member recommended the proposed action. Ratify through the SQLite kernel on this exact text. A majority for revision can therefore be an explicit decision. A blocked release never earns credit as a correct rejection. Under required delegation, a pair must be unanimous for the proposed action. Split or opposed pairs leave the parent waiting. In the advisory arm, save actual pair ballots on the final motion with `observe`. First-round tallies in the prompts are provisional. Do not present the final group votes as information available earlier.
+
+A malformed or truncated response counts as work. Do not infer a negative vote or silently buy a retry. A missing required recommendation leaves that poll undecided. An uncertain network dispatch must stop the run for inspection. Reuse receipts when resuming. Never silently resend an uncertain call.
+
+## Resources and model capability
+
+Every panel gets a ceiling of 10 calls, 10 local credits, a 4,096-token context per call and 128 generated tokens per call. One returned turn costs one credit, even if its recommendation fails validation. Include work pending settlement and sum independently funded advisory groups exactly once. Record provider input and generated token counts, observed cache counts if reported, elapsed request time including load, and actual ballots separately. Equal ceilings allow different realized lengths. A one-round stop uses only the first five calls.
+
+Use temperature zero and request thinking off for panel calls. Check the installed local model digest and available thinking controls. Keep only the public answer and usage. A separate full-information single-call baseline uses the same short limit. A second single-call diagnostic may spend up to the ten calls' combined generation allowance on reasoning if the model supports it. These baselines test whether a well-informed member can solve the task alone. They are outside the five paired procedures. They cannot see extra records in a real deployment without permission.
+
+Use the installed 9B model first and repeat on the same issues with the installed 27B model. The two models belong to one family. Five calls simulate roles and do not confer five independent owners or independent error sources. Use no remote inference services.
+
+## Criteria for an extra round
+
+Report correct decisions, wrong decisions and unresolved issues over **all** cases, plus correctness conditional on resolution. Separate unsafe releases from unnecessary revisions. Show both directions of individual changes, majority corrections and regressions, and the first and second poll under each procedure. Compare the observed cost of stopping with the marginal cost of continuing.
+
+For each model and information condition, call a round a quality gain if it adds correct decisions without increasing wrong decisions or unsafe releases. To attribute a gain to peer opinions, also require improvement over both the private recheck and evidence-only controls. Check the direction on both model sizes before describing it as repeatable. Inspect shared versus distributed evidence, first-poll unanimity, and the need to join reports. Never treat unanimity as proof. Report ties, harms and the cost of mandatory approval. A procedural requirement may justify a review independently of measured accuracy.
+
+Repeated views of one roster, nearby variants and calls to one set of weights are dependent. Report counts and paired changes. Avoid population-level claims, estimates of human persuasion, automatic deployment or financial estimates from local credits.
+
+## 中文摘要
+
+同一批 24 张合成表分别采用信息共享和信息分散两种条件。每组五名成员先独立表态，再按各自能看到的材料复查。直接表决、强制委派和咨询模式之外，增加独立复查和只汇总事实两组对照。每组上限均为 10 次调用、10 个本地 credits，逐次记录实际用量。
+
+用独立的逐小时规则评分。允许明确批准“退回修改”，未决单独计数。只有比首轮、独立复查和只汇总事实都多作出正确决议，而且没有增加错误和危险放行，才把收益归给其他成员的意见。再比较两种模型规模下的方向。五个角色共用模型，实验无法代表真实人群的独立性。
