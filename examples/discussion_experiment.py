@@ -1,0 +1,251 @@
+"""Compare discussion protocols against private reflection and pooled facts."""
+import argparse
+from contextlib import closing
+import csv
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+import sqlite3
+from time import perf_counter
+
+from examples.auto_consult import api, encoded
+from examples.discussion_ballots import Panel, recommendation
+from examples.discussion_cases import issues
+from examples.discussion_turns import PANELS, SINGLES, parse_turn, request_for
+from open_roundtable.core import Kernel
+from open_roundtable.local_model import installed_profile
+from open_roundtable.run_journal import single_writer
+
+
+def _readonly(path):
+    if not path.is_file():
+        raise ValueError(f'missing {path.name}')
+    return sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True)
+
+
+def _turn(db, key, request, provider):
+    """Reserve a unique dispatch before I/O. In-doubt delivery requires review."""
+    sql = ' WHERE issue=? AND mode=? AND seat=? AND round=?'
+    row = db.execute('SELECT request,receipt FROM attempts'+sql, key).fetchone()
+    body = encoded(request)
+    if row:
+        if row[0] != body:
+            raise ValueError('request changed during replay')
+        if row[1] is None:
+            raise ValueError(f'unknown dispatch outcome for {key}, refusing to retry')
+        return json.loads(row[1])
+    if provider is None:
+        raise ValueError(f'missing receipt for {key}')
+    with db:
+        db.execute('INSERT INTO attempts VALUES (?,?,?,?,?,NULL)', (*key,body))
+    start = perf_counter()
+    response = provider('/api/chat',request)
+    elapsed = perf_counter()-start
+    result = parse_turn(request,response)
+    result.update(seconds=elapsed, request_sha256=sha256(body.encode()).hexdigest())
+    with db:
+        db.execute('UPDATE attempts SET receipt=?'+sql,(encoded(result),*key))
+    return result
+
+
+def _ledger_rows(db):
+    """Normalize random topic IDs, leaving messages, ballots and charges exact."""
+    topics = dict(db.execute('SELECT id,title FROM topics'))
+    if len(set(topics.values())) != len(topics):
+        raise ValueError('duplicate topic labels')
+    tables = ('topics','members','messages','proposals','votes','prior_votes','funding_entries',
+              'delegations','ballot_advice','feedback','tags','citations')
+    return {table: [tuple(topics.get(v,v) for v in row)
+                    for row in db.execute(f'SELECT * FROM {table} ORDER BY rowid')]
+            for table in tables}
+
+
+def _save_or_check(kernel, path, verify_only):
+    if not verify_only and not path.exists():
+        staging = path.with_suffix('.pending')
+        with closing(sqlite3.connect(staging)) as output:
+            kernel.db.backup(output)
+        staging.rename(path)
+    with closing(_readonly(path)) as recorded:
+        if (recorded.execute('PRAGMA integrity_check').fetchall() != [('ok',)]
+                or recorded.execute('PRAGMA foreign_key_check').fetchall()
+                or _ledger_rows(recorded) != _ledger_rows(kernel.db)):
+            raise ValueError(f'ledger differs from turn evidence in {path.name}')
+
+
+def _positions(opinions):
+    return {s: item['decision'] if item else None for s,item in opinions.items()}
+
+
+def _bits(positions):
+    return ''.join({'release':'Y', 'revise':'N', None:'?'}[v] for v in positions.values())
+
+
+def _metrics(case, mode, start, end, records, outcome):
+    before = recommendation(start,mode)
+    answer = case['answer']
+    changed = [s for s in end if start[s] and end[s] and start[s]!=end[s]]
+    single = mode in SINGLES
+    majority = 'solo' if single else 'direct'
+    input_tokens = sum(r['prompt'] for r in records)
+    output_tokens = sum(r['generated'] for r in records)
+    elapsed = sum(r['seconds'] for r in records)
+    cached = [r['cached'] for r in records]
+    result = outcome['decision']
+    return dict(case=case['case'], roster=case['roster'], view=case['view'], pattern=case['pattern'],
+                rule=case['rule'], answer=answer, mode=mode,
+                initial=_bits(start), final=_bits(end), before=before, **outcome,
+                correct=int(result==answer), wrong=int(result is not None and result!=answer),
+                unresolved=int(result is None), unsafe_release=int(result=='release' and answer=='revise'),
+                unnecessary_return=int(result=='revise' and answer=='release'),
+                initial_majority=recommendation(start,majority),
+                final_majority=recommendation(end,majority),
+                if_required=None if single else recommendation(end,'delegated'),
+                changes=len(changed), fixes=sum(end[s]==answer for s in changed),
+                regressions=sum(start[s]==answer for s in changed),
+                invalid=sum(r['opinion'] is None for r in records), calls=len(records),
+                input_tokens=input_tokens, output_tokens=output_tokens,
+                cached_tokens=None if None in cached else sum(cached),
+                seconds=elapsed, first_input=sum(r['prompt'] for r in records[:len(start)]),
+                first_output=sum(r['generated'] for r in records[:len(start)]),
+                first_seconds=sum(r['seconds'] for r in records[:len(start)]),
+                thinking_calls=sum(r['thinking_observed'] for r in records),
+                truncated=sum(r['stop']=='length' for r in records))
+
+
+def _trial(folder, db, case, mode, config, provider):
+    profile = config['profile']
+    with closing(Kernel(':memory:')) as kernel:
+        panel = Panel(kernel,mode,case['case'],profile['model'])
+        answers = {1:{}, 2:{}}
+        records = []
+        for seat, n in panel.slots:
+            panel.authorize(seat,n)
+            request = request_for(case, mode, seat, profile, answers[1] if n==2 else None,
+                                  thinking=config['thinking'], effort=config['effort'])
+            record = _turn(db, (case['case'],mode,seat,n), request, provider)
+            panel.record(seat,n,record)
+            records.append(record)
+            answers[n][seat] = record['opinion']
+        start = _positions(answers[1])
+        end = _positions(answers[2]) if answers[2] else start
+        outcome = panel.decide(end)
+        path = folder/f"{case['case']}-{mode}.sqlite3"
+        _save_or_check(kernel, path, provider is None)
+    return _metrics(case,mode,start,end,records,outcome)
+
+
+def _csv(rows):
+    stream = io.StringIO(newline='')
+    writer = csv.DictWriter(stream,fieldnames=rows[0].keys(),lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue().encode('utf-8')
+
+
+def _settings(db):
+    config, = db.execute('SELECT config FROM experiment').fetchall()
+    return json.loads(config[0])
+
+
+def _batch(folder, db, provider, progress):
+    config = _settings(db)
+    cases = issues()[:2*config['rosters']]
+    if config['inputs'] != cases or config['version'] != 1 or not cases:
+        raise ValueError('experiment inputs changed')
+    rows = []
+    for i, case in enumerate(cases):
+        shift = i % len(PANELS)
+        modes = PANELS[shift:] + PANELS[:shift]
+        if case['view'] == 'shared':
+            modes += ('solo',) if config['effort']=='skip' else SINGLES
+        for mode in modes:
+            result = _trial(folder,db,case,mode,config,provider)
+            rows.append(result)
+            if progress:
+                print(case['case'],mode,result['initial'],result['final'],result['status'],
+                      result['calls'],round(result['seconds'],2),flush=True)
+    if db.execute('SELECT count(*) FROM attempts').fetchone()[0] != sum(r['calls'] for r in rows):
+        raise ValueError('unexpected calls')
+    path = folder/'metrics.csv'
+    if provider is not None and not path.exists():
+        with path.open('xb') as f:
+            f.write(_csv(rows))
+    if not path.is_file() or path.read_bytes()!=_csv(rows):
+        raise ValueError('metrics differ from replay')
+    return rows
+
+
+def verify(folder):
+    """Replay all turns and ledgers without a running model or write access."""
+    with closing(_readonly(folder/'journal.sqlite3')) as db:
+        if db.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
+            raise ValueError('journal integrity check failed')
+        return _batch(folder,db,None,False)
+
+
+def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
+        provider=api, resume=False, progress=True):
+    if not 1 <= rosters <= 24:
+        raise ValueError('choose 1 through 24 rosters')
+    path = folder/'journal.sqlite3'
+    if resume:
+        if not path.is_file():
+            raise ValueError('missing experiment journal')
+    else:
+        if not model:
+            raise ValueError('specify an installed model')
+        folder.mkdir(parents=True,exist_ok=False)
+    with single_writer(folder), closing(sqlite3.connect(path)) as db:
+        if resume:
+            config = _settings(db)
+            saved = config['profile']
+            if model and saved['model'] != model:
+                raise ValueError('different model requested')
+            if installed_profile(provider,saved['model']) != saved:
+                raise ValueError('local model profile changed')
+        else:
+            profile = installed_profile(provider,model)
+            config = dict(version=1,profile=profile,thinking=thinking,effort=effort,
+                          rosters=rosters,inputs=issues()[:2*rosters])
+            # Reject unavailable controls before spending a call.
+            for mode in ('direct','reasoning') if effort!='skip' else ('direct',):
+                request_for(config['inputs'][0],mode,'E',profile,thinking=thinking,effort=effort)
+            with db:
+                db.execute('CREATE TABLE experiment(config TEXT NOT NULL)')
+                db.execute('INSERT INTO experiment VALUES (?)',(encoded(config),))
+                db.execute('''CREATE TABLE attempts (
+                    issue TEXT NOT NULL, mode TEXT NOT NULL, seat TEXT NOT NULL, round INTEGER NOT NULL,
+                    request TEXT NOT NULL, receipt TEXT, PRIMARY KEY(issue,mode,seat,round))''')
+        rows = _batch(folder,db,provider,progress)
+        if installed_profile(provider,config['profile']['model']) != config['profile']:
+            raise ValueError('model profile changed during the batch')
+        return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--model', help='exact installed local Ollama tag')
+    parser.add_argument('--rosters',type=int,default=24)
+    parser.add_argument('--thinking',default='off',help='panel setting, off, on, default or advertised level')
+    parser.add_argument('--effort',default='on',help='single-call diagnostic setting or skip')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--resume',action='store_true',help='reuse the recorded settings and receipts')
+    group.add_argument('--verify-only',action='store_true',help='read-only verification without Ollama')
+    args = parser.parse_args()
+    try:
+        if args.verify_only:
+            rows = verify(args.folder)
+        else:
+            rows = run(args.folder,args.model,rosters=args.rosters,thinking=args.thinking,
+                       effort=args.effort,resume=args.resume)
+        print(encoded(dict(trials=len(rows),calls=sum(r['calls'] for r in rows),
+                           credits=sum(r['credits'] for r in rows))))
+    except (ValueError, sqlite3.Error, OSError, KeyError) as error:
+        parser.error(str(error))
+
+
+if __name__ == '__main__':
+    main()
