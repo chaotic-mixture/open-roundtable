@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from examples.discussion_experiment import run, verify
-from open_roundtable.local_model import installed_profile
+from examples.discussion_analysis import analyze, read_metrics, inspect_case
 
 
 class RunTests(unittest.TestCase):
@@ -37,6 +37,28 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(self.calls),102)
         self.assertEqual(sum(r['credits'] for r in rows),102)
         self.assertEqual(verify(self.folder),rows)
+        self.assertEqual(read_metrics(self.folder/'metrics.csv'),rows)
+        overview = analyze(rows)
+        self.assertEqual(overview['cost']['calls'],102)
+        self.assertEqual(overview['cost']['credits'],102)
+        self.assertEqual(overview['cost']['output_tokens'],1938)
+        self.assertEqual(overview['routing']['stop']['credits'],10)
+        self.assertEqual(overview['routing']['split_only']['credits'],10)
+        self.assertEqual(overview['routing']['pool_missing']['credits'],15)
+        self.assertEqual(overview['routing']['pool_missing']['input_tokens'],1515)
+        self.assertEqual(overview['routing']['pool_missing']['extra_calls'],5)
+        self.assertEqual(overview['conditions']['shared']['direct']['second_round']['output_tokens'],95)
+        direct = overview['conditions']['shared']['direct']
+        self.assertEqual(direct['changes'],5)
+        self.assertEqual(direct['fixes']+direct['regressions'],5)
+        self.assertEqual(direct['cases'],1)
+        self.assertEqual(direct['second_round']['credits'],5)
+        self.assertEqual(direct['second_round']['input_tokens'],505)
+        self.assertEqual(direct['vs_evidence']['gains'] + direct['vs_evidence']['losses'],1)
+        turns = inspect_case(self.folder,'01-shared','delegated')
+        self.assertEqual(turns['seats']['A'][0]['opinion']['decision'],'release')
+        self.assertEqual(turns['seats']['A'][1]['opinion']['decision'],'revise')
+        self.assertEqual(turns['metrics']['ballots'],6)
         self.assertNotIn(b'discard this trace',(self.folder/'journal.sqlite3').read_bytes())
         self.assertEqual(run(self.folder, resume=True, provider=self.api, progress=False),rows)
         self.assertEqual(len(self.calls),102)
@@ -48,6 +70,11 @@ class RunTests(unittest.TestCase):
             self.assertEqual(r['changes'],5 if r['mode'] in ('direct','advisory','delegated') else 0)
         with self.assertRaises(FileExistsError):
             run(self.folder, 'fake', rosters=1, provider=self.api)
+        bad = self.folder/'altered.csv'
+        metrics = (self.folder/'metrics.csv').read_text(encoding='utf-8')
+        bad.write_text(metrics.replace('YYYYY','NYNNY',1),encoding='utf-8')
+        with self.assertRaises(ValueError):
+            read_metrics(bad)
         with sqlite3.connect(self.folder/'01-shared-direct.sqlite3') as db:
             db.execute('UPDATE messages SET cost=2 WHERE id=1')
         db.close()

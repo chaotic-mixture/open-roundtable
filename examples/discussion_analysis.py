@@ -1,0 +1,229 @@
+"""Compute paired changes from verified local ledgers or exported numeric metrics."""
+import argparse
+from collections import Counter
+from contextlib import closing
+import csv
+import json
+import math
+from pathlib import Path
+import sqlite3
+
+from examples.discussion_cases import PATTERNS, SEATS, issues
+from examples.discussion_ballots import recommendation
+from examples.discussion_experiment import verify
+from examples.discussion_turns import PANELS, SINGLES, ALLOWANCE
+
+
+TEXT = {'case','view','pattern','rule','answer','mode','initial','final','before','decision',
+        'motion','status','initial_majority','final_majority','if_required'}
+TIMES = {'seconds','first_seconds'}
+COST = ('calls','credits','input_tokens','output_tokens','seconds')
+VIEWS = ('shared','distributed')
+
+
+def _parse(key, value):
+    if value == '':
+        return None
+    if key in TEXT:
+        return value
+    return float(value) if key in TIMES else int(value)
+
+
+def _validate(row, case):
+    mode = row['mode']
+    single = mode in SINGLES
+    seats = 'E' if single else SEATS
+    def decode(bits):
+        return {s:{'Y':'release','N':'revise','?':None}[v] for s,v in zip(seats,bits,strict=True)}
+    first, last = decode(row['initial']), decode(row['final'])
+    answer = case['answer']
+    action = recommendation(last,mode)
+    flat = 'solo' if single else 'direct'
+    changes = [s for s in last if first[s] and last[s] and first[s]!=last[s]]
+    expected = {k:case[k] for k in ('case','pattern','roster','rule','view','answer')}
+    expected.update(before=recommendation(first,mode), decision=action,
+                    final_majority=recommendation(last,flat), initial_majority=recommendation(first,flat),
+                    if_required=None if single else recommendation(last,'delegated'),
+                    motion=recommendation(last,flat), correct=int(action==answer),
+                    wrong=int(bool(action) and action!=answer), unresolved=int(action is None),
+                    unsafe_release=int(action=='release' and answer=='revise'),
+                    unnecessary_return=int(action=='revise' and answer=='release'),
+                    changes=len(changes), fixes=sum(last[s]==answer for s in changes),
+                    regressions=sum(first[s]==answer for s in changes),
+                    calls=1 if single else 10, credits=1 if single else 10,
+                    invalid=row['final'].count('?')+(0 if single else row['initial'].count('?')))
+    if any(row[k]!=v for k,v in expected.items()):
+        raise ValueError(f"inconsistent results for {case['case']}/{mode}")
+    if (not all(math.isfinite(row[k]) and row[k]>=0 for k in COST+tuple(TIMES))
+            or not 0 <= row['first_input'] <= row['input_tokens']
+            or not 0 <= row['first_output'] <= row['output_tokens'] <= ALLOWANCE*(1 if mode=='solo' else 10)
+            or row['first_seconds']>row['seconds']
+            or row['cached_tokens'] is not None and not 0 <= row['cached_tokens'] <= row['input_tokens']):
+        raise ValueError('invalid work metrics')
+
+
+def read_metrics(path):
+    """Recheck decisions and counts. Only a ledger replay can check the underlying receipts."""
+    with path.open(newline='',encoding='utf-8-sig') as stream:
+        rows = [{k:_parse(k,v) for k,v in row.items()} for row in csv.DictReader(stream)]
+    if not rows:
+        raise ValueError('empty metrics')
+    specs = issues()[:2*max(r['roster'] for r in rows)]
+    extras = SINGLES if any(r['mode']=='reasoning' for r in rows) else ('solo',)
+    expected = {(case['case'],mode):case for case in specs
+                for mode in (PANELS + extras if case['view']=='shared' else PANELS)}
+    for row in rows:
+        case = expected.pop((row['case'],row['mode']),None)
+        if case is None:
+            raise ValueError('duplicate or unexpected roster and procedure')
+        _validate(row,case)
+    if expected:
+        raise ValueError('missing roster and procedure')
+    return rows
+
+
+def _outcome(row, key):
+    action = row[key]
+    if action is None:
+        return 'unresolved'
+    return 'correct' if action==row['answer'] else 'wrong'
+
+
+def _quality(rows, key):
+    tally = Counter(_outcome(r,key) for r in rows)
+    n = len(rows)
+    resolved = n-tally['unresolved']
+    return dict(correct=tally['correct'],wrong=tally['wrong'],unresolved=tally['unresolved'],
+                correct_rate=tally['correct']/n,unresolved_rate=tally['unresolved']/n,
+                correct_if_resolved=tally['correct']/resolved if resolved else None,
+                unsafe_release=sum(r[key]=='release' and r['answer']=='revise' for r in rows),
+                unnecessary_return=sum(r[key]=='revise' and r['answer']=='release' for r in rows))
+
+
+def _paired(rows, reference, key='decision'):
+    result = _quality(rows,'decision')
+    base = _quality(reference,key)
+    transitions = Counter()
+    for a,b in zip(rows,reference,strict=True):
+        if a['case']!=b['case'] or a['answer']!=b['answer']:
+            raise ValueError('comparison requires the same ordered cases')
+        transitions[(_outcome(b,key),_outcome(a,'decision'))] += 1
+    gain = result['correct']>base['correct'] and all(
+        result[k]<=base[k] for k in ('wrong','unsafe_release'))
+    return dict(gains=sum(n for (a,b),n in transitions.items() if a!='correct' and b=='correct'),
+                losses=sum(n for (a,b),n in transitions.items() if a=='correct' and b!='correct'),
+                quality_gain=gain, transitions={a+'_to_'+b:n for (a,b),n in sorted(transitions.items())},
+                initial_mismatches=sum(a['initial']!=b['initial'] for a,b in zip(rows,reference)))
+
+
+def _cost(rows):
+    result = {k:sum(r[k] for r in rows) for k in COST}
+    cached = [r['cached_tokens'] for r in rows]
+    result['cached_tokens'] = sum(cached) if None not in cached else None
+    return result
+
+
+def _summarize(rows, groups):
+    single = rows[0]['mode'] in SINGLES
+    result = dict(cases=len(rows), **_quality(rows,'decision'), **_cost(rows))
+    for key in ('changes','fixes','regressions','unsettled','invalid','ballots','advice',
+                'thinking_calls','truncated'):
+        result[key] = sum(r[key] for r in rows)
+    if single:
+        return result
+    result['first'] = _quality(rows,'before')
+    result['vs_first'] = _paired(rows,rows,'before')
+    for other in ('private','evidence','direct','advisory'):
+        base = [groups[r['case']][other] for r in rows]
+        result['vs_'+other] = _paired(rows,base)
+    result['peer_gain'] = all(result['vs_'+arm]['quality_gain'] for arm in ('first','private','evidence'))
+    result['same_votes_flat'] = _quality(rows,'final_majority')
+    result['same_votes_required'] = _quality(rows,'if_required')
+    result['majority_flips'] = sum(r['initial_majority']!=r['final_majority'] for r in rows
+                                   if r['initial_majority'] and r['final_majority'])
+    result['second_round'] = dict(calls=5*len(rows),credits=5*len(rows),
+                                  input_tokens=result['input_tokens']-sum(r['first_input'] for r in rows),
+                                  output_tokens=result['output_tokens']-sum(r['first_output'] for r in rows),
+                                  seconds=result['seconds']-sum(r['first_seconds'] for r in rows))
+    return result
+
+
+def _route(groups, policy):
+    """Read measured prefixes, never sending a request or changing a vote."""
+    rows = []
+    for group in groups.values():
+        direct = group['direct']
+        if policy == 'pool_missing' and direct['view']=='distributed':
+            rows.append(group['evidence'])
+        elif policy != 'stop' and direct['initial'] not in ('YYYYY','NNNNN'):
+            rows.append(direct)
+        else:
+            rows.append(dict(direct, decision=direct['before'], calls=5, credits=5,
+                             input_tokens=direct['first_input'],output_tokens=direct['first_output'],
+                             seconds=direct['first_seconds'],cached_tokens=None))
+    cost = _cost(rows)
+    return dict(cases=len(rows), extra_calls=cost['calls']-5*len(rows), **_quality(rows,'decision'), **cost)
+
+
+def analyze(rows):
+    groups = {}
+    for row in rows:
+        groups.setdefault(row['case'],{})[row['mode']] = row
+    result = dict(cost=_cost(rows),conditions={},singles={},slices={})
+    result['routing'] = {p:_route(groups,p) for p in ('stop','split_only','pool_missing')}
+    for view in VIEWS:
+        selected = [group for group in groups.values() if group['direct']['view']==view]
+        def summarize_subset(subset):
+            return {key:_summarize([g[key] for g in subset],groups) for key in PANELS}
+        result['conditions'][view] = summarize_subset(selected)
+        for pattern in PATTERNS:
+            subset = [g for g in selected if g['direct']['pattern']==pattern]
+            if subset:
+                result['slices'][view+'-'+pattern] = summarize_subset(subset)
+        for name in ('unanimous','split'):
+            subset = [g for g in selected if '?' not in g['direct']['initial'] and
+                      (len(set(g['direct']['initial']))==1) == (name=='unanimous')]
+            if subset:
+                result['slices'][view+'-'+name] = summarize_subset(subset)
+    for mode in SINGLES:
+        subset = [r for r in rows if r['mode']==mode]
+        if subset:
+            result['singles'][mode] = _summarize(subset,groups)
+    return result
+
+
+def inspect_case(folder, issue, mode):
+    """Return the public reasons and costs for one verified case."""
+    metrics = next((r for r in verify(folder) if r['case']==issue and r['mode']==mode),None)
+    if metrics is None:
+        raise ValueError('unknown case or mode')
+    with closing(sqlite3.connect((folder/'journal.sqlite3').resolve().as_uri()+'?mode=ro',uri=True)) as db:
+        seats = {}
+        for seat,n,body in db.execute(
+                'SELECT seat,round,receipt FROM attempts WHERE issue=? AND mode=? ORDER BY seat,round',
+                (issue,mode)):
+            seats.setdefault(seat,[]).append(dict(round=n,**json.loads(body)))
+    return dict(metrics=metrics,seats=seats)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('input',type=Path,help='local batch directory or exported metrics CSV')
+    parser.add_argument('--case',help='inspect a decision and both turns in a local batch')
+    parser.add_argument('--mode',choices=PANELS+SINGLES,default='direct')
+    parser.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')
+    args = parser.parse_args()
+    try:
+        if args.case:
+            output = inspect_case(args.input,args.case,args.mode)
+        else:
+            output = analyze(read_metrics(args.input) if args.input.is_file() else verify(args.input))
+            if not args.slices:
+                output.pop('slices')
+        print(json.dumps(output,indent=2))
+    except (OSError,sqlite3.Error,KeyError,ValueError,TypeError) as error:
+        parser.error(str(error))
+
+
+if __name__ == '__main__':
+    main()

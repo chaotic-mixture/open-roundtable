@@ -45,6 +45,14 @@ For each model and information condition, call a round a quality gain if it adds
 
 Repeated views of one roster, nearby variants and calls to one set of weights are dependent. Report counts and paired changes. Avoid population-level claims, estimates of human persuasion, automatic deployment or financial estimates from local credits.
 
+## Additional routing check
+
+This check was added during the first 9B batch, before the 27B repetition. It is exploratory. All procedures still run to completion.
+
+Replay three hypothetical paths for owners who have discretion over the final roster. First, stop at the direct poll. Second, let a unanimous first poll end the issue and have the others discuss. Third, always pool missing facts on distributed issues, without sharing opinions, and use the second path on shared issues. Use only the information condition and first positions to route. Count the selected turns and report wrong releases and unnecessary returns. A missing opinion never establishes unanimity. These estimates come from already measured prefixes, so they add no charges. This diagnostic cannot remove anyone's required approval.
+
+If a wrong decision costs `W`, an unresolved decision costs `U` and the additional work costs `C`, the observed benefit of continuing is `(wrong_before − wrong_after) × W + (pending_before − pending_after) × U − C`. Owners can split the first term into different loss weights for unsafe releases and needless revisions. The experiment reports each count without assuming those weights. For fully specified roster rules, a local audit is also available before any inference.
+
 ## 中文摘要
 
 同一批 24 张合成表分别采用信息共享和信息分散两种条件。每组五名成员先独立表态，再按各自能看到的材料复查。直接表决、强制委派和咨询模式之外，增加独立复查和只汇总事实两组对照。每组上限均为 10 次调用、10 个本地 credits，逐次记录实际用量。

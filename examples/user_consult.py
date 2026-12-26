@@ -8,6 +8,7 @@ from examples.select_repair import choice
 from examples.roster_criteria import compile_criteria, evaluate, matches
 from examples.refine_schedule import exceeds_weekly_capacity, refine, feasibility
 from open_roundtable.core import Kernel
+from open_roundtable.local_model import installed_profile, thinking_options
 from open_roundtable.run_journal import initialize, dispatch
 
 
@@ -147,10 +148,47 @@ def schedule_changes(original, selected):
             for old, new in zip(original, selected, strict=True) if old['start'] != new['start']]
 
 
-def consult(source, database, model, *, nested=False):
+def selection_request(spec, menu, model, thinking, cap):
+    request = dict(model=model, stream=False, options={'temperature':0},
+                   messages=selection_messages(spec,menu))
+    if thinking is None and cap is None:
+        return dict(request, think=False, format='json'), None
+    profile = installed_profile(api, model)
+    cap = 1024 if cap is None else cap
+    if type(cap) is not int or cap <= 0 or (profile['context'] and cap >= profile['context']):
+        raise ValueError('choose a positive generation limit below the model context')
+    request.update(thinking_options(profile, 'default' if thinking is None else thinking))
+    request['options']['num_predict'] = cap
+    request['format'] = dict(type='object', additionalProperties=False, required=['plan'],
+                             properties=dict(plan=dict(type='integer', enum=list(range(len(menu))))))
+    return request, profile
+
+
+def _selection_provider(profile):
+    def send(path, request):
+        reply = api(path, request)
+        message = reply.get('message')
+        if not isinstance(message, dict):
+            raise ValueError('missing model message')
+        public = dict(reply, message={k:v for k,v in message.items() if k != 'thinking'})
+        public.pop('thinking', None)
+        public['usage'] = dict(model_digest=profile['digest'], thinking_observed=bool(message.get('thinking')),
+                               input_tokens=reply.get('prompt_eval_count'), output_tokens=reply.get('eval_count'),
+                               cached_tokens=reply.get('prompt_eval_cached_count'))
+        # A returned but unusable answer still consumes one work credit.
+        supply = public['usage']['output_tokens']
+        if (reply.get('model') != profile['model'] or type(supply) is not int or
+                not 0 <= supply <= request['options']['num_predict']):
+            public['message']['refusal'] = 'model or usage outside the requested limits'
+        return public
+    return send
+
+
+def consult(source, database, model, *, nested=False, thinking=None, max_output_tokens=None):
     spec=json.loads(source.read_text(encoding='utf-8-sig'))
     rows, rules = validate_roster(spec)
     plans, menu, proof = prepare_candidates(spec, rows, rules)
+    request, profile = selection_request(spec, menu, model, thinking, max_output_tokens)
     database.touch(exist_ok=False)
     with closing(Kernel(database)) as k:
         initialize(k.db)
@@ -163,9 +201,8 @@ def consult(source, database, model, *, nested=False):
         k.join(topic,'model',kind='model',source=model)
         k.start(topic)
         assert_post(k,topic,'expert',encoded(dict(input=spec,candidates=menu)))
-        request=dict(model=model,stream=False,think=False,format='json',options={'temperature':0},
-                     messages=selection_messages(spec,menu))
-        response,error,_=dispatch(k,topic,request,api)
+        provider = _selection_provider(profile) if profile else api
+        response,error,seconds=dispatch(k,topic,request,provider)
         selected=0
         if response is not None:
             assert_post(k,topic,'model',encoded(response))
@@ -182,6 +219,8 @@ def consult(source, database, model, *, nested=False):
             k.vote(topic,'model',True,version=version)
         k.feedback(topic,'expert',encoded(dict(hard_pass=True)),source='independent hourly verification')
         result = dict(topic=topic,proposal=version,state=k.get(topic)['state'],**json.loads(body))
+        if profile and response is not None:
+            result['usage'] = dict(response['usage'], model_seconds=seconds)
         if nested:
             spent = None
             if result['state'] == 'RESOLVED':

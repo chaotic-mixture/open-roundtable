@@ -38,6 +38,11 @@ def main():
     consult.add_argument('--db',required=True,type=Path)
     consult.add_argument('--model',default='qwen3.5:9b')
     consult.add_argument('--nested', action='store_true', help='delegate repair to a funded expert-and-model panel')
+    consult.add_argument('--thinking', help='check and request off, on, default or a model-specific level')
+    consult.add_argument('--max-output-tokens', type=int, help='cap generation including reasoning tokens')
+    profile = commands.add_parser('model-profile', help='inspect an installed local model without inference')
+    profile.add_argument('--model', required=True, help='exact tag from ollama list')
+    profile.add_argument('--thinking', default='default', help='check a requested reasoning setting')
     verify = commands.add_parser('verify-batch',help='reconcile preference results offline')
     verify.add_argument('directory',type=Path)
     create = commands.add_parser('create', help='create a draft in a new or existing database')
@@ -155,9 +160,15 @@ def main():
                     raise ValueError('expected a schedule-audit-v1 request')
                 findings = check(spec['shifts'], rules=rules)
             result = dict(state='AUDITED', findings={key: sorted(values) for key, values in findings.items()})
+        elif args.command == 'model-profile':
+            from examples.auto_consult import api
+            from .local_model import installed_profile, thinking_options
+            result = installed_profile(api, args.model)
+            result['request_options'] = thinking_options(result, args.thinking)
         elif args.command=='consult':
             from examples.user_consult import consult
-            result=consult(args.input,args.db,args.model,nested=args.nested)
+            result=consult(args.input,args.db,args.model,nested=args.nested,thinking=args.thinking,
+                           max_output_tokens=args.max_output_tokens)
         elif args.command=='verify-batch':
             from examples.verify_preferences import verify
             result=verify(args.directory)
