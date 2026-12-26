@@ -2,7 +2,9 @@
 
 **An experimental, composable roundtable runtime for heterogeneous participants.**
 
-[English quick start](#english-quick-start) · [中文指南](#中文指南)
+[English quick start](#english-quick-start) · [v0.0.7 release and reproduction](docs/V0.0.7.md) · [中文指南](#中文指南)
+
+**v0.0.7 · Who decides?** Use [selective review](#decide-when-to-consult-another-table) when a better schedule may exist. Require a [delegated decision](#explain-a-vote) when a child must approve first. Use [advisory ballots](#keep-the-final-voters-and-record-advice) to hear disagreement while keeping the original voters. The [release guide](docs/V0.0.7.md#choose-the-decision-process) compares costs and failure cases.
 
 For measured results on when a second participant helps, see the [scheduling experiment index](PROJECT_INDEX.md#scheduling-experiment-results).
 
@@ -128,6 +130,13 @@ python -m open_roundtable verify-priorities priorities.sqlite3
 The default `combined` strategy checks whether the ranked repair reaches an upper bound on the ordered preferences. It considers each shift's possible hours and checks for pairs that cannot coexist. When the bound is attained, the planner stops after one credit. Otherwise it funds a child table with two credits. One specialist searches the most restricted shifts first and the other checks the proposed schedule hour by hour.
 
 The weekend example returns `[true, false]` and uses one credit. Alex's two six-hour shifts cannot occupy the same eight-hour work block. Keeping the late start at hour 12 leaves too little rest after any early shift that meets the pickup deadline. Read `bound_exclusions` for the conflicting shift and the indices of the earlier conditions (`given`, zero-based) assumed by the bound. Each exclusion is conditional. Read `changes` for the old and new times. `total_start_displacement_hours` sums absolute changes in start hours, so moving a shift one day contributes 24.
+
+To see selective review actually call the specialists, try [roster 903](examples/priority_903.en.json). The third priority preserves C's start. The initial plan misses it. The child finds a way to keep it with the same five shifts moved, for three total credits. Day numbers start at zero.
+
+```sh
+python -m open_roundtable review-priorities examples/priority_903.en.json --db priority-903.sqlite3
+python -m open_roundtable verify-priorities priority-903.sqlite3
+```
 
 Read `status` and `optimal_prefix` alongside `state`. An `optimal` result has the best feasible sequence of preference flags. Among tied schedules, there may be one with fewer changes. Free text stays in the local ledger and only the encoded conditions affect this experiment. A `ranked` result is the starting proposal with no optimality claim.
 
@@ -553,9 +562,13 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 
 ## 中文指南
 
+**v0.0.7 新增按需会诊、强制委派和咨询票数快照。** [选择方式、复现命令与验收摘要](docs/V0.0.7.md#中文验收摘要)
+
 ### 何时追加会诊
 
 用 `python -m open_roundtable review-priorities examples/consult_input.json --db priority-zh.sqlite3` 在新账本中检查有明确优先级的排班。默认策略先检查各班次的可选时段和两个班次之间的冲突。当前方案达到偏好上界时只消耗 1 credit，否则委派搜索和逐小时复核两位程序专家。该实验只按 `criteria` 排序。自然语言偏好由原有的 `consult` 命令处理。
+
+用 `python -m open_roundtable review-priorities examples/priority_903.en.json --db priority-903.sqlite3` 可复现实际触发会诊的情形。子桌保住了 C 班次的原开始时间，改动班次数仍为 5。若流程要求子桌先批准，可加 `--mode delegated`。若只需要小组意见且原成员要保留最终投票权，请用下方的咨询模式。
 
 运行 `python -m open_roundtable verify-priorities priority-zh.sqlite3` 离线复核。查看 `bound_exclusions` 可了解在满足哪些高优先级条件时，某个条件无法兼顾。编号从 0 开始。`optimal_prefix` 表示已判定的优先级项数。搜索超限时会保留可行提案并返回 `unknown`。用输出中的根议题编号运行 `python -m open_roundtable account priority-zh.sqlite3 TOPIC_ID`，`work_credits` 包含子圆桌已经消耗、尚未上报的费用。[实验数据和局限](examples/priority_results.md#中文结论)
 
@@ -720,11 +733,11 @@ python -m examples.phase1_consult consult.sqlite3 score
 - 反馈和特征标签记录。
 - 原始会话、用户定义和助手建议分开保存；私有来源不进入源码发行。
 
-`roundtable` 成员类型不等于递归调用已经实现；`human`/`expert` 类型不代表身份或资质认证。程序状态 `RESOLVED` 不等于结论正确，也不会自动执行任何外部操作。
+`delegate` 会创建有独立预算的本地子圆桌。仅把成员类型设为 `roundtable` 不会建立这种关联。`human` 和 `expert` 是席位声明，未核验身份或资质。`RESOLVED` 表示提案按规则通过，不能证明结论正确，也不会自动执行外部操作。
 
 ## 没有实现的部分
 
-路线图仍包括通用模型和专家插件接口、公开发现、跨终端通信、匿名机制、活圆桌嵌套及贡献结算。
+可信目录发现、同机回环通信、子圆桌嵌套和本地贡献对账已有实验实现。跨物理主机恢复、开放网络中的身份与匿名机制、跨服务商权益结算和通用插件接口仍待验证或实现。
 
 本地整数 credits 是测试预算单位，不是跨模型 token 等价、可兑现余额或货币。原始的贡献回馈机制尚未写死为一个公式。
 

@@ -24,6 +24,8 @@ For changes to private-store permissions, summary provenance or batch recovery, 
 
 ## Check a commit for publication
 
+To check the published v0.0.7 source, follow the [tag verification instructions](docs/V0.0.7.md#acceptance-and-release-boundary). Review a new inventory for each subsequent release.
+
 Review the proposed file list, licenses and data provenance against the [public release checklist](docs/PUBLIC_RELEASE_CHECKLIST.md). Keep local evidence under `reports/`. Once the intended changes are committed, verify the exact revision in a fresh directory.
 
 ```sh

@@ -2,7 +2,19 @@
 
 [中文清单与历史验收记录](#公开发布边界)
 
-Version 0.0.6 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+Version 0.0.7 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+
+### v0.0.7 · Phase 3 checkpoint
+
+The [release guide](V0.0.7.md) covers the decision procedures, examples, results and limits. The [reviewed list](V0.0.7-files.txt) contains 118 repository paths, including the list itself. Its SHA-256 with UTF-8 and LF line endings is `23cb103e25fa2924184f29bc469f19e1b74e88f37cc0658e0abae2ab41940fb3`. Review the contents separately. Matching this list checks file membership only.
+
+Run the release check from a checkout of the tag, using a fresh directory. The publisher checks the exact commit before pushing and retains the independent list, ZIP and report locally.
+
+```sh
+python tests/verify_snapshot.py reports/check-v007 --revision v0.0.7 --openssl openssl --approved-files docs/V0.0.7-files.txt
+```
+
+For the [earlier checks](#main-branch-snapshot-verified-on-2026-11-27), use the file list appropriate to that revision. Each record below describes the material and tests available at that time.
 
 ### Main branch snapshot verified on 2026-11-27
 
@@ -44,8 +56,9 @@ Review each path for the proposed revision. Candidates include the license, noti
 | 0.0.4 | `examples/repair_results.md`, `examples/repair_501_metrics.csv` and `examples/select_501_metrics.csv` |
 | 0.0.5 | `examples/preference_results.md` and `examples/preference_501_metrics.csv` |
 | 0.0.6 | `docs/V0.0.6.md` and the synthetic input `examples/consult_input.json` |
+| 0.0.7 | [Release guide](V0.0.7.md), [file list](V0.0.7-files.txt), [theory](CONSULTATION_THEORY.md), [results](../examples/priority_results.md), synthetic inputs `examples/consult_input.en.json` and `examples/priority_903.en.json`, and detection metrics `examples/paired_601_metrics.csv` |
 
-On the main branch, the English companion fixture `examples/consult_input.en.json` is also a candidate for review. Both fixtures encode the same shifts and ordered preference ranges.
+The English and Chinese weekend fixtures encode the same shifts and ordered preference ranges. The separate roster 903 fixture comes from the synthetic priority benchmark.
 
 For the Phase 3 priority study, review [the consultation theory](CONSULTATION_THEORY.md) and [the synthetic measurements](../examples/priority_results.md) alongside the source and tests. The reproducible inputs use generated rosters. Leave generated ledgers, timings, working directories and verification reports outside the archive.
 
@@ -63,7 +76,7 @@ Keep private references, local reports, runtime directories, databases, `.hermes
 
 ## 公开发布边界
 
-v0.0.6 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。
+v0.0.7 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。[验收摘要](V0.0.7.md#中文验收摘要)列出复现方法和验证边界。[公开清单](V0.0.7-files.txt)含 118 个路径，清单也在其中。发布前用独立保存的清单核对提交和压缩包，另行检查内容。上方命令可在标签检出后复跑。
 
 ## 可公开候选（仍须审查）
 
@@ -76,6 +89,7 @@ v0.0.6 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。
 - v0.0.4 公开 examples/repair_results.md、repair_501_metrics.csv 和 select_501_metrics.csv（后两者同属 examples/），只发布合成实验的说明和指标。
 - v0.0.5 公开 examples/preference_results.md 和 examples/preference_501_metrics.csv，只含合成需求说明和经过核对的指标。
 - v0.0.6 新增 docs/V0.0.6.md 与原创合成输入 examples/consult_input.json。新增程序和测试沿用上述源码范围。
+- v0.0.7 新增 docs/V0.0.7.md、docs/V0.0.7-files.txt、英文合成输入 examples/consult_input.en.json 与 examples/priority_903.en.json，以及合成检测指标 examples/paired_601_metrics.csv。
 - Phase 3 优先级实验可审查 docs/CONSULTATION_THEORY.md、examples/priority_results.md 及对应源码与测试。合成账本、运行日志和本地验收报告留在公开快照之外。
 - docs/ARCHITECTURE.md、DECISIONS_AND_OPEN_QUESTIONS.md、ROADMAP.md、OPEN_SOURCE_LANDSCAPE.md、PUBLIC_RELEASE_CHECKLIST.md
 - references/README.md（仅索引说明，不包含原文）
@@ -102,10 +116,14 @@ references/private/、reports/、.hermes.md、runtime/、数据库、.env、密�
 
 ```powershell
 $gitRoot = Split-Path (Split-Path (Get-Command git.exe).Source)
-$env:ROUNDTABLE_TEST_OPENSSL = Join-Path $gitRoot 'usr/bin/openssl.exe'
-if (!(Test-Path -LiteralPath $env:ROUNDTABLE_TEST_OPENSSL -PathType Leaf)) {
+$openssl = 'mingw64/bin/openssl.exe', 'usr/bin/openssl.exe' |
+    ForEach-Object { Join-Path $gitRoot $_ } |
+    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+    Select-Object -First 1
+if (-not $openssl) {
     throw 'Set ROUNDTABLE_TEST_OPENSSL to the installed OpenSSL executable.'
 }
+$env:ROUNDTABLE_TEST_OPENSSL = $openssl
 python tests/verify_core.py
 ```
 

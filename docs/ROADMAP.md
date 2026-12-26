@@ -2,6 +2,8 @@
 
 The phases below track separate research questions. The linked experiments give the scope of each result. The [Chinese roadmap and dated evidence](#路线图) also record follow-up trials.
 
+[v0.0.7](V0.0.7.md) packages the Phase 3 checkpoint, earlier peer recovery work and local experiments in resource accounting and policy selection. Each phase still has open questions.
+
 | Phase | What the project has demonstrated | What remains open |
 | --- | --- | --- |
 | 0 · Persistent decisions | A synthetic topic survives a restart. An independent reader checks the SQLite balance, participants, messages, ballots and feedback. [Kernel verifier](../tests/verify_core.py) | Accounting uses local integer test credits. |
@@ -48,6 +50,8 @@ A loopback observer forwarded a synthetic scheduling request to Ollama and kept 
 To reproduce, start local Ollama on port 11434 with the model installed, set `ROUNDTABLE_INTERRUPTION_TEST_MODEL=qwen3.5:9b` in the test process environment and run `python -m unittest discover -s tests -p test_peers.py -k restart_after_model_dispatch -v`. The default test uses a fixture. This exercise covers a surviving observer on the same machine. It does not measure an upstream request cancelled on disconnect or a provider that loses its own usage record.
 
 ## 路线图
+
+[v0.0.7 验收摘要](V0.0.7.md#中文验收摘要)覆盖 Phase 3 检查点和 v0.0.6 以来的功能。下方注明日期的记录保留各次实验当时的范围。
 
 路线可根据新证据调整，不把原型局限固化成愿景限制。
 
