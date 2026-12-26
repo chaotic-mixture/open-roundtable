@@ -53,6 +53,15 @@ Replay three hypothetical paths for owners who have discretion over the final ro
 
 If a wrong decision costs `W`, an unresolved decision costs `U` and the additional work costs `C`, the observed benefit of continuing is `(wrong_before − wrong_after) × W + (pending_before − pending_after) × U − C`. Owners can split the first term into different loss weights for unsafe releases and needless revisions. The experiment reports each count without assuming those weights. For fully specified roster rules, a local audit is also available before any inference.
 
+## Follow-up on verifiable claims
+
+This addition follows inspection of a first-round answer on roster 02 during the 9B run. A recommendation to revise can be correct for a false reason. Keep those earlier results. Use the same 24 full rosters and the generalist's first-turn seed for two extra diagnostic requests per roster and model. Limit each to one short call, with thinking off and a 128-token generation ceiling. Alternate their order.
+
+1. Replace the three-letter encoding with named shift fields and keep the short public reason. Compare raw decisions with the compact, fully informed single-call baseline.
+2. Keep the named fields and request a specific rule and shift identifiers in place of prose. For a conflict require a real overlapping pair, the endpoints of an actual rest gap, or a continuous block over eight hours. For release require an empty witness and no violations on the full roster.
+
+Charge each diagnostic one model credit and one rule-checker credit. The checker votes on the action alone in the first condition and also requires correct evidence in the second. A missing or rejected response leaves the two-seat issue pending. Report raw correctness, correct recommendations lacking valid support, ratifications and cost separately. A changed prompt and output schema are a joint intervention. This follow-up cannot measure how many original free-text reasons were correct or change any panel verdict. The standalone rules already solve the fully specified audit at zero model calls.
+
 ## 中文摘要
 
 同一批 24 张合成表分别采用信息共享和信息分散两种条件。每组五名成员先独立表态，再按各自能看到的材料复查。直接表决、强制委派和咨询模式之外，增加独立复查和只汇总事实两组对照。每组上限均为 10 次调用、10 个本地 credits，逐次记录实际用量。
