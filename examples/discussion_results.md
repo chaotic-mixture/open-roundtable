@@ -187,6 +187,8 @@ The main batches include all five panel procedures and both one-call diagnostics
 
 The 1,004 SQLite ledgers were replayed offline. The eight CSVs retain one row per ledger. The 62 truncated calls comprise 48 long diagnostics, ten short first positions in the main panels, two first positions during screening and two rechecks in confirmation. All 62 are charged. Case subsets, early exits and reapplying approval rules to recorded votes add no charges.
 
+An independent sum by SQLite member type found 7,352 model work messages and 96 expert messages. The 234 settlement messages on parent tables carry 936 credits of child work already accounted for. Adding them again would overstate consumption. The 56 credits of child work awaiting settlement are included in actual work.
+
 The protocol was fixed at `e29259c` before the main trials. The evidence follow-up was specified at `e802f3a` after seeing an incorrect rationale. Both models ran locally on Ollama 0.40.26. The 9B digest begins `6488c96fa5fa`, the 27B digest `e23a4d4eaf1b`. The service advertised Boolean thinking controls on 9B and a thinking capability without an enumerated list on 27B. Short calls requested thinking off. The longer calls requested it on.
 
 An initial 27B request under automatic device placement timed out after 300 seconds. It left one dispatch without a receipt and zero posted credits. Token usage **remains unknown**. That journal was preserved without retry. A fresh full run requested 48 GPU layers and a 900-second HTTP timeout. Those changes left the inference and credit ceilings intact. The 9B run used automatic placement. Timings include different device placement, cache behavior and host load.
@@ -257,6 +259,12 @@ python -m examples.discussion_confirmation reports/screen-9b reports/screen-27b 
 ```
 
 To rerun exactly the original 14 selected rosters, supply the two `examples/discussion_*b_screen.csv` paths in place of the new screen metrics. Then inspect the paired example with `python -m examples.discussion_analysis reports/confirm-27b --case 112-shared --mode direct`. If neither fresh screen has a split, the command reports that there are no cases to confirm and spends no further inference calls.
+
+To reconcile all completed batches in one offline command, pass each directory once. The `credits` total includes `unsettled_work_credits`. The `settlement_credits` field reports transfers between tables separately.
+
+```sh
+python -m examples.discussion_experiment reports/live-9b reports/live-27b reports/check-9b reports/check-27b reports/screen-9b reports/screen-27b reports/confirm-9b reports/confirm-27b --verify-only
+```
 
 ## 中文结论
 

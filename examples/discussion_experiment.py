@@ -1,5 +1,6 @@
 """Compare discussion protocols against private reflection and pooled facts."""
 import argparse
+from collections import Counter
 from contextlib import closing
 import csv
 from functools import partial
@@ -238,6 +239,41 @@ def verify(folder):
         return _batch(folder,db,None,False)
 
 
+def audit_batches(folders):
+    """Reconcile actual work against funded receipts, separating parent settlement entries."""
+    paths = [path.resolve() for path in folders]
+    if not paths or len(paths)!=len(set(paths)):
+        raise ValueError('provide distinct batch directories')
+    totals = Counter(batches=len(paths))
+    cached = 0
+    for folder in paths:
+        for row in verify(folder):
+            mode = row.get('mode','screen')
+            path = folder/f"{row['case']}-{mode}.sqlite3"
+            with closing(_readonly(path)) as db:
+                by_kind = {kind:(count,cost) for kind,count,cost in db.execute('''
+                    SELECT u.kind,count(*),sum(m.cost) FROM messages m
+                    LEFT JOIN members u ON u.topic=m.topic AND u.id=m.member GROUP BY u.kind''')}
+                settlements,transferred = db.execute(
+                    'SELECT count(spent),coalesce(sum(spent),0) FROM delegations').fetchone()
+            calls = row['calls']
+            expert = row.get('expert_calls',0)
+            if (set(by_kind)-{'model','expert','roundtable'}
+                    or by_kind.get('model')!=(calls,calls)
+                    or by_kind.get('expert',(0,0))!=(expert,expert)
+                    or by_kind.get('roundtable',(0,0))!=(settlements,transferred)
+                    or row['credits']!=calls+expert):
+                raise ValueError(f'failed to reconcile work and settlements in {path.name}')
+            totals.update(trials=1,calls=calls,expert_calls=expert,credits=calls+expert,
+                          settlements=settlements,settlement_credits=transferred,
+                          unsettled_work_credits=row.get('unsettled',0),
+                          input_tokens=row['input_tokens'],output_tokens=row['output_tokens'],
+                          seconds=row['seconds'],truncated=row['truncated'])
+            if cached is not None:
+                cached = cached+row['cached_tokens'] if row['cached_tokens'] is not None else None
+    return dict(totals,cached_tokens=cached)
+
+
 def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
         provider=api, resume=False, progress=True, evidence_check=None,
         gpu_layers=None, request_timeout=None, screen=False, confirm=None):
@@ -319,7 +355,7 @@ def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder', type=Path)
+    parser.add_argument('folder', type=Path,nargs='+',help='one batch, or multiple batches with --verify-only')
     parser.add_argument('--model', help='exact installed local Ollama tag')
     phase = parser.add_mutually_exclusive_group()
     phase.add_argument('--evidence-check',action='store_true',default=None,
@@ -335,19 +371,21 @@ def main():
     parser.add_argument('--effort',help='single-call diagnostic setting (on if omitted) or skip')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--resume',action='store_true',help='reuse the recorded settings and receipts')
-    group.add_argument('--verify-only',action='store_true',help='read-only verification without Ollama')
+    group.add_argument('--verify-only',action='store_true',help='verify and total work offline without Ollama')
     args = parser.parse_args()
     if args.verify_only and any(v is not None for k,v in vars(args).items()
                                 if k not in ('verify_only','resume','folder')):
         parser.error('verification reads settings from the journal, omit inference options')
+    if not args.verify_only and len(args.folder)!=1:
+        parser.error('choose one directory for a live run')
     try:
         if args.verify_only:
-            rows = verify(args.folder)
-        else:
-            rows = run(args.folder,args.model,rosters=args.rosters,thinking=args.thinking,
-                       effort=args.effort,resume=args.resume,evidence_check=args.evidence_check,
-                       gpu_layers=args.gpu_layers,request_timeout=args.request_timeout,
-                       screen=args.screen,confirm=args.confirm)
+            print(encoded(audit_batches(args.folder)))
+            return
+        rows = run(args.folder[0],args.model,rosters=args.rosters,thinking=args.thinking,
+                   effort=args.effort,resume=args.resume,evidence_check=args.evidence_check,
+                   gpu_layers=args.gpu_layers,request_timeout=args.request_timeout,
+                   screen=args.screen,confirm=args.confirm)
         print(encoded(dict(trials=len(rows),calls=sum(r['calls'] for r in rows),
                            credits=sum(r['credits'] for r in rows))))
     except (ValueError, sqlite3.Error, OSError, KeyError) as error:

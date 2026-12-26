@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from examples.discussion_experiment import run, verify
+from examples.discussion_experiment import run, verify, audit_batches
 from examples.discussion_analysis import analyze, read_metrics, inspect_case, table, screen_union, changes
 from examples.discussion_confirmation import compare, table as confirmation_table
 
@@ -111,6 +111,21 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(self.calls),1)
         with self.assertRaises(ValueError):
             verify(self.folder)
+
+    def test_totals_include_expert_work_and_exclude_parent_settlements(self):
+        checks = self.folder.parent/'checks'
+        run(self.folder,'fake',provider=self.api,progress=False,rosters=1)
+        run(checks,'fake',provider=self.api,progress=False,rosters=1,evidence_check=True)
+        totals = audit_batches([self.folder,checks])
+        self.assertEqual((totals['batches'],totals['trials']),(2,14))
+        self.assertEqual((totals['calls'],totals['expert_calls'],totals['credits']),(104,2,106))
+        self.assertEqual((totals['settlements'],totals['settlement_credits']),(4,16))
+        self.assertEqual(totals['unsettled_work_credits'],0)
+        self.assertIsNone(totals['cached_tokens'])
+        self.assertEqual(totals['input_tokens'],104*101)
+        self.assertEqual(len(self.calls),104)
+        with self.assertRaisesRegex(ValueError,'distinct'):
+            audit_batches([checks,checks.parent/'checks'])
 
     def test_bad_controls_allow_a_corrected_launch_at_the_same_path(self):
         for options in (dict(thinking='high'),dict(effort='low'),dict(screen=True,thinking='on')):
