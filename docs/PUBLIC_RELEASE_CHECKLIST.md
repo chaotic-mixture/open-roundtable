@@ -2,7 +2,20 @@
 
 [中文清单与历史验收记录](#公开发布边界)
 
-Version 0.0.7 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+Version 0.0.8 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+
+### v0.0.8 · Phase 3 live deliberation
+
+The [release guide](V0.0.8.md) covers the two local models, independent first polls, revotes, split cases and rule checks. The [reviewed inventory](V0.0.8-files.txt) contains 147 paths, including itself. Its UTF-8 SHA-256 with LF endings is `862456f220fa69e12984e68793a133ffd66233e76fdf91a21dd857f11ea5b2c7`. The publisher uses an independently saved copy to check membership and reviews the contents and outgoing history separately.
+
+From a checkout of the tag, choose a new output directory and supply the path to OpenSSL if needed. The summary command checks the eight public measurement files without inference.
+
+```sh
+python tests/verify_snapshot.py reports/check-v008 --revision v0.0.8 --openssl openssl --approved-files docs/V0.0.8-files.txt
+python -m examples.discussion_report --table
+```
+
+The publisher also checks the exports against the original local ledgers. For a new run, keep the journals private and use the [offline ledger commands](../examples/discussion_results.md#reproduce-the-prospective-check). CSV consistency alone cannot establish the origin of a reply or the time spent generating it.
 
 ### v0.0.7 · Phase 3 checkpoint
 
@@ -57,10 +70,13 @@ Review each path for the proposed revision. Candidates include the license, noti
 | 0.0.5 | `examples/preference_results.md` and `examples/preference_501_metrics.csv` |
 | 0.0.6 | `docs/V0.0.6.md` and the synthetic input `examples/consult_input.json` |
 | 0.0.7 | [Release guide](V0.0.7.md), [file list](V0.0.7-files.txt), [theory](CONSULTATION_THEORY.md), [results](../examples/priority_results.md), synthetic inputs `examples/consult_input.en.json` and `examples/priority_903.en.json`, and detection metrics `examples/paired_601_metrics.csv` |
+| 0.0.8 | [Release guide](V0.0.8.md), [inventory](V0.0.8-files.txt), [protocol](DELIBERATION_PROTOCOL.md), [model controls](MODEL_CAPABILITIES.md), [discussion results](../examples/discussion_results.md) and eight synthetic CSVs covering the main, evidence, screen and confirmation batches for 9B and 27B |
 
 The English and Chinese weekend fixtures encode the same shifts and ordered preference ranges. The separate roster 903 fixture comes from the synthetic priority benchmark.
 
 For the Phase 3 priority study, review [the consultation theory](CONSULTATION_THEORY.md) and [the synthetic measurements](../examples/priority_results.md) alongside the source and tests. The reproducible inputs use generated rosters. Leave generated ledgers, timings, working directories and verification reports outside the archive.
+
+The eight discussion exports contain 1,004 rows of synthetic case identifiers, action and rule codes, votes, checks, counters and measured durations. Review their schemas and contents. Exclude free-form arguments, requests, receipts, service logs, hardware identifiers and hidden reasoning. Keep the original local databases, including any unresolved dispatch, outside Git.
 
 Keep private references, local reports, runtime directories, databases, `.hermes.md`, environment files, keys, model files, user inputs, original sharing links, conversation IDs, machine-specific paths and files from other projects out of the snapshot. The published source must run independently of private research materials.
 
@@ -76,6 +92,8 @@ Keep private references, local reports, runtime directories, databases, `.hermes
 
 ## 公开发布边界
 
+v0.0.8 的[验收摘要](V0.0.8.md#中文验收摘要)说明双轮讨论、分歧复验和模型验证范围。[公开清单](V0.0.8-files.txt)含 147 个路径，独立保存后与提交、压缩包逐一核对。运行 `python -m examples.discussion_report --table` 可复算八份合成实验指标。原始账本留在本机另行回放。
+
 v0.0.7 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。[验收摘要](V0.0.7.md#中文验收摘要)列出复现方法和验证边界。[公开清单](V0.0.7-files.txt)含 118 个路径，清单也在其中。发布前用独立保存的清单核对提交和压缩包，另行检查内容。上方命令可在标签检出后复跑。
 
 ## 可公开候选（仍须审查）
@@ -90,6 +108,7 @@ v0.0.7 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。[验
 - v0.0.5 公开 examples/preference_results.md 和 examples/preference_501_metrics.csv，只含合成需求说明和经过核对的指标。
 - v0.0.6 新增 docs/V0.0.6.md 与原创合成输入 examples/consult_input.json。新增程序和测试沿用上述源码范围。
 - v0.0.7 新增 docs/V0.0.7.md、docs/V0.0.7-files.txt、英文合成输入 examples/consult_input.en.json 与 examples/priority_903.en.json，以及合成检测指标 examples/paired_601_metrics.csv。
+- v0.0.8 新增本版说明与路径清单、讨论协议、模型适配说明、实验结果、源码和测试。八份 CSV 只含合成题号、编码票型与规则、判定、计数和耗时，排除自由文本、请求、回执、推理内容及数据库。
 - Phase 3 优先级实验可审查 docs/CONSULTATION_THEORY.md、examples/priority_results.md 及对应源码与测试。合成账本、运行日志和本地验收报告留在公开快照之外。
 - docs/ARCHITECTURE.md、DECISIONS_AND_OPEN_QUESTIONS.md、ROADMAP.md、OPEN_SOURCE_LANDSCAPE.md、PUBLIC_RELEASE_CHECKLIST.md
 - references/README.md（仅索引说明，不包含原文）

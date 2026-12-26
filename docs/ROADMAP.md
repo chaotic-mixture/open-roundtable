@@ -2,7 +2,7 @@
 
 The phases below track separate research questions. The linked experiments give the scope of each result. The [Chinese roadmap and dated evidence](#路线图) also record follow-up trials.
 
-[v0.0.7](V0.0.7.md) packages the Phase 3 checkpoint, earlier peer recovery work and local experiments in resource accounting and policy selection. Each phase still has open questions.
+[v0.0.8](V0.0.8.md) extends the [v0.0.7 checkpoint](V0.0.7.md) with live discussion, a prospective check on first-poll disagreement and explicit local model controls. Phase 3 remains open. The 27B result needs a test with other members and tasks.
 
 | Phase | What the project has demonstrated | What remains open |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 
 ## 路线图
 
-[v0.0.7 验收摘要](V0.0.7.md#中文验收摘要)覆盖 Phase 3 检查点和 v0.0.6 以来的功能。下方注明日期的记录保留各次实验当时的范围。
+[v0.0.8 验收摘要](V0.0.8.md#中文验收摘要)在 [v0.0.7 检查点](V0.0.7.md#中文验收摘要)上增加双轮真实讨论、分歧复验和模型适配。Phase 3 仍需验证独立成员与新任务上的收益。下方注明日期的记录保留各次实验当时的范围。
 
 路线可根据新证据调整，不把原型局限固化成愿景限制。
 

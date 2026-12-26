@@ -2,13 +2,13 @@
 
 **An experimental, composable roundtable runtime for heterogeneous participants.**
 
-[English quick start](#english-quick-start) · [v0.0.7 release and reproduction](docs/V0.0.7.md) · [中文指南](#中文指南)
+[English quick start](#english-quick-start) · [v0.0.8 release and reproduction](docs/V0.0.8.md) · [中文指南](#中文指南)
 
-**v0.0.7 · Who decides?** Use [selective review](#decide-when-to-consult-another-table) when a better schedule may exist. Require a [delegated decision](#explain-a-vote) when a child must approve first. Use [advisory ballots](#keep-the-final-voters-and-record-advice) to hear disagreement while keeping the original voters. The [release guide](docs/V0.0.7.md#choose-the-decision-process) compares costs and failure cases.
+**v0.0.8 · When should voters talk again?** Five members give independent opinions, hear one another and vote again. On 11 fresh split polls with full information, Qwen3.5 27B got two more decisions right after discussion and one more than either equal-cost control. The 9B screen had no eligible splits. [Recompute the results offline](#listen-to-the-other-voters-and-vote-again) or [see when to use the schedule checker](docs/V0.0.8.md#when-to-spend-five-more-calls).
 
-For measured results on when a second participant helps, see the [scheduling experiment index](PROJECT_INDEX.md#scheduling-experiment-results). The latest Phase 3 experiment asks [whether hearing the other voters improves a decision](examples/discussion_results.md).
+**Who decides?** Use [selective review](#decide-when-to-consult-another-table) when a better schedule may exist. Require a [delegated decision](#explain-a-vote) when a child must approve first. Use [advisory ballots](#keep-the-final-voters-and-record-advice) to hear disagreement while keeping the original voters. The [v0.0.7 guide](docs/V0.0.7.md#choose-the-decision-process) compares costs and failure cases.
 
-To decide when to ask another table for help, try the [offline priority review](#decide-when-to-consult-another-table). The [decision theory and experiment design](docs/CONSULTATION_THEORY.md) explain what the stopping rule can establish.
+The [scheduling experiment index](PROJECT_INDEX.md#scheduling-experiment-results) collects the results. The [decision theory and experiment design](docs/CONSULTATION_THEORY.md) explain what the stopping rule can establish.
 
 ## English quick start
 
@@ -235,9 +235,12 @@ The [live discussion protocol](docs/DELIBERATION_PROTOCOL.md) gives five local m
 The [results and case studies](examples/discussion_results.md) compare Qwen3.5 9B and 27B on 24 synthetic rosters with two ways of sharing the facts. A group could unanimously miss an actual overlap. To inspect the recorded changes and costs without installing a model, run
 
 ```sh
+python -m examples.discussion_report --table
 python -m examples.discussion_analysis examples/discussion_9b_metrics.csv --table
 python -m examples.discussion_analysis examples/discussion_27b_metrics.csv --changes --table
 ```
+
+The first command includes the [follow-up on 96 new rosters](examples/discussion_results.md#does-the-initial-split-signal-hold-up). Try the [one-hour comparison](docs/V0.0.8.md#reproduce-without-a-model) to see how the same change of vote helped on one roster and hurt on the other.
 
 With local Ollama running, this small example uses one roster in two information conditions. It makes 102 inference calls across five paired procedures and two single-call diagnostics. The last two commands run offline.
 
@@ -584,7 +587,7 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 
 ## 中文指南
 
-**Phase 3 真实讨论实验**覆盖独立首轮、听取同伴意见后的复投、强制委派和咨询模式，并设有独立复查与仅合并事实两组对照。[两种模型的结果](examples/discussion_results.md#中文结论) · [实验设计](docs/DELIBERATION_PROTOCOL.md#中文摘要) · [本机推理设置](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) · [单表复现](#listen-to-the-other-voters-and-vote-again)
+**v0.0.8 的 Phase 3 真实讨论实验**覆盖独立首轮、听取同伴意见后的复投、强制委派和咨询模式，并设有独立复查与仅合并事实两组对照。运行 `python -m examples.discussion_report --table` 可离线复算主实验和分歧复验。[验收摘要与规则检查示例](docs/V0.0.8.md#中文验收摘要) · [两种模型的结果](examples/discussion_results.md#中文结论) · [实验设计](docs/DELIBERATION_PROTOCOL.md#中文摘要) · [本机推理设置](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) · [单表复现](#listen-to-the-other-voters-and-vote-again)
 
 **v0.0.7 新增按需会诊、强制委派和咨询票数快照。** [选择方式、复现命令与验收摘要](docs/V0.0.7.md#中文验收摘要)
 

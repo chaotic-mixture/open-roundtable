@@ -1,12 +1,12 @@
 # Open Roundtable — Project index / 项目入口
 
-[English quick start](README.md#english-quick-start) · [v0.0.7 acceptance and reproduction](docs/V0.0.7.md) · [中文任务索引](#按任务定位)
+[English quick start](README.md#english-quick-start) · [v0.0.8 acceptance and reproduction](docs/V0.0.8.md) · [中文任务索引](#按任务定位)
 
 See the [roadmap](docs/ROADMAP.md) for evidence and open questions across all six phases.
 
 For a comparison of six ways to group five participants under the same voting rule, see [the nested majority experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots). The [vote inspector](README.md#explain-a-vote) distinguishes missing ballots, insufficient support and pending settlement. [Advisory groups](README.md#keep-the-final-voters-and-record-advice) can share a tally while the original participants keep their votes.
 
-For voters who can change their minds, start with [two rounds of local discussion](examples/discussion_results.md). The [protocol](docs/DELIBERATION_PROTOCOL.md) defines the independent score, evidence controls and equal budgets. Use the [offline comparison](examples/discussion_analysis.py) to inspect votes and cost, or [check local model capabilities](docs/MODEL_CAPABILITIES.md) before running new trials.
+For voters who can change their minds, start with [two rounds of local discussion](examples/discussion_results.md). The [protocol](docs/DELIBERATION_PROTOCOL.md) defines the independent score, evidence controls and equal budgets. [Recompute all eight exports](docs/V0.0.8.md#reproduce-without-a-model), inspect [which first polls triggered a follow-up](examples/discussion_results.md#does-the-initial-split-signal-hold-up), or [check local model capabilities](docs/MODEL_CAPABILITIES.md) before running new trials.
 
 For the two-node discovery and recovery test, see the [v0.0.6 acceptance results, reproduction commands and verification limits](docs/V0.0.6.md).
 
@@ -88,6 +88,8 @@ python -m examples.paired_panel_benchmark reports/panel-forward --compare-round 
 In the summary, `ranked_candidates` scores the shared candidate menu once per roster per round. Across the 18 menus above, rule ranking would meet 36 of 36 preferences with 192 shift changes. Each observed consultation mode met 18 of 36 with 194 changes.
 
 ## 中文项目入口
+
+**v0.0.8 包含 Phase 3 真实讨论、分歧复验和本机模型适配。** [离线复算、适用场景与验证边界](docs/V0.0.8.md#中文验收摘要) · [八批实验汇总程序](examples/discussion_report.py)
 
 **v0.0.7 发布 Phase 3 检查点与此前未打标签的功能。** [按需会诊、强制委派与咨询模式的选择、复现和验收](docs/V0.0.7.md#中文验收摘要)
 
