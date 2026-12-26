@@ -28,9 +28,10 @@ def visible(case, seat, *, pool=False):
     return sorted(case['common'] + additional)
 
 
-def _roster(pair, unsafe):
+def _roster(pair, unsafe, block=0):
     """Move or extend one shift by one hour. Keep identities and report owners paired."""
-    rng = Random(1401 + pair)
+    rng = Random(1401 + pair + 10000*block)
+    offset = rng.randrange(1,24) if block else 0
     tier, index = divmod(pair, 4)
     rule = 'PVRL'[index]
     start = (22, 45, 69)[tier] + index
@@ -57,7 +58,7 @@ def _roster(pair, unsafe):
 
     def label(row):
         worker, room, begin, end = row
-        return f'{ids.pop()}{workers[worker]}{rooms[room]}:{begin}-{end}'
+        return f'{ids.pop()}{workers[worker]}{rooms[room]}:{begin+offset}-{end+offset}'
 
     rng.shuffle(updates)
     public = [label(row) for row in common]
@@ -74,3 +75,24 @@ def issues():
     Random(1413).shuffle(rosters)
     return [dict(item, roster=index, view=view, case=f'{index:02}-{view}')
             for index, item in enumerate(rosters, 1) for view in ('shared', 'distributed')]
+
+
+def boundary(row):
+    return ((row['roster']-1)//24, row['view'], row['pattern'], row['rule'])
+
+
+def follow_up_issues(triggers=None):
+    """New shared inputs. Retain both sides whenever either side was selected."""
+    result = []
+    for block in range(1,5):
+        rosters = [_roster(i, unsafe, block) for i in range(12) for unsafe in (False, True)]
+        Random(1413+10000*block).shuffle(rosters)
+        for number, item in enumerate(rosters,1+24*block):
+            result.append(dict(item,roster=number,view='shared',case=f'{number:02}-shared'))
+    if triggers is None:
+        return result
+    lookup = {row['case']:boundary(row) for row in result}
+    if set(triggers)-lookup.keys():
+        raise ValueError('unknown screen case')
+    selected = {lookup[key] for key in triggers}
+    return [row for row in result if boundary(row) in selected]

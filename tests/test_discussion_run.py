@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from examples.discussion_experiment import run, verify
-from examples.discussion_analysis import analyze, read_metrics, inspect_case, table
+from examples.discussion_analysis import analyze, read_metrics, inspect_case, table, screen_union, changes
 
 
 class RunTests(unittest.TestCase):
@@ -185,3 +185,45 @@ class RunTests(unittest.TestCase):
             self.assertEqual((row['credits'],row['truncated'],row['ratified']),(2,1,0))
             self.assertEqual(row['status'],'awaiting_votes')
             self.assertIsNone(row['decision'])
+
+    def test_screens_trigger_a_fresh_matched_comparison_without_charging_twice(self):
+        def poll(path, payload=None):
+            reply = self.api(path,payload)
+            if path=='/api/chat':
+                seed = payload['options']['seed']
+                if seed==1750:
+                    reply['message']['content'] = '{"decision":"revise","reason":"Review."}'
+                if seed==1760:
+                    reply['done_reason'] = 'length'
+            return reply
+        first = run(self.folder,'fake',provider=poll,screen=True,progress=False)
+        self.assertEqual(len(self.calls),480)
+        self.assertEqual(first,verify(self.folder))
+        self.assertEqual(first,read_metrics(self.folder/'metrics.csv'))
+        self.assertEqual(analyze(first)['screen'],dict(cases=96,splits=['25-shared'],invalid=1))
+        self.assertIn('1 split polls',table(analyze(first)))
+        self.assertEqual(first,run(self.folder,resume=True,provider=poll,progress=False))
+        self.assertEqual(len(self.calls),480)
+        # A second screen with no splits cannot erase the split in the first screen.
+        other = self.folder/'other.csv'
+        other.write_text((self.folder/'metrics.csv').read_text(encoding='utf8').replace(
+            'NYYYY,1,','YYYYY,0,'),encoding='utf8')
+        sources = [self.folder/'metrics.csv',other]
+        self.assertEqual(screen_union(sources),['25-shared'])
+        self.assertEqual(screen_union(sources[::-1]),['25-shared'])
+        with self.assertRaises(ValueError):
+            screen_union([other,other])
+        directory = self.folder/'confirmation'
+        confirm = run(directory,'fake',provider=poll,progress=False,confirm=sources)
+        self.assertEqual(len(self.calls),580)
+        self.assertEqual(confirm,verify(directory))
+        self.assertEqual(confirm,read_metrics(directory/'metrics.csv'))
+        self.assertEqual(set(r['answer'] for r in confirm),{'release','revise'})
+        self.assertEqual(len(confirm),10)
+        self.assertTrue(all(r['calls']==r['credits']==10 for r in confirm))
+        self.assertEqual(changes(confirm)['shared']['direct']['final_boundaries']['both_revise'],1)
+        self.assertEqual(analyze(confirm)['singles'],{})
+        invalid = self.folder/'invalid.csv'
+        invalid.write_text(other.read_text(encoding='utf8').replace('YYYYY,0,','YYYYY,1,',1),encoding='utf8')
+        with self.assertRaisesRegex(ValueError,'invalid screen'):
+            read_metrics(invalid)

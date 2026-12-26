@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import sqlite3
 
-from examples.discussion_cases import ACTIONS, PATTERNS, SEATS, issues, visible
+from examples.discussion_cases import ACTIONS, PATTERNS, SEATS, boundary, follow_up_issues, issues, visible
 from examples.discussion_ballots import recommendation
 from examples.discussion_experiment import verify
 from examples.discussion_turns import PANELS, SINGLES, ALLOWANCE
@@ -96,8 +96,15 @@ def read_metrics(path):
     if 'ratified' in rows[0]:
         _check_claims(rows)
         return rows
-    specs = issues()[:2*max(r['roster'] for r in rows)]
-    extras = SINGLES if any(r['mode']=='reasoning' for r in rows) else ('solo',)
+    if 'split' in rows[0]:
+        _check_screen(rows)
+        return rows
+    if any(r['roster']>24 for r in rows):
+        specs = follow_up_issues({r['case'] for r in rows})
+        extras = ()
+    else:
+        specs = issues()[:2*max(r['roster'] for r in rows)]
+        extras = SINGLES if any(r['mode']=='reasoning' for r in rows) else ('solo',)
     expected = {(case['case'],mode):case for case in specs
                 for mode in (PANELS + extras if case['view']=='shared' else PANELS)}
     for row in rows:
@@ -108,6 +115,33 @@ def read_metrics(path):
     if expected:
         raise ValueError('missing roster and procedure')
     return rows
+
+
+def _check_screen(rows):
+    expected = {case['case'] for case in follow_up_issues()}
+    for r in rows:
+        bits = r['initial']
+        cached = r['cached_tokens']
+        if (r['case'] not in expected or not bits or len(bits)!=len(SEATS) or set(bits)-set('YN?')
+                or r['split']!=int(set(bits)=={'Y','N'}) or r['invalid']!=bits.count('?')
+                or not 0 <= r['truncated'] <= r['invalid']
+                or r['calls']!=len(SEATS) or r['credits']!=r['calls']
+                or not 0 <= r['output_tokens'] <= ALLOWANCE*len(SEATS)
+                or r['input_tokens']<len(SEATS) or not math.isfinite(r['seconds']) or r['seconds']<0
+                or cached is not None and not 0 <= cached <= r['input_tokens']):
+            raise ValueError('invalid screen row')
+        expected.remove(r['case'])
+    if expected:
+        raise ValueError('incomplete screen')
+
+
+def screen_union(paths):
+    if len(paths)!=2 or paths[0].resolve()==paths[1].resolve():
+        raise ValueError('provide two distinct screen files')
+    screens = [read_metrics(path) for path in paths]
+    if any('split' not in rows[0] for rows in screens):
+        raise ValueError('both inputs must be first-poll screens')
+    return sorted({r['case'] for rows in screens for r in rows if r['split']})
 
 
 def _check_claims(rows):
@@ -185,7 +219,7 @@ def _boundaries(rows, key):
     """Did the same procedure distinguish both sides of a one-hour change?"""
     pairs = {}
     for row in rows:
-        name = (row['view'],row['pattern'],row['rule'])
+        name = boundary(row)
         pair = pairs.setdefault(name,{})
         if row['answer'] in pair:
             raise ValueError('duplicate boundary condition')
@@ -205,12 +239,14 @@ def _boundaries(rows, key):
 
 def changes(rows):
     """Separate recommendation changes, missing replies and the effect of a required gate."""
-    if not rows or 'ratified' in rows[0]:
+    if not rows or 'ratified' in rows[0] or 'split' in rows[0]:
         raise ValueError('changes require panel metrics')
     results = {}
     for view in ('combined',*VIEWS):
         for mode in PANELS:
             group = [r for r in rows if r['mode']==mode and (view=='combined' or r['view']==view)]
+            if not group:
+                continue
             shifts = Counter((a,b) for r in group for a,b in zip(r['initial'],r['final'],strict=True))
             held = [r for r in group if r['final_majority'] and not r['if_required']]
             first, last = _quality(group,'before'), _quality(group,'decision')
@@ -295,6 +331,10 @@ def _route(groups, policy):
 def analyze(rows):
     if not rows:
         raise ValueError('empty batch')
+    if 'split' in rows[0]:
+        _check_screen(rows)
+        return dict(cost=_cost(rows),screen=dict(cases=len(rows),invalid=sum(r['invalid'] for r in rows),
+                    splits=[r['case'] for r in rows if r['split']]))
     if 'ratified' in rows[0]:
         _check_claims(rows)
         evidence = {}
@@ -314,6 +354,8 @@ def analyze(rows):
     result['routing'] = {p:_route(groups,p) for p in ('stop','split_only','pool_missing')}
     for view in VIEWS:
         selected = [group for group in groups.values() if group['direct']['view']==view]
+        if not selected:
+            continue
         def summarize_subset(subset):
             return {key:_summarize([g[key] for g in subset],groups) for key in PANELS}
         result['conditions'][view] = summarize_subset(selected)
@@ -335,7 +377,7 @@ def analyze(rows):
 
 def inspect_case(folder, issue, mode):
     """Return the public reasons and costs for one verified case."""
-    metrics = next((r for r in verify(folder) if r['case']==issue and r['mode']==mode),None)
+    metrics = next((r for r in verify(folder) if r['case']==issue and r.get('mode','screen')==mode),None)
     if metrics is None:
         raise ValueError('unknown case or mode')
     with closing(sqlite3.connect((folder/'journal.sqlite3').resolve().as_uri()+'?mode=ro',uri=True)) as db:
@@ -353,6 +395,11 @@ def table(result):
     lines = [f"{cost['calls']:,} model calls, {cost['credits']:,} work credits, "
              f"{cost['input_tokens']:,} input and {cost['output_tokens']:,} output tokens, "
              f"{cost['seconds']:,.1f} model seconds"]
+    if 'screen' in result:
+        screen = result['screen']
+        lines.append(f"{len(screen['splits'])} split polls in {screen['cases']} cases, "
+                     f"{screen['invalid']} missing recommendations")
+        return '\n'.join(lines)
     if 'evidence' in result:
         lines.extend(['', '| Input | Cases | Raw correct | Approved | Pending | Model calls | Credits |',
                       '|---|---:|---:|---:|---:|---:|---:|'])
@@ -360,7 +407,9 @@ def table(result):
             lines.append(f"| {name} | {row['cases']} | {row['correct']} | {row['ratified']} | "
                          f"{row['pending']} | {row['calls']} | {row['credits']} |")
         return '\n'.join(lines)
-    conditions = dict(result['conditions'],informed=result['singles'])
+    conditions = dict(result['conditions'])
+    if result['singles']:
+        conditions['informed'] = result['singles']
     conditions.update(result.get('slices',{}))
     for label,arms in conditions.items():
         lines.extend(['',f'### {label}',
@@ -382,7 +431,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--case',help='inspect a decision and both turns in a local batch')
     group.add_argument('--changes',action='store_true',help='include transitions and one-hour boundary pairs')
-    parser.add_argument('--mode',choices=PANELS+SINGLES+('columns','witness'),default='direct')
+    parser.add_argument('--mode',choices=PANELS+SINGLES+('columns','witness','screen'),default='direct')
     group.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')
     parser.add_argument('--table',action='store_true',help='print compact Markdown tables')
     args = parser.parse_args()

@@ -12,9 +12,10 @@ from time import perf_counter
 
 from examples.auto_consult import api, encoded
 from examples.discussion_ballots import Panel, recommendation
-from examples.discussion_cases import issues
+from examples.discussion_cases import SEATS, issues, follow_up_issues
 from examples.discussion_turns import PANELS, SINGLES, parse_turn, request_for
 from open_roundtable.core import Kernel
+from open_roundtable.decisions import decision_report
 from open_roundtable.local_model import installed_profile
 from open_roundtable.run_journal import single_writer
 
@@ -83,6 +84,31 @@ def _bits(positions):
     return ''.join({'release':'Y', 'revise':'N', None:'?'}[v] for v in positions.values())
 
 
+def _screen(kernel, case, profile, send):
+    """Spend five independent calls without a second round or a proposal."""
+    topic = kernel.create(case['case'],credits=len(SEATS))
+    for seat in SEATS:
+        kernel.join(topic, seat, kind='model', source=profile['model'])
+    kernel.start(topic)
+    turns = {}
+    for seat in SEATS:
+        turn = send(request_for(case,'direct',seat,profile),seat,1)
+        if not kernel.post(topic, seat, encoded(dict(turn,round=1))):
+            raise ValueError('screen charge failed')
+        turns[seat] = turn
+    account = decision_report(kernel.db,topic)['account']
+    if account['work_credits']!=len(SEATS) or account['work_messages']!=len(SEATS):
+        raise ValueError('screen charges disagree with calls')
+    positions = _bits(_positions({s:r['opinion'] for s,r in turns.items()}))
+    def total(key):
+        return sum(r[key] for r in turns.values())
+    return dict(case=case['case'],initial=positions,split=int(set(positions)=={'Y','N'}),
+                invalid=positions.count('?'),calls=len(turns),credits=account['work_credits'],
+                input_tokens=total('prompt'),output_tokens=total('generated'),
+                cached_tokens=total('cached') if all(r['cached'] is not None for r in turns.values()) else None,
+                truncated=sum(r['stop']=='length' for r in turns.values()),seconds=total('seconds'))
+
+
 def _metrics(case, mode, start, end, records, outcome):
     before = recommendation(start,mode)
     answer = case['answer']
@@ -123,6 +149,10 @@ def _trial(folder, db, case, mode, config, provider):
         return _turn(db,(case['case'],mode,seat,number),request,provider,parser=parser)
     path = folder/f"{case['case']}-{mode}.sqlite3"
     with closing(Kernel(':memory:')) as kernel:
+        if mode=='screen':
+            result = _screen(kernel,case,profile,send)
+            _save_or_check(kernel,path,provider is None)
+            return result
         if mode in ('columns','witness'):
             from examples.discussion_evidence import evidence_trial
             def dispatch(request, parser):
@@ -163,7 +193,11 @@ def _settings(db):
 
 def _batch(folder, db, provider, progress):
     config = _settings(db)
-    cases = issues()[:2*config['rosters']]
+    stage = config.get('stage','main')
+    if stage not in ('screen','confirm','main'):
+        raise ValueError('unknown batch stage')
+    cases = (issues()[:2*config['rosters']] if stage=='main' else
+             follow_up_issues() if stage=='screen' else follow_up_issues(config['triggers']))
     if config['inputs'] != cases or config['version'] != 1 or not cases:
         raise ValueError('experiment inputs changed')
     follow_up = config.get('evidence_check',False)
@@ -173,15 +207,17 @@ def _batch(folder, db, provider, progress):
     for i, case in enumerate(cases):
         shift = i % len(PANELS)
         modes = PANELS[shift:] + PANELS[:shift]
-        if follow_up:
+        if stage=='screen':
+            modes = ('screen',)
+        elif follow_up:
             modes = ('columns','witness') if i%2==0 else ('witness','columns')
-        elif case['view'] == 'shared':
+        elif stage=='main' and case['view'] == 'shared':
             modes += ('solo',) if config['effort']=='skip' else SINGLES
         for mode in modes:
             result = _trial(folder,db,case,mode,config,provider)
             rows.append(result)
             if progress:
-                print(case['case'],mode,result.get('initial',''),result.get('final',''),result['status'],
+                print(case['case'],mode,result.get('initial',''),result.get('final',''),result.get('status','polled'),
                       result['calls'],round(result['seconds'],2),flush=True)
     if db.execute('SELECT count(*) FROM attempts').fetchone()[0] != sum(r['calls'] for r in rows):
         raise ValueError('unexpected calls')
@@ -204,13 +240,18 @@ def verify(folder):
 
 def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
         provider=api, resume=False, progress=True, evidence_check=None,
-        gpu_layers=None, request_timeout=None):
+        gpu_layers=None, request_timeout=None, screen=False, confirm=None):
     if gpu_layers is not None and (type(gpu_layers) is not int or gpu_layers<0):
         raise ValueError('choose a nonnegative GPU layer count')
     if request_timeout is not None and (type(request_timeout) is not int or request_timeout<=0):
         raise ValueError('request timeout must be positive')
     if rosters is not None and (type(rosters) is not int or not 1 <= rosters <= 24):
         raise ValueError('choose 1 through 24 rosters')
+    if screen or confirm is not None:
+        if resume or rosters is not None or evidence_check or (screen and confirm is not None):
+            raise ValueError('start a separate new screen or confirmation batch')
+        if thinking not in (None,'off') or effort not in (None,'skip'):
+            raise ValueError('replication uses bounded turns with thinking off and no single-call diagnostics')
     path = folder/'journal.sqlite3'
     if resume:
         if not path.is_file():
@@ -225,6 +266,12 @@ def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
         evidence_check = bool(evidence_check)
         if effort is None:
             effort = 'skip' if evidence_check else 'on'
+        triggers = None
+        if confirm is not None:
+            from examples.discussion_analysis import screen_union
+            triggers = screen_union(confirm)
+            if not triggers:
+                raise ValueError('neither model produced a complete split')
         folder.mkdir(parents=True,exist_ok=False)
     with single_writer(folder), closing(sqlite3.connect(path)) as db:
         if resume:
@@ -248,8 +295,12 @@ def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
                           evidence_check=evidence_check,
                           gpu_layers=gpu_layers,request_timeout=request_timeout or 300,
                           rosters=rosters,inputs=issues()[:2*rosters])
+            if screen or confirm is not None:
+                inputs = follow_up_issues(triggers)
+                config.update(stage='screen' if screen else 'confirm',inputs=inputs,
+                              triggers=triggers,rosters=len(inputs),effort='skip')
             # Reject unavailable controls before spending a call.
-            for mode in ('direct','reasoning') if effort!='skip' else ('direct',):
+            for mode in ('direct','reasoning') if config['effort']!='skip' else ('direct',):
                 request_for(config['inputs'][0],mode,'E',profile,thinking=thinking,effort=effort)
             with db:
                 db.execute('CREATE TABLE experiment(config TEXT NOT NULL)')
@@ -268,8 +319,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--model', help='exact installed local Ollama tag')
-    parser.add_argument('--evidence-check',action='store_true',default=None,
-                        help='separate named-field and witness diagnostics')
+    phase = parser.add_mutually_exclusive_group()
+    phase.add_argument('--evidence-check',action='store_true',default=None,
+                       help='separate named-field and witness diagnostics')
+    phase.add_argument('--screen',action='store_true',default=None,
+                       help='first polls on 96 fresh shared rosters')
+    phase.add_argument('--confirm',nargs=2,type=Path,metavar=('SCREEN_A','SCREEN_B'),
+                       help='run all procedures on the paired union from two screen CSVs')
     parser.add_argument('--gpu-layers',type=int,help='request this many GPU layers instead of auto placement')
     parser.add_argument('--request-timeout',type=int,help='local HTTP timeout in seconds (default 300)')
     parser.add_argument('--rosters',type=int,help='number of rosters, 1 through 24 (default 24)')
@@ -288,7 +344,8 @@ def main():
         else:
             rows = run(args.folder,args.model,rosters=args.rosters,thinking=args.thinking,
                        effort=args.effort,resume=args.resume,evidence_check=args.evidence_check,
-                       gpu_layers=args.gpu_layers,request_timeout=args.request_timeout)
+                       gpu_layers=args.gpu_layers,request_timeout=args.request_timeout,
+                       screen=args.screen,confirm=args.confirm)
         print(encoded(dict(trials=len(rows),calls=sum(r['calls'] for r in rows),
                            credits=sum(r['credits'] for r in rows))))
     except (ValueError, sqlite3.Error, OSError, KeyError) as error:

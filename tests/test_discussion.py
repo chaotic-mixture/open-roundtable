@@ -2,7 +2,7 @@
 from collections import Counter
 import unittest
 
-from examples.discussion_cases import SEATS, issues, visible, score
+from examples.discussion_cases import SEATS, issues, visible, score, boundary, follow_up_issues
 from examples.discussion_analysis import changes, change_table
 from examples.discussion_turns import PANELS
 
@@ -31,6 +31,25 @@ class IssueTests(unittest.TestCase):
         self.assertEqual(score(['Axu:20-24','Bxv:24-28','Cxu:36-40']), 'release')
         for shift in ['Bxv:23-27','Byu:23-27','Bxv:31-35','Bxv:24-29']:
             self.assertEqual(score(['Axu:20-24',shift]), 'revise')
+
+    def test_follow_up_preserves_pairs_and_changes_the_inputs(self):
+        sample = follow_up_issues()
+        self.assertEqual(len(sample),96)
+        self.assertEqual(len(set(boundary(r) for r in sample)),48)
+        self.assertTrue(all(r['view']=='shared' for r in sample))
+        rosters = {tuple(visible(r,'E',pool=True)) for r in issues()+sample}
+        self.assertEqual(len(rosters),120)
+        self.assertEqual({r['roster'] for r in sample},set(range(25,121)))
+        selected = follow_up_issues([sample[0]['case'],sample[24]['case']])
+        self.assertEqual(len(selected),4)
+        self.assertEqual(Counter(r['answer'] for r in selected),{'release':2,'revise':2})
+        for key in set(map(boundary,sample)):
+            a,b = (r for r in sample if boundary(r)==key)
+            self.assertEqual(len(set(visible(a,'A'))-set(visible(b,'A'))),1)
+            self.assertNotEqual(score(visible(a,'A')),score(visible(b,'A')))
+        self.assertEqual(follow_up_issues([]),[])
+        with self.assertRaises(ValueError):
+            follow_up_issues(['01-shared'])
 
     def test_paired_sensitivity_missing_turns_and_required_approval(self):
         rows = []
