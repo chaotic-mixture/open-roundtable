@@ -23,6 +23,8 @@ An optional local [advisory snapshot](../README.md#keep-the-final-voters-and-rec
 
 The [two-round study](../examples/discussion_results.md) added a short public argument and a chance to revise each recommendation. On 48 issue views, direct and advisory decisions were correct 24 times with Qwen3.5 9B and 25 times with 27B. Required approval left two and five unresolved respectively. The [discussion protocol](DELIBERATION_PROTOCOL.md) includes private rechecks and pooled facts as controls. [Model settings](MODEL_CAPABILITIES.md) separate reasoning budgets from the number of consultations.
 
+In a [prospective check on 96 fresh shared rosters](../examples/discussion_results.md#does-the-initial-split-signal-hold-up), the 27B first poll split on 11. Direct and advisory each gained two correct decisions over the initial vote and one over the controls. The 9B screen produced no splits. The next open question is whether the benefit survives using independently operated members with reliable evidence.
+
 ### Phase 2 · Recovered decisions
 
 In a separate Phase 2 trial with ordered preferences, the sender recovered a paused decision after replay. The selected schedule missed the pickup deadline while preserving the late shift's start. An offline revision met the higher priority with one changed shift and remained pending a second vote in its own ledger. [Reconcile and revise a recovered decision](../README.md#reconcile-two-nodes-receipts-offline)

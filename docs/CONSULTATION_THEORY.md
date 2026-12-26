@@ -213,6 +213,8 @@ An optional round pays for itself only if this exceeds its additional cost in th
 
 For a matched safe and unsafe roster differing by one hour, returning both earns one correct decision out of two. Only getting **both** right demonstrates discrimination on that pair. Check this alongside agreement, the two directions of opinion change and the rate of unresolved cases. A promising routing condition must be observable before spending the extra calls. A post hoc pattern needs new cases before it can justify an automatic policy.
 
+The [fresh split cases](../examples/discussion_results.md#what-changed-on-the-11-split-polls) illustrate the difference between gross and net gains. On 27B direct discussion corrected five cases and spoiled three. Against stopping, the result had one fewer unsafe release and one fewer needless return for 55 additional calls. In the notation above, the measured reduction in loss was `R + B` before paying for that work. Against the equal-call private recheck, the error counts matched and there was one fewer unresolved case, worth `U` before differences in input, output and delay. These two comparisons answer different questions.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。

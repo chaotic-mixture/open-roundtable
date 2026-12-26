@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 from examples.discussion_analysis import analyze, changes, read_metrics
+from examples.discussion_confirmation import compare
 
 
 EXAMPLES = Path(__file__).resolve().parents[1]/'examples'
@@ -60,3 +61,36 @@ class RecordedResultsTests(unittest.TestCase):
                              (raw,passed,7))
             self.assertEqual(sum(r['ratified'] for r in rows if r['mode']=='witness'
                                  and r['answer']=='revise'),1)
+
+    def test_screened_pairs_and_empty_cohort_are_preserved(self):
+        files = [read_metrics(EXAMPLES/f'discussion_{size}b_{kind}.csv')
+                 for kind in ('screen','confirm') for size in (9,27)]
+        report = compare(*files)
+        self.assertEqual(len(report['selected']),14)
+        self.assertEqual(report['both_split'],[])
+        self.assertIsNone(report['replicated_on_own_splits'])
+        self.assertEqual(report['models']['first']['own_splits'],{})
+        for model in report['models'].values():
+            self.assertEqual(model['pilot']['cost']['calls'],480)
+            self.assertEqual(model['comparison_cost']['credits'],700)
+            self.assertEqual(set(model['initial_mismatches'].values()),{0})
+        split = report['models']['second']['own_splits']
+        for mode in ('direct','advisory'):
+            arm = split[mode]
+            self.assertEqual([arm[k] for k in ('cases','correct_before','correct','gains','losses')],
+                             [11,5,7,5,3])
+            self.assertTrue(arm['peer_gain'])
+        self.assertEqual(split['delegated']['unresolved'],6)
+        self.assertEqual(split['evidence']['correct'],6)
+        self.assertEqual(split['private']['correct'],6)
+        self.assertEqual(report['models']['second']['boundary_pairs']['direct']['both_correct'],2)
+
+    def test_all_eight_exports_account_for_incomplete_calls_once(self):
+        rows = [r for size in (9,27) for kind in ('metrics','evidence','screen','confirm')
+                for r in read_metrics(EXAMPLES/f'discussion_{size}b_{kind}.csv')]
+        self.assertEqual(len(rows),1004)
+        for key, count in [('calls',7352),('expert_calls',96),('credits',7448),('truncated',62),
+                           ('input_tokens',2652844),('output_tokens',347230),('cached_tokens',1034129)]:
+            with self.subTest(key):
+                self.assertEqual(sum(r.get(key,0) for r in rows),count)
+        self.assertEqual(round(sum(r['seconds'] for r in rows),1),26008.6)

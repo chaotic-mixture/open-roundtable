@@ -68,9 +68,10 @@ def compare(screen_a, screen_b, rerun_a, rerun_b):
 def table(result):
     lines = [f"{len(result['selected'])} selected rosters, {len(result['both_split'])} split on both screens"]
     for name, model in result['models'].items():
+        split_count = len(model['pilot']['screen']['splits'])
         lines.extend(['',f'### {name.capitalize()} model',
                       f"Screen calls {model['pilot']['cost']['calls']}, "
-                      f"comparison calls {model['comparison_cost']['calls']}",
+                      f"split polls {split_count}, comparison calls {model['comparison_cost']['calls']}",'',
                       '| Group | Procedure | Cases | Correct before / after | Wrong | Unsafe | Pending | Peer gain |',
                       '|---|---|---:|---:|---:|---:|---:|---|'])
         for group in ('own_splits','both_split','all_selected'):
@@ -81,7 +82,7 @@ def table(result):
                              f"{r['unresolved']} | {gain} |")
     for key in ('replicated_on_own_splits','replicated_on_common_splits'):
         modes = result[key]
-        answer = 'no eligible cases' if modes is None else ', '.join(modes) or 'none'
+        answer = 'no eligible cases for at least one model' if modes is None else ', '.join(modes) or 'none'
         lines.append(f"\n{key.replace('_',' ')} = {answer}")
     return '\n'.join(lines)
 
