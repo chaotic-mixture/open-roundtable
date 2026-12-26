@@ -29,7 +29,7 @@ def visible(case, seat, *, pool=False):
 
 
 def _roster(pair, unsafe):
-    """Move one start or end by one hour. Keep identities and report owners paired."""
+    """Move or extend one shift by one hour. Keep identities and report owners paired."""
     rng = Random(1401 + pair)
     tier, index = divmod(pair, 4)
     rule = 'PVRL'[index]

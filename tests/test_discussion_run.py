@@ -1,12 +1,14 @@
 """Replay a whole mini-batch without network access."""
+import csv
 import json
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from examples.discussion_experiment import run, verify
-from examples.discussion_analysis import analyze, read_metrics, inspect_case
+from examples.discussion_analysis import analyze, read_metrics, inspect_case, table
 
 
 class RunTests(unittest.TestCase):
@@ -39,6 +41,11 @@ class RunTests(unittest.TestCase):
         self.assertEqual(verify(self.folder),rows)
         self.assertEqual(read_metrics(self.folder/'metrics.csv'),rows)
         overview = analyze(rows)
+        report = table(overview)
+        self.assertIn('shared',report)
+        self.assertIn('distributed',report)
+        self.assertIn('direct',report)
+        self.assertIn('102',report)
         self.assertEqual(overview['cost']['calls'],102)
         self.assertEqual(overview['cost']['credits'],102)
         self.assertEqual(overview['cost']['output_tokens'],1938)
@@ -75,6 +82,15 @@ class RunTests(unittest.TestCase):
         bad.write_text(metrics.replace('YYYYY','NYNNY',1),encoding='utf-8')
         with self.assertRaises(ValueError):
             read_metrics(bad)
+        for field,value in [('unsettled',1), ('ballots',9), ('advice',2), ('status','accepted-late'),
+                            ('truncated',5),('first_output',641),('changes',0)]:
+            with self.subTest(field):
+                with bad.open('w', encoding='utf8',newline='') as output:
+                    writer = csv.DictWriter(output,fieldnames=rows[0].keys())
+                    writer.writeheader()
+                    writer.writerows([dict(rows[0],**{field:value}),*rows[1:]])
+                with self.assertRaises(ValueError):
+                    read_metrics(bad)
         with sqlite3.connect(self.folder/'01-shared-direct.sqlite3') as db:
             db.execute('UPDATE messages SET cost=2 WHERE id=1')
         db.close()
@@ -95,6 +111,24 @@ class RunTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.folder)
 
+    def test_reconstruct_after_saved_turn_before_charging(self):
+        with patch('examples.discussion_experiment.Panel.record',side_effect=RuntimeError('interrupted')):
+            with self.assertRaisesRegex(RuntimeError,'interrupted'):
+                run(self.folder,'fake',rosters=1,provider=self.api,progress=False)
+        self.assertEqual(len(self.calls),1)
+        def changed(path, payload=None):
+            result = self.api(path,payload)
+            if path == '/api/tags':
+                result['models'][0]['digest'] = 'f'*64
+            return result
+        with self.assertRaisesRegex(ValueError,'profile changed'):
+            run(self.folder,resume=True,provider=changed)
+        self.assertEqual(len(self.calls),1)
+        results = run(self.folder,resume=True,provider=self.api,progress=False)
+        self.assertEqual(len(self.calls),102)
+        self.assertEqual(sum(item['credits'] for item in results),102)
+        self.assertEqual(verify(self.folder),results)
+
     def test_device_options_persist_but_never_raise_the_inference_budget(self):
         rows = run(self.folder,'fake',rosters=1,provider=self.api,progress=False,
                    gpu_layers=8,request_timeout=720,evidence_check=True)
@@ -103,8 +137,11 @@ class RunTests(unittest.TestCase):
             self.assertEqual(payload['options']['num_ctx'],4096)
             self.assertEqual(payload['options']['num_predict'],128)
         self.assertEqual(rows,verify(self.folder))
-        with self.assertRaises(ValueError):
-            run(self.folder,'fake',resume=True,provider=self.api,gpu_layers=9)
+        for option in [dict(gpu_layers=9), dict(rosters=24), dict(evidence_check=False),
+                       dict(request_timeout=300), dict(thinking='on'), dict(effort='on')]:
+            with self.subTest(option=option), self.assertRaises(ValueError):
+                run(self.folder,'fake',resume=True,provider=self.api,**option)
+        self.assertEqual(run(self.folder,resume=True,provider=self.api,progress=False),rows)
         self.assertEqual(len(self.calls),2)
 
     def test_evidence_follow_up_requires_the_right_example(self):
@@ -124,6 +161,7 @@ class RunTests(unittest.TestCase):
         self.assertEqual(verify(self.folder),rows)
         self.assertEqual(read_metrics(self.folder/'metrics.csv'),rows)
         self.assertEqual(analyze(rows)['evidence']['witness']['unsupported_correct'],1)
+        self.assertIn('witness', table(analyze(rows)))
         self.assertEqual(len(self.calls),2)
         self.assertEqual([r['credits'] for r in rows],[2,2])
         self.assertEqual([r['correct'] for r in rows],[1,1])

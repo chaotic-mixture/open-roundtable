@@ -32,6 +32,22 @@ def _parse(key, value):
     return float(value) if key in TIMES else int(value)
 
 
+def _expected_ballots(last, mode, proposed):
+    """Compute actual ballots under dissent-first voting and early closure."""
+    if proposed is None:
+        return dict(status='invalid_response', ballots=0, advice=0,
+                    unsettled=8 if mode=='delegated' else 0)
+    if mode=='delegated':
+        pending = sum(any(last[s]!=proposed for s in pair) for pair in ('AB','CD'))
+        parent = 0 if pending else 2 + int(last['E']!=proposed)
+        return dict(status='awaiting_settlement' if pending else 'accepted',
+                    ballots=4+parent,advice=0,unsettled=4*pending)
+    majority = len(last)//2+1
+    dissent = sum(v!=proposed for v in last.values())
+    notes = 2 if mode=='advisory' else 0
+    return dict(status='accepted',ballots=majority+dissent+2*notes,advice=notes,unsettled=0)
+
+
 def _validate(row, case):
     mode = row['mode']
     single = mode in SINGLES
@@ -44,6 +60,7 @@ def _validate(row, case):
     flat = 'solo' if single else 'direct'
     changes = [s for s in last if first[s] and last[s] and first[s]!=last[s]]
     expected = {k:case[k] for k in ('case','pattern','roster','rule','view','answer')}
+    expected.update(_expected_ballots(last,mode,recommendation(last,flat)))
     expected.update(before=recommendation(first,mode), decision=action,
                     final_majority=recommendation(last,flat), initial_majority=recommendation(first,flat),
                     if_required=None if single else recommendation(last,'delegated'),
@@ -58,6 +75,11 @@ def _validate(row, case):
     if any(row[k]!=v for k,v in expected.items()):
         raise ValueError(f"inconsistent results for {case['case']}/{mode}")
     if (not all(math.isfinite(row[k]) and row[k]>=0 for k in COST+tuple(TIMES))
+            or not 0 <= row['truncated'] <= row['invalid']
+            or not 0 <= row['thinking_calls'] <= row['calls']
+            or single and (first!=last or row['first_input']!=row['input_tokens']
+                           or row['first_output']!=row['output_tokens'] or row['first_seconds']!=row['seconds'])
+            or not single and max(row['first_output'],row['output_tokens']-row['first_output'])>5*ALLOWANCE
             or not 0 <= row['first_input'] <= row['input_tokens']
             or not 0 <= row['first_output'] <= row['output_tokens'] <= ALLOWANCE*(1 if mode=='solo' else 10)
             or row['first_seconds']>row['seconds']
@@ -250,13 +272,45 @@ def inspect_case(folder, issue, mode):
     return dict(metrics=metrics,seats=seats)
 
 
+def table(result):
+    """Render measured totals only. Modalities with fewer calls keep their own denominators."""
+    cost = result['cost']
+    lines = [f"{cost['calls']:,} model calls, {cost['credits']:,} work credits, "
+             f"{cost['input_tokens']:,} input and {cost['output_tokens']:,} output tokens, "
+             f"{cost['seconds']:,.1f} model seconds"]
+    if 'evidence' in result:
+        lines.extend(['', '| Input | Cases | Raw correct | Approved | Pending | Model calls | Credits |',
+                      '|---|---:|---:|---:|---:|---:|---:|'])
+        for name,row in result['evidence'].items():
+            lines.append(f"| {name} | {row['cases']} | {row['correct']} | {row['ratified']} | "
+                         f"{row['pending']} | {row['calls']} | {row['credits']} |")
+        return '\n'.join(lines)
+    conditions = dict(result['conditions'],informed=result['singles'])
+    conditions.update(result.get('slices',{}))
+    for label,arms in conditions.items():
+        lines.extend(['',f'### {label}',
+                      '| Procedure | Cases | Correct before → after | Errors | Unsafe | Pending | '
+                      'Fixed / worsened votes | Calls | Credits | Input / output | Seconds |',
+                      '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'])
+        for name,row in arms.items():
+            before = str(row['first']['correct'])+' → ' if 'first' in row else ''
+            lines.append(f"| {name} | {row['cases']} | {before}{row['correct']} | {row['wrong']} | "
+                         f"{row['unsafe_release']} | {row['unresolved']} | {row['fixes']} / "
+                         f"{row['regressions']} | {row['calls']} | {row['credits']} | "
+                         f"{row['input_tokens']} / {row['output_tokens']} | {row['seconds']:.1f} |")
+    return '\n'.join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input',type=Path,help='local batch directory or exported metrics CSV')
     parser.add_argument('--case',help='inspect a decision and both turns in a local batch')
     parser.add_argument('--mode',choices=PANELS+SINGLES+('columns','witness'),default='direct')
     parser.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')
+    parser.add_argument('--table',action='store_true',help='print compact Markdown tables')
     args = parser.parse_args()
+    if args.case and args.table:
+        parser.error('choose an individual case or summary tables')
     try:
         if args.case:
             output = inspect_case(args.input,args.case,args.mode)
@@ -264,7 +318,11 @@ def main():
             output = analyze(read_metrics(args.input) if args.input.is_file() else verify(args.input))
             if not args.slices and 'slices' in output:
                 output.pop('slices')
-        print(json.dumps(output,indent=2))
+        if args.table:
+            # A legacy console can lack a glyph for the change arrow.
+            print(table(output).replace('→','->'))
+        else:
+            print(json.dumps(output,indent=2))
     except (OSError,sqlite3.Error,KeyError,ValueError,TypeError) as error:
         parser.error(str(error))
 

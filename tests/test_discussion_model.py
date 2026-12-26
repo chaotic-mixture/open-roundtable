@@ -68,6 +68,19 @@ class ModelTests(unittest.TestCase):
                 self.assertEqual(set(data['peers']), set('BCDE'))
             self.assertEqual('first_poll' in data, mode in ('advisory','delegated'))
 
+    def test_malformed_profiles_fail_before_dispatch(self):
+        for endpoint, value in [
+                ('/api/tags', {}), ('/api/tags', {'models':[{'name':'test:1','digest':None}]}),
+                ('/api/show', {'capabilities':'completion'}),
+                ('/api/show', {'capabilities':['completion'],'thinking':{'values':[0,1]}}),
+                ('/api/show', {'capabilities':['completion'],'model_info':{'x.context_length':0}}),
+                ('/api/version', {})]:
+            with self.subTest(value=value, path=endpoint):
+                def service(path, payload=None):
+                    return value if path==endpoint else fake_api(path,payload)
+                with self.assertRaises(ValueError):
+                    installed_profile(service, 'test:1')
+
     def test_structured_answer_and_hidden_tokens(self):
         request = request_for(self.case, 'solo', 'E', self.profile)
         valid = json.dumps({'decision':'revise','reason':'two shifts overlap'})
@@ -78,7 +91,7 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(receipt['generated'],37)
         self.assertTrue(receipt['thinking_observed'])
         self.assertNotIn('do not retain',str(receipt))
-        for change in [{'message':{'content':'bad'}}, {'done_reason':'length'},
+        for change in [{'message':{'content':'bad'}}, {'message':['malformed']}, {'done_reason':'length'},
                        {'message':{'content':valid.replace('revise','skip')}},
                        {'message':{'content':valid.replace('two shifts overlap',' ')}}]:
             bad = parse_turn(request,dict(reply,**change))

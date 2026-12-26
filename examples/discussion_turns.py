@@ -91,10 +91,10 @@ def parse_turn(request, reply, *, validator=_opinion):
             or used+generated > request['options']['num_ctx']
             or cached is not None and (type(cached) is not int or not 0 <= cached <= used)):
         raise ValueError('invalid or over-budget token usage')
-    msg = reply.get('message') or {}
+    msg = reply.get('message') if isinstance(reply.get('message'), dict) else {}
     stop = reply.get('done_reason')
     final = stop=='stop' and not msg.get('refusal') and not msg.get('tool_calls')
     opinion = validator(msg.get('content')) if final else None
     return dict(opinion=opinion, stop=stop, prompt=used, generated=generated, cached=cached,
-                thinking_observed=bool(msg.get('thinking')), load_ns=reply.get('load_duration'),
+                thinking_observed=bool(msg.get('thinking') or reply.get('thinking')), load_ns=reply.get('load_duration'),
                 total_ns=reply.get('total_duration'))

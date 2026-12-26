@@ -167,18 +167,25 @@ def selection_request(spec, menu, model, thinking, cap):
 def _selection_provider(profile):
     def send(path, request):
         reply = api(path, request)
+        if not isinstance(reply, dict):
+            reply = {}
         message = reply.get('message')
         if not isinstance(message, dict):
-            raise ValueError('missing model message')
+            message = {'refusal':'missing model message'}
         public = dict(reply, message={k:v for k,v in message.items() if k != 'thinking'})
         public.pop('thinking', None)
-        public['usage'] = dict(model_digest=profile['digest'], thinking_observed=bool(message.get('thinking')),
+        observed = bool(message.get('thinking') or reply.get('thinking'))
+        public['usage'] = dict(model_digest=profile['digest'], thinking_observed=observed,
                                input_tokens=reply.get('prompt_eval_count'), output_tokens=reply.get('eval_count'),
                                cached_tokens=reply.get('prompt_eval_cached_count'))
         # A returned but unusable answer still consumes one work credit.
+        used = public['usage']['input_tokens']
         supply = public['usage']['output_tokens']
-        if (reply.get('model') != profile['model'] or type(supply) is not int or
-                not 0 <= supply <= request['options']['num_predict']):
+        cached = public['usage']['cached_tokens']
+        if (reply.get('model') != profile['model'] or type(used) is not int or used <= 0
+                or type(supply) is not int or not 0 <= supply <= request['options']['num_predict']
+                or cached is not None and (type(cached) is not int or not 0 <= cached <= used)
+                or profile['context'] is not None and used + supply > profile['context']):
             public['message']['refusal'] = 'model or usage outside the requested limits'
         return public
     return send

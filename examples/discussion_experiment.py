@@ -202,14 +202,14 @@ def verify(folder):
         return _batch(folder,db,None,False)
 
 
-def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
-        provider=api, resume=False, progress=True, evidence_check=False,
+def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
+        provider=api, resume=False, progress=True, evidence_check=None,
         gpu_layers=None, request_timeout=None):
     if gpu_layers is not None and (type(gpu_layers) is not int or gpu_layers<0):
         raise ValueError('choose a nonnegative GPU layer count')
     if request_timeout is not None and (type(request_timeout) is not int or request_timeout<=0):
         raise ValueError('request timeout must be positive')
-    if not 1 <= rosters <= 24:
+    if rosters is not None and (type(rosters) is not int or not 1 <= rosters <= 24):
         raise ValueError('choose 1 through 24 rosters')
     path = folder/'journal.sqlite3'
     if resume:
@@ -218,10 +218,21 @@ def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
     else:
         if not model:
             raise ValueError('specify an installed model')
+        if evidence_check and effort not in (None,'skip'):
+            raise ValueError('evidence checks have no separate reasoning arm')
+        rosters = 24 if rosters is None else rosters
+        thinking = 'off' if thinking is None else thinking
+        evidence_check = bool(evidence_check)
+        if effort is None:
+            effort = 'skip' if evidence_check else 'on'
         folder.mkdir(parents=True,exist_ok=False)
     with single_writer(folder), closing(sqlite3.connect(path)) as db:
         if resume:
             config = _settings(db)
+            for key, value in [('rosters',rosters), ('thinking',thinking), ('effort',effort),
+                               ('evidence_check',evidence_check)]:
+                if value is not None and value != config.get(key,False):
+                    raise ValueError(f'{key} changed during resume')
             if gpu_layers is not None and gpu_layers!=config.get('gpu_layers'):
                 raise ValueError('device configuration changed during resume')
             if request_timeout is not None and request_timeout!=config.get('request_timeout',300):
@@ -233,8 +244,6 @@ def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
                 raise ValueError('local model profile changed')
         else:
             profile = installed_profile(provider,model)
-            if evidence_check:
-                effort = 'skip'
             config = dict(version=1,profile=profile,thinking=thinking,effort=effort,
                           evidence_check=evidence_check,
                           gpu_layers=gpu_layers,request_timeout=request_timeout or 300,
@@ -259,16 +268,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--model', help='exact installed local Ollama tag')
-    parser.add_argument('--evidence-check',action='store_true',help='separate named-field and witness diagnostics')
+    parser.add_argument('--evidence-check',action='store_true',default=None,
+                        help='separate named-field and witness diagnostics')
     parser.add_argument('--gpu-layers',type=int,help='request this many GPU layers instead of auto placement')
     parser.add_argument('--request-timeout',type=int,help='local HTTP timeout in seconds (default 300)')
-    parser.add_argument('--rosters',type=int,default=24)
-    parser.add_argument('--thinking',default='off',help='panel setting, off, on, default or advertised level')
-    parser.add_argument('--effort',default='on',help='single-call diagnostic setting or skip')
+    parser.add_argument('--rosters',type=int,help='number of rosters, 1 through 24 (default 24)')
+    parser.add_argument('--thinking',help='panel setting, off (default), on, default or advertised level')
+    parser.add_argument('--effort',help='single-call diagnostic setting (on if omitted) or skip')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--resume',action='store_true',help='reuse the recorded settings and receipts')
     group.add_argument('--verify-only',action='store_true',help='read-only verification without Ollama')
     args = parser.parse_args()
+    if args.verify_only and any(v is not None for k,v in vars(args).items()
+                                if k not in ('verify_only','resume','folder')):
+        parser.error('verification reads settings from the journal, omit inference options')
     try:
         if args.verify_only:
             rows = verify(args.folder)

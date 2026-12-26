@@ -78,8 +78,27 @@ class ModelControlTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT sum(cost) FROM messages').fetchone(), (2,))
             self.assertEqual(db.execute('SELECT member FROM votes').fetchall(), [('expert',)])
 
+    def test_invalid_return_cannot_vote_or_avoid_the_work_charge(self):
+        for index, change in enumerate([{'message':None}, {'prompt_eval_cached_count':400},
+                                        {'prompt_eval_count':False}, {'model':'unexpected'}]):
+            def provider(path, payload=None):
+                reply = self.service(path,payload)
+                if path=='/api/chat':
+                    reply.update(change,thinking='extra trace')
+                return reply
+            path = self.folder/f'invalid-{index}.db'
+            with self.subTest(index=index), patch('examples.user_consult.api',provider):
+                result = consult(INPUT,path,'named:7',thinking='low')
+                self.assertEqual(result['state'],'PAUSED')
+                self.assertTrue(result['fallback'])
+                self.assertTrue(result['usage']['thinking_observed'])
+                self.assertNotIn(b'extra trace',path.read_bytes())
+                with closing(sqlite3.connect(path)) as db:
+                    self.assertEqual(db.execute('SELECT sum(cost) FROM messages').fetchone(), (2,))
+                    self.assertEqual(db.execute('SELECT member FROM votes').fetchall(), [('expert',)])
+
     def test_legacy_request_is_unchanged(self):
-        with patch('examples.user_consult.api',self.service) as provider:
+        with patch('examples.user_consult.api',self.service):
             result = consult(INPUT,self.folder/'legacy.db','named:7')
         self.assertNotIn('usage',result)
         self.assertEqual(self.requests[0]['format'],'json')
