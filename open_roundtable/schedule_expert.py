@@ -72,3 +72,36 @@ def check(tokens, *, rules='PVRL'):
             if 'R' in findings and start - end < 8:
                 findings['R'].add(f'{worker}@{end}-{start}')
     return findings
+
+
+def supports_claim(shifts, decision, rule, ids):
+    """Check the cited shifts against the full schedule-audit-v1 roster."""
+    audit_rules(dict(operation='schedule-audit-v1', shifts=shifts, rules=list('PVRL')))
+    if (not isinstance(ids, list) or any(not isinstance(k, str) for k in ids)
+            or len(set(ids)) != len(ids)):
+        return False
+    findings = check(shifts)
+    if decision == 'release':
+        return rule == 'none' and not ids and not any(findings.values())
+    if decision != 'revise' or rule not in ('P','V','R','L'):
+        return False
+    by_id = {s[0]:s for s in shifts}
+    if not ids or set(ids)-by_id.keys():
+        return False
+    if rule in ('P','V'):
+        return len(ids)==2 and ''.join(sorted(ids)) in findings[rule]
+    rows = [by_id[i] for i in ids]
+    if len({s[1] for s in rows}) != 1:
+        return False
+    spans = sorted(tuple(map(int,s[4:].split('-'))) for s in rows)
+    if rule == 'R':
+        if len(spans) != 2:
+            return False
+        # Other shifts may bridge an apparent gap or move its endpoints.
+        return f'{rows[0][1]}@{spans[0][1]}-{spans[1][0]}' in findings['R']
+    first, end = spans[0]
+    for begin, stop in spans[1:]:
+        if begin > end:
+            return False
+        end = max(end, stop)
+    return end-first > 8

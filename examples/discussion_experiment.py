@@ -24,7 +24,7 @@ def _readonly(path):
     return sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True)
 
 
-def _turn(db, key, request, provider):
+def _turn(db, key, request, provider, *, parser=parse_turn):
     """Reserve a unique dispatch before I/O. In-doubt delivery requires review."""
     sql = ' WHERE issue=? AND mode=? AND seat=? AND round=?'
     row = db.execute('SELECT request,receipt FROM attempts'+sql, key).fetchone()
@@ -42,7 +42,7 @@ def _turn(db, key, request, provider):
     start = perf_counter()
     response = provider('/api/chat',request)
     elapsed = perf_counter()-start
-    result = parse_turn(request,response)
+    result = parser(request,response)
     result.update(seconds=elapsed, request_sha256=sha256(body.encode()).hexdigest())
     with db:
         db.execute('UPDATE attempts SET receipt=?'+sql,(encoded(result),*key))
@@ -116,7 +116,15 @@ def _metrics(case, mode, start, end, records, outcome):
 
 def _trial(folder, db, case, mode, config, provider):
     profile = config['profile']
+    path = folder/f"{case['case']}-{mode}.sqlite3"
     with closing(Kernel(':memory:')) as kernel:
+        if mode in ('columns','witness'):
+            from examples.discussion_evidence import evidence_trial
+            def dispatch(request, parser):
+                return _turn(db,(case['case'],mode,'E',1),request,provider,parser=parser)
+            result = evidence_trial(kernel,case,mode,config,dispatch)
+            _save_or_check(kernel,path,provider is None)
+            return result
         panel = Panel(kernel,mode,case['case'],profile['model'])
         answers = {1:{}, 2:{}}
         records = []
@@ -131,7 +139,6 @@ def _trial(folder, db, case, mode, config, provider):
         start = _positions(answers[1])
         end = _positions(answers[2]) if answers[2] else start
         outcome = panel.decide(end)
-        path = folder/f"{case['case']}-{mode}.sqlite3"
         _save_or_check(kernel, path, provider is None)
     return _metrics(case,mode,start,end,records,outcome)
 
@@ -154,17 +161,22 @@ def _batch(folder, db, provider, progress):
     cases = issues()[:2*config['rosters']]
     if config['inputs'] != cases or config['version'] != 1 or not cases:
         raise ValueError('experiment inputs changed')
+    follow_up = config.get('evidence_check',False)
+    if follow_up:
+        cases = cases[::2]
     rows = []
     for i, case in enumerate(cases):
         shift = i % len(PANELS)
         modes = PANELS[shift:] + PANELS[:shift]
-        if case['view'] == 'shared':
+        if follow_up:
+            modes = ('columns','witness') if i%2==0 else ('witness','columns')
+        elif case['view'] == 'shared':
             modes += ('solo',) if config['effort']=='skip' else SINGLES
         for mode in modes:
             result = _trial(folder,db,case,mode,config,provider)
             rows.append(result)
             if progress:
-                print(case['case'],mode,result['initial'],result['final'],result['status'],
+                print(case['case'],mode,result.get('initial',''),result.get('final',''),result['status'],
                       result['calls'],round(result['seconds'],2),flush=True)
     if db.execute('SELECT count(*) FROM attempts').fetchone()[0] != sum(r['calls'] for r in rows):
         raise ValueError('unexpected calls')
@@ -186,7 +198,7 @@ def verify(folder):
 
 
 def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
-        provider=api, resume=False, progress=True):
+        provider=api, resume=False, progress=True, evidence_check=False):
     if not 1 <= rosters <= 24:
         raise ValueError('choose 1 through 24 rosters')
     path = folder/'journal.sqlite3'
@@ -207,7 +219,10 @@ def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
                 raise ValueError('local model profile changed')
         else:
             profile = installed_profile(provider,model)
+            if evidence_check:
+                effort = 'skip'
             config = dict(version=1,profile=profile,thinking=thinking,effort=effort,
+                          evidence_check=evidence_check,
                           rosters=rosters,inputs=issues()[:2*rosters])
             # Reject unavailable controls before spending a call.
             for mode in ('direct','reasoning') if effort!='skip' else ('direct',):
@@ -228,6 +243,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--model', help='exact installed local Ollama tag')
+    parser.add_argument('--evidence-check',action='store_true',help='separate named-field and witness diagnostics')
     parser.add_argument('--rosters',type=int,default=24)
     parser.add_argument('--thinking',default='off',help='panel setting, off, on, default or advertised level')
     parser.add_argument('--effort',default='on',help='single-call diagnostic setting or skip')
@@ -240,7 +256,7 @@ def main():
             rows = verify(args.folder)
         else:
             rows = run(args.folder,args.model,rosters=args.rosters,thinking=args.thinking,
-                       effort=args.effort,resume=args.resume)
+                       effort=args.effort,resume=args.resume,evidence_check=args.evidence_check)
         print(encoded(dict(trials=len(rows),calls=sum(r['calls'] for r in rows),
                            credits=sum(r['credits'] for r in rows))))
     except (ValueError, sqlite3.Error, OSError, KeyError) as error:

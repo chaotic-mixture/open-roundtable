@@ -79,7 +79,7 @@ def _opinion(content):
     return data
 
 
-def parse_turn(request, reply):
+def parse_turn(request, reply, *, validator=_opinion):
     """Keep reported generation counts, including hidden tokens. Discard thinking text."""
     if reply.get('model') != request['model'] or reply.get('done') is not True:
         raise ValueError('wrong model or incomplete response')
@@ -93,7 +93,8 @@ def parse_turn(request, reply):
         raise ValueError('invalid or over-budget token usage')
     msg = reply.get('message') or {}
     stop = reply.get('done_reason')
-    opinion = _opinion(msg.get('content')) if stop == 'stop' else None
+    final = stop=='stop' and not msg.get('refusal') and not msg.get('tool_calls')
+    opinion = validator(msg.get('content')) if final else None
     return dict(opinion=opinion, stop=stop, prompt=used, generated=generated, cached=cached,
                 thinking_observed=bool(msg.get('thinking')), load_ns=reply.get('load_duration'),
                 total_ns=reply.get('total_duration'))

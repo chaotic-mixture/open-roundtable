@@ -94,3 +94,23 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(self.calls),1)
         with self.assertRaises(ValueError):
             verify(self.folder)
+
+    def test_evidence_follow_up_requires_the_right_example(self):
+        def cite(path, payload=None):
+            reply = self.api(path,payload)
+            if path == '/api/chat':
+                data = json.loads(payload['messages'][-1]['content'])
+                self.assertEqual(set(data['shifts'][0]), {'id','room','worker','start','end'})
+                if 'ids' in payload['format']['properties']:
+                    reply['message']['content'] = json.dumps(
+                        dict(decision='revise',rule='V',ids=['C','F']))
+                else:
+                    reply['message']['content'] = json.dumps(
+                        dict(decision='revise',reason='Check the roster.'))
+            return reply
+        rows = run(self.folder,'fake',rosters=1,provider=cite,progress=False,evidence_check=True)
+        self.assertEqual(verify(self.folder),rows)
+        self.assertEqual(len(self.calls),2)
+        self.assertEqual([r['credits'] for r in rows],[2,2])
+        self.assertEqual([r['correct'] for r in rows],[1,1])
+        self.assertEqual([r['ratified'] for r in rows],[1,0])
