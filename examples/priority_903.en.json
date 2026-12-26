@@ -1,0 +1,19 @@
+{
+  "title": "Schedule 903",
+  "preference": "In order, keep A, start B before noon, keep C, and start D on day 1.",
+  "shifts": [
+    {"id": "A", "worker": "z", "room": "u", "start": 23, "end": 31},
+    {"id": "B", "worker": "x", "room": "u", "start": 40, "end": 46},
+    {"id": "C", "worker": "y", "room": "u", "start": 36, "end": 41},
+    {"id": "D", "worker": "y", "room": "v", "start": 41, "end": 47},
+    {"id": "E", "worker": "y", "room": "v", "start": 26, "end": 31},
+    {"id": "F", "worker": "y", "room": "u", "start": 22, "end": 29},
+    {"id": "G", "worker": "z", "room": "u", "start": 31, "end": 35}
+  ],
+  "criteria": [
+    {"shift": "A", "field": "delta", "min": 0, "max": 0},
+    {"shift": "B", "field": "hour", "min": 0, "max": 11},
+    {"shift": "C", "field": "delta", "min": 0, "max": 0},
+    {"shift": "D", "field": "day", "min": 1, "max": 1}
+  ]
+}

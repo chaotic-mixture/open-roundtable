@@ -1,12 +1,16 @@
 # Security and privacy
 
-Phase 0 is an offline research prototype, not a sandbox, authorization service, anonymous network, or production multi-tenant server. Only use it with local synthetic/non-sensitive test data. Participant names and kinds are declarations, not authenticated identities. Never expose a future server publicly merely because the local tests pass.
+Open Roundtable is a research prototype. Use synthetic or non-sensitive test data. The kernel runs locally. The optional peer examples start network services. The release exercises loopback communication on one machine. Deploying on other machines requires a separate review of transport, operators, access and data handling.
 
 ## Current defaults
 
 The data management CLI assumes a single owner with trusted filesystem access per directory. Configure OS account permissions, encrypted storage and backups for customer deployments. SQLite files are plaintext. Database policies govern this CLI; other processes with filesystem access can read or copy the files. Only the public catalog has a feed command. Sealed maintenance runs without a network request. Local model mode trusts the operator's loopback Ollama installation and its configuration; use locally installed weights and disable cloud forwarding there. API mode explicitly authorizes the configured service to receive the selected private record. Private summaries stay in the private database. Operators should use trusted URLs for public imports.
 
-The optional Phase 1 consultation sends the synthetic schedule and expert proposal to the local Ollama service on loopback port 11434. Its local evidence directory contains the full request and reply. The synthetic example runs entirely offline.
+The optional model consultation sends the submitted schedule and candidate plans or audit findings to local Ollama on loopback port 11434 by default. Its evidence can contain the full request and reply. The priority review and synthetic voting examples run without a model.
+
+The peer examples separate a published directory listing from permission to submit a job or read statements. Use the mutual TLS settings with explicitly trusted identities for the certificate trials. The private-marker audit covers the recorded application traffic that it inspects. It does not monitor every process or network packet.
+
+The Phase 3 tools trust the owner of a local SQLite file. Names and seat types are declarations. Several seats may belong to one operator. Advisory snapshots contain version references and vote counts, which may reveal individual positions in small groups. Sharing a ledger also exposes its underlying proposals and messages. Keep all ledgers and verification output outside the public release.
 
 - The offline kernel needs no API key. Owner-selected API maintenance can incur the provider's charges.
 - No automatic source-code changes and no self-improvement daemon.
