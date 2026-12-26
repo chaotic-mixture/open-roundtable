@@ -2,6 +2,7 @@
 import argparse
 from contextlib import closing
 import csv
+from functools import partial
 from hashlib import sha256
 import io
 import json
@@ -116,12 +117,16 @@ def _metrics(case, mode, start, end, records, outcome):
 
 def _trial(folder, db, case, mode, config, provider):
     profile = config['profile']
+    def send(request, seat, number, parser=parse_turn):
+        if config.get('gpu_layers') is not None:
+            request['options']['num_gpu'] = config['gpu_layers']
+        return _turn(db,(case['case'],mode,seat,number),request,provider,parser=parser)
     path = folder/f"{case['case']}-{mode}.sqlite3"
     with closing(Kernel(':memory:')) as kernel:
         if mode in ('columns','witness'):
             from examples.discussion_evidence import evidence_trial
             def dispatch(request, parser):
-                return _turn(db,(case['case'],mode,'E',1),request,provider,parser=parser)
+                return send(request,'E',1,parser)
             result = evidence_trial(kernel,case,mode,config,dispatch)
             _save_or_check(kernel,path,provider is None)
             return result
@@ -132,7 +137,7 @@ def _trial(folder, db, case, mode, config, provider):
             panel.authorize(seat,n)
             request = request_for(case, mode, seat, profile, answers[1] if n==2 else None,
                                   thinking=config['thinking'], effort=config['effort'])
-            record = _turn(db, (case['case'],mode,seat,n), request, provider)
+            record = send(request,seat,n)
             panel.record(seat,n,record)
             records.append(record)
             answers[n][seat] = record['opinion']
@@ -198,7 +203,12 @@ def verify(folder):
 
 
 def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
-        provider=api, resume=False, progress=True, evidence_check=False):
+        provider=api, resume=False, progress=True, evidence_check=False,
+        gpu_layers=None, request_timeout=None):
+    if gpu_layers is not None and (type(gpu_layers) is not int or gpu_layers<0):
+        raise ValueError('choose a nonnegative GPU layer count')
+    if request_timeout is not None and (type(request_timeout) is not int or request_timeout<=0):
+        raise ValueError('request timeout must be positive')
     if not 1 <= rosters <= 24:
         raise ValueError('choose 1 through 24 rosters')
     path = folder/'journal.sqlite3'
@@ -212,6 +222,10 @@ def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
     with single_writer(folder), closing(sqlite3.connect(path)) as db:
         if resume:
             config = _settings(db)
+            if gpu_layers is not None and gpu_layers!=config.get('gpu_layers'):
+                raise ValueError('device configuration changed during resume')
+            if request_timeout is not None and request_timeout!=config.get('request_timeout',300):
+                raise ValueError('request timeout changed during resume')
             saved = config['profile']
             if model and saved['model'] != model:
                 raise ValueError('different model requested')
@@ -223,6 +237,7 @@ def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
                 effort = 'skip'
             config = dict(version=1,profile=profile,thinking=thinking,effort=effort,
                           evidence_check=evidence_check,
+                          gpu_layers=gpu_layers,request_timeout=request_timeout or 300,
                           rosters=rosters,inputs=issues()[:2*rosters])
             # Reject unavailable controls before spending a call.
             for mode in ('direct','reasoning') if effort!='skip' else ('direct',):
@@ -233,7 +248,8 @@ def run(folder, model=None, *, rosters=24, thinking='off', effort='on',
                 db.execute('''CREATE TABLE attempts (
                     issue TEXT NOT NULL, mode TEXT NOT NULL, seat TEXT NOT NULL, round INTEGER NOT NULL,
                     request TEXT NOT NULL, receipt TEXT, PRIMARY KEY(issue,mode,seat,round))''')
-        rows = _batch(folder,db,provider,progress)
+        dispatch = partial(api,timeout=config.get('request_timeout',300)) if provider is api else provider
+        rows = _batch(folder,db,dispatch,progress)
         if installed_profile(provider,config['profile']['model']) != config['profile']:
             raise ValueError('model profile changed during the batch')
         return rows
@@ -244,6 +260,8 @@ def main():
     parser.add_argument('folder', type=Path)
     parser.add_argument('--model', help='exact installed local Ollama tag')
     parser.add_argument('--evidence-check',action='store_true',help='separate named-field and witness diagnostics')
+    parser.add_argument('--gpu-layers',type=int,help='request this many GPU layers instead of auto placement')
+    parser.add_argument('--request-timeout',type=int,help='local HTTP timeout in seconds (default 300)')
     parser.add_argument('--rosters',type=int,default=24)
     parser.add_argument('--thinking',default='off',help='panel setting, off, on, default or advertised level')
     parser.add_argument('--effort',default='on',help='single-call diagnostic setting or skip')
@@ -256,7 +274,8 @@ def main():
             rows = verify(args.folder)
         else:
             rows = run(args.folder,args.model,rosters=args.rosters,thinking=args.thinking,
-                       effort=args.effort,resume=args.resume,evidence_check=args.evidence_check)
+                       effort=args.effort,resume=args.resume,evidence_check=args.evidence_check,
+                       gpu_layers=args.gpu_layers,request_timeout=args.request_timeout)
         print(encoded(dict(trials=len(rows),calls=sum(r['calls'] for r in rows),
                            credits=sum(r['credits'] for r in rows))))
     except (ValueError, sqlite3.Error, OSError, KeyError) as error:

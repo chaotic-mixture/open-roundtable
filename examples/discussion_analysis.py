@@ -8,20 +8,23 @@ import math
 from pathlib import Path
 import sqlite3
 
-from examples.discussion_cases import PATTERNS, SEATS, issues
+from examples.discussion_cases import ACTIONS, PATTERNS, SEATS, issues, visible
 from examples.discussion_ballots import recommendation
 from examples.discussion_experiment import verify
 from examples.discussion_turns import PANELS, SINGLES, ALLOWANCE
+from open_roundtable.schedule_expert import supports_claim
 
 
 TEXT = {'case','view','pattern','rule','answer','mode','initial','final','before','decision',
-        'motion','status','initial_majority','final_majority','if_required'}
+        'motion','status','initial_majority','final_majority','if_required','claimed_rule','ids'}
 TIMES = {'seconds','first_seconds'}
 COST = ('calls','credits','input_tokens','output_tokens','seconds')
 VIEWS = ('shared','distributed')
 
 
 def _parse(key, value):
+    if key == 'ids':
+        return value
     if value == '':
         return None
     if key in TEXT:
@@ -68,6 +71,9 @@ def read_metrics(path):
         rows = [{k:_parse(k,v) for k,v in row.items()} for row in csv.DictReader(stream)]
     if not rows:
         raise ValueError('empty metrics')
+    if 'ratified' in rows[0]:
+        _check_claims(rows)
+        return rows
     specs = issues()[:2*max(r['roster'] for r in rows)]
     extras = SINGLES if any(r['mode']=='reasoning' for r in rows) else ('solo',)
     expected = {(case['case'],mode):case for case in specs
@@ -80,6 +86,30 @@ def read_metrics(path):
     if expected:
         raise ValueError('missing roster and procedure')
     return rows
+
+
+def _check_claims(rows):
+    expected = {(c['case'],m):c for c in issues()[::2][:len(rows)//2] for m in ('columns','witness')}
+    for row in rows:
+        mode = row['mode']
+        case = expected.pop((row['case'],mode),None)
+        if case is None or row['answer'] != case['answer'] or row['rule'] != case['rule']:
+            raise ValueError('unexpected evidence case')
+        decision = row['decision']
+        if decision is not None and decision not in ACTIONS:
+            raise ValueError('unknown recommendation')
+        correct = decision==case['answer']
+        supported = correct
+        if mode=='witness':
+            supported = supports_claim(visible(case,'E'),decision,row['claimed_rule'],list(row['ids']))
+        if (row['correct']!=int(correct) or row['ratified']!=int(supported)
+                or (row['status']=='accepted')!=supported
+                or (row['calls'],row['expert_calls'],row['credits'])!=(1,1,2)
+                or not 0 <= row['output_tokens'] <= ALLOWANCE
+                or row['input_tokens']<=0 or not math.isfinite(row['seconds']) or row['seconds']<0):
+            raise ValueError('inconsistent claim or charge')
+    if expected:
+        raise ValueError('missing evidence case')
 
 
 def _outcome(row, key):
@@ -166,6 +196,20 @@ def _route(groups, policy):
 
 
 def analyze(rows):
+    if not rows:
+        raise ValueError('empty batch')
+    if 'ratified' in rows[0]:
+        _check_claims(rows)
+        evidence = {}
+        for mode in ('columns','witness'):
+            selected = [r for r in rows if r['mode']==mode]
+            passed = sum(r['ratified'] for r in selected)
+            quality = _quality(selected,'decision')
+            evidence[mode] = dict(cases=len(selected),ratified=passed,pending=len(selected)-passed,
+                                  unsupported_correct=quality['correct']-passed,
+                                  expert_calls=sum(r['expert_calls'] for r in selected),
+                                  **quality,**_cost(selected))
+        return dict(cost=_cost(rows),evidence=evidence)
     groups = {}
     for row in rows:
         groups.setdefault(row['case'],{})[row['mode']] = row
@@ -210,7 +254,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input',type=Path,help='local batch directory or exported metrics CSV')
     parser.add_argument('--case',help='inspect a decision and both turns in a local batch')
-    parser.add_argument('--mode',choices=PANELS+SINGLES,default='direct')
+    parser.add_argument('--mode',choices=PANELS+SINGLES+('columns','witness'),default='direct')
     parser.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')
     args = parser.parse_args()
     try:
@@ -218,7 +262,7 @@ def main():
             output = inspect_case(args.input,args.case,args.mode)
         else:
             output = analyze(read_metrics(args.input) if args.input.is_file() else verify(args.input))
-            if not args.slices:
+            if not args.slices and 'slices' in output:
                 output.pop('slices')
         print(json.dumps(output,indent=2))
     except (OSError,sqlite3.Error,KeyError,ValueError,TypeError) as error:

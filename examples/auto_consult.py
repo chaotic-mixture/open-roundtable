@@ -50,10 +50,10 @@ def prompt(shifts, findings, version):
             +'\nExpert: '+encoded(findings))
 
 
-def api(path, payload=None):
+def api(path, payload=None, *, timeout=300):
     data = None if payload is None else encoded(payload).encode()
     req = Request(ollama_origin()+path, data=data, headers={'Content-Type':'application/json'})
-    with build_opener(ProxyHandler({}), NoRedirect()).open(req, timeout=300) as response:
+    with build_opener(ProxyHandler({}), NoRedirect()).open(req, timeout=timeout) as response:
         return json.load(response)
 
 

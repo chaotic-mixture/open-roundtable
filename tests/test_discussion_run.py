@@ -95,6 +95,18 @@ class RunTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.folder)
 
+    def test_device_options_persist_but_never_raise_the_inference_budget(self):
+        rows = run(self.folder,'fake',rosters=1,provider=self.api,progress=False,
+                   gpu_layers=8,request_timeout=720,evidence_check=True)
+        for payload in self.calls:
+            self.assertEqual(payload['options']['num_gpu'],8)
+            self.assertEqual(payload['options']['num_ctx'],4096)
+            self.assertEqual(payload['options']['num_predict'],128)
+        self.assertEqual(rows,verify(self.folder))
+        with self.assertRaises(ValueError):
+            run(self.folder,'fake',resume=True,provider=self.api,gpu_layers=9)
+        self.assertEqual(len(self.calls),2)
+
     def test_evidence_follow_up_requires_the_right_example(self):
         def cite(path, payload=None):
             reply = self.api(path,payload)
@@ -110,7 +122,14 @@ class RunTests(unittest.TestCase):
             return reply
         rows = run(self.folder,'fake',rosters=1,provider=cite,progress=False,evidence_check=True)
         self.assertEqual(verify(self.folder),rows)
+        self.assertEqual(read_metrics(self.folder/'metrics.csv'),rows)
+        self.assertEqual(analyze(rows)['evidence']['witness']['unsupported_correct'],1)
         self.assertEqual(len(self.calls),2)
         self.assertEqual([r['credits'] for r in rows],[2,2])
         self.assertEqual([r['correct'] for r in rows],[1,1])
         self.assertEqual([r['ratified'] for r in rows],[1,0])
+        path = self.folder/'metrics.csv'
+        changed = self.folder/'citation.csv'
+        changed.write_text(path.read_text(encoding='utf8').replace(',CF,',',MR,'), encoding='utf8')
+        with self.assertRaises(ValueError):
+            read_metrics(changed)
