@@ -259,6 +259,8 @@ def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
     else:
         if not model:
             raise ValueError('specify an installed model')
+        if folder.exists():
+            raise FileExistsError('choose a new output directory or resume the recorded batch')
         if evidence_check and effort not in (None,'skip'):
             raise ValueError('evidence checks have no separate reasoning arm')
         rosters = 24 if rosters is None else rosters
@@ -272,6 +274,18 @@ def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
             triggers = screen_union(confirm)
             if not triggers:
                 raise ValueError('neither model produced a complete split')
+        profile = installed_profile(provider,model)
+        config = dict(version=1,profile=profile,thinking=thinking,effort=effort,
+                      evidence_check=evidence_check,gpu_layers=gpu_layers,
+                      request_timeout=request_timeout or 300,rosters=rosters,
+                      inputs=issues()[:2*rosters])
+        if screen or confirm is not None:
+            inputs = follow_up_issues(triggers)
+            config.update(stage='screen' if screen else 'confirm',inputs=inputs,
+                          triggers=triggers,rosters=len(inputs),effort='skip')
+        # Leave the intended path available if a setting is unsupported.
+        for mode in ('direct','reasoning') if config['effort']!='skip' else ('direct',):
+            request_for(config['inputs'][0],mode,'E',profile,thinking=thinking,effort=config['effort'])
         folder.mkdir(parents=True,exist_ok=False)
     with single_writer(folder), closing(sqlite3.connect(path)) as db:
         if resume:
@@ -290,18 +304,6 @@ def run(folder, model=None, *, rosters=None, thinking=None, effort=None,
             if installed_profile(provider,saved['model']) != saved:
                 raise ValueError('local model profile changed')
         else:
-            profile = installed_profile(provider,model)
-            config = dict(version=1,profile=profile,thinking=thinking,effort=effort,
-                          evidence_check=evidence_check,
-                          gpu_layers=gpu_layers,request_timeout=request_timeout or 300,
-                          rosters=rosters,inputs=issues()[:2*rosters])
-            if screen or confirm is not None:
-                inputs = follow_up_issues(triggers)
-                config.update(stage='screen' if screen else 'confirm',inputs=inputs,
-                              triggers=triggers,rosters=len(inputs),effort='skip')
-            # Reject unavailable controls before spending a call.
-            for mode in ('direct','reasoning') if config['effort']!='skip' else ('direct',):
-                request_for(config['inputs'][0],mode,'E',profile,thinking=thinking,effort=effort)
             with db:
                 db.execute('CREATE TABLE experiment(config TEXT NOT NULL)')
                 db.execute('INSERT INTO experiment VALUES (?)',(encoded(config),))

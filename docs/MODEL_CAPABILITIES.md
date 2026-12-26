@@ -18,6 +18,8 @@ Inspect `digest`, `version`, `capabilities`, `controls`, `default`, `context` an
 * `off` and `on` request a Boolean control. A text-only model without a thinking capability needs no control for `off`.
 * Use an advertised name such as `low` only when the model lists that level. A model can advertise thinking without listing levels. For these older profiles the code allows an explicit Boolean request and records any separate thinking output observed. The service may decline the request.
 
+For a [new discussion batch](../examples/discussion_results.md#reproduce-the-comparison), `--thinking` controls the short turns and `--effort` controls the separate long, single-call diagnostic. A model without a reasoning option can use `--thinking off --effort skip`. Omitting that diagnostic removes one call per roster. The five panel procedures still receive ten calls per issue. For a model that lists only levels, choose advertised values for both settings. Check a small batch first. A request for a supported setting does not guarantee a usable answer within the token limit.
+
 The profiled commands use the existing loopback client with redirects and proxies disabled. They reject absent tags and advertised remote models. The operator still controls the service behind the port. Use only authorized data. Never send private records to other participants just because their combined context would fit.
 
 ## Bound one repair decision

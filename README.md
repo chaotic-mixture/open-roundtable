@@ -6,7 +6,7 @@
 
 **v0.0.7 · Who decides?** Use [selective review](#decide-when-to-consult-another-table) when a better schedule may exist. Require a [delegated decision](#explain-a-vote) when a child must approve first. Use [advisory ballots](#keep-the-final-voters-and-record-advice) to hear disagreement while keeping the original voters. The [release guide](docs/V0.0.7.md#choose-the-decision-process) compares costs and failure cases.
 
-For measured results on when a second participant helps, see the [scheduling experiment index](PROJECT_INDEX.md#scheduling-experiment-results).
+For measured results on when a second participant helps, see the [scheduling experiment index](PROJECT_INDEX.md#scheduling-experiment-results). The latest Phase 3 experiment asks [whether hearing the other voters improves a decision](examples/discussion_results.md).
 
 To decide when to ask another table for help, try the [offline priority review](#decide-when-to-consult-another-table). The [decision theory and experiment design](docs/CONSULTATION_THEORY.md) explain what the stopping rule can establish.
 

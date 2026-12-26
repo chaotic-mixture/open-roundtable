@@ -112,6 +112,16 @@ class RunTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.folder)
 
+    def test_bad_controls_allow_a_corrected_launch_at_the_same_path(self):
+        for options in (dict(thinking='high'),dict(effort='low'),dict(screen=True,thinking='on')):
+            with self.subTest(options), self.assertRaises(ValueError):
+                run(self.folder,'fake',provider=self.api,progress=False,**options)
+            self.assertFalse(self.folder.exists())
+        self.assertFalse(self.calls)
+        rows = run(self.folder,'fake',provider=self.api,progress=False,evidence_check=True,rosters=1)
+        self.assertEqual(len(rows),2)
+        self.assertEqual(len(self.calls),2)
+
     def test_reconstruct_after_saved_turn_before_charging(self):
         with patch('examples.discussion_experiment.Panel.record',side_effect=RuntimeError('interrupted')):
             with self.assertRaisesRegex(RuntimeError,'interrupted'):
