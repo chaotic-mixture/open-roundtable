@@ -70,8 +70,21 @@ The optional `--changes` analysis was added after observing the 9B results. It s
 
 See the [theory of a second vote](CONSULTATION_THEORY.md#when-voters-can-revise-their-positions) and [local reasoning controls](MODEL_CAPABILITIES.md).
 
+## Prospective check of initial disagreement
+
+This check was specified **after** both main batches and **before** drawing any new model responses. With shared information, direct discussion and advice each improved by one correct decision on the four split 9B issues and the one split 27B issue. The two sets of issues did not overlap. Test this condition on new inputs.
+
+1. Generate four new blocks of 12 pairs, all with shared information. Reuse the boundary templates. Change shift IDs, identities, ownership, order and absolute hours, preserving the one-hour difference within each pair. For block `b` from 1 through 4, add `10000 × b` to the original seeds. Draw a common offset from 1 through 23 hours per pair before shuffling. Number the 96 new rosters 25 through 120. These are sensitivity tests on related templates.
+2. Collect only the five first positions on **every** new roster for each model. Charge 480 calls and 480 credits per screen. A trigger requires five valid recommendations with at least one vote for each action. A missing vote is a separate condition. Never select using a score, the second round, or a model's explanation.
+3. If either model triggers on either side, retain **both** sides of that pair for **both** models. Freeze that set from the two screen files. Run all five procedures again from scratch on that set, including the first opinions. Keep seeds, budgets, prompts, roles and controls from the main study. Do not charge the screen to one particular procedure. Do not add single-call baselines. Count mismatches with screening and keep every selected issue.
+4. For each procedure, apply the original quality and peer-gain tests on each model's own **screen-defined split cases**. Count it as a replication of the direction only if the same procedure meets those tests for both models. An empty group gives no evidence. Also report the intersection of the split cases, results on the common selected set, and how many pairs are correct on both sides. Distinguish the same trigger from improvement on the same issues.
+
+This experiment tests an observable reason for optional review. No trigger relaxes mandatory approval. Retaining the matching roster allows a check for a constant release or return policy. This selection deliberately enriches disagreement and cannot estimate accuracy on the original distribution.
+
 ## 中文摘要
 
 同一批 24 张合成表分别采用信息共享和信息分散两种条件。每组五名成员先独立表态，再按各自能看到的材料复查。直接表决、强制委派和咨询模式之外，增加独立复查和只汇总事实两组对照。每组上限均为 10 次调用、10 个本地 credits，逐次记录实际用量。
 
 用独立的逐小时规则评分。允许明确批准“退回修改”，未决单独计数。只有比首轮、独立复查和只汇总事实都多作出正确决议，而且没有增加错误和危险放行，才把收益归给其他成员的意见。再比较两种模型规模下的方向。五个角色共用模型，实验无法代表真实人群的独立性。
+
+主实验之后，另造 96 张共享信息的新表复验首轮分歧。每个模型先独立筛查全部新表，任何一方出现完整分歧票就保留该表和匹配表。两种模型在同一批保留的表上重新跑齐五组。按各自筛查时已有分歧的题分别判断收益，并检查共同分歧题和完整配对。筛查费用另列。
