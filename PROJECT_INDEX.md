@@ -6,6 +6,8 @@ See the [roadmap](docs/ROADMAP.md) for evidence and open questions across all si
 
 For a comparison of six ways to group five participants under the same voting rule, see [the nested majority experiment](docs/CONSULTATION_THEORY.md#results-on-all-192-ballots). The [vote inspector](README.md#explain-a-vote) distinguishes missing ballots, insufficient support and pending settlement. [Advisory groups](README.md#keep-the-final-voters-and-record-advice) can share a tally while the original participants keep their votes.
 
+For voters who can change their minds, start with [two rounds of local discussion](examples/discussion_results.md). The [protocol](docs/DELIBERATION_PROTOCOL.md) defines the independent score, evidence controls and equal budgets. Use the [offline comparison](examples/discussion_analysis.py) to inspect votes and cost, or [check local model capabilities](docs/MODEL_CAPABILITIES.md) before running new trials.
+
 For the two-node discovery and recovery test, see the [v0.0.6 acceptance results, reproduction commands and verification limits](docs/V0.0.6.md).
 
 The current directory indexes published node registrations. In a local SQLite comparison, two stores contained the same 100,000 synthetic records, including 100 node registrations of which 90 were published. The directory query returned the same 90 records in the same order on every run. Across 40 warmed reads per store in alternating order, median query time was 10.699 ms without the index and 0.225 ms with it. These timings cover the database query and fetching its rows. Index construction, HTTP transport and peer identity checks were outside the measurement.
@@ -121,6 +123,7 @@ In the summary, `ranked_candidates` scores the shared candidate menu once per ro
 | 比较直接会诊与委派子圆桌 | [九表配对实验](examples/paired_panel_benchmark.py) |
 | 判断何时值得追加搜索，核对跨层扣费 | [理论与反例](docs/CONSULTATION_THEORY.md#中文摘要) · [优先级复核实验](examples/priority_results.md#中文结论) |
 | 比较强制委派与保留原成员投票权的咨询模式 | [五人表决对照](docs/V0.0.7.md#compare-required-approval-with-advice) · [命令行回归](tests/test_phase3_release.py) |
+| 检查第二轮讨论是否值得 | [真实模型结果](examples/discussion_results.md#中文结论) · [离线复现](examples/discussion_results.md#reproduce-the-comparison) · [推理控制](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) |
 | 比较合作方账单的分页读取成本 | [合成账本实验](examples/statement_benchmark.py) |
 | 用预定标准验证排序策略的改进提案 | [元议题实验](examples/meta_consult.py) |
 

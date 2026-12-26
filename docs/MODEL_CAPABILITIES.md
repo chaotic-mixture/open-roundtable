@@ -40,7 +40,7 @@ For a returned profiled call, `usage` includes the model digest, reported input 
 * Ollama exposes model-specific controls through its [thinking metadata](https://docs.ollama.com/capabilities/thinking). Its [chat API](https://docs.ollama.com/api/chat) reports generated and prompt tokens, including a separate count of prompt tokens served from cache. Cached tokens are part of the prompt total. A cache hit can affect elapsed time without removing an inference call.
 * [Structured output](https://docs.ollama.com/capabilities/structured-outputs) constrains the shape of a response. A correct JSON object can still identify the wrong shifts. The [evidence experiment](DELIBERATION_PROTOCOL.md#follow-up-on-verifiable-claims) checks the claimed conflict against the complete roster.
 
-The live measurements cover local, quantized Qwen3.5 models. They do not estimate the performance, price, data handling or reasoning depth of hosted frontier models.
+In the [live measurements](../examples/discussion_results.md#single-call-and-evidence-checks) both quantized Qwen3.5 models used the full 1,280-token reasoning allowance on every long trial without returning a usable final answer. Set budgets on representative cases before enabling a reasoning mode. Check both valid completion and the accuracy of references to the underlying data. The measurements do not estimate the performance, price, data handling or reasoning depth of hosted frontier models.
 
 ## 本机模型与推理预算
 

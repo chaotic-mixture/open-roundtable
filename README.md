@@ -232,6 +232,13 @@ Each ledger must contain one returned model call. Compare `criteria_met` in prio
 
 The [live discussion protocol](docs/DELIBERATION_PROTOCOL.md) gives five local model roles the same proposal. Each records a private first position. The second round can include the other four opinions, the pooled facts alone or only the member's original evidence. Each procedure has a ten-call, ten-credit ceiling per issue. The [model guide](docs/MODEL_CAPABILITIES.md) explains how to inspect the installed model and limit reasoning.
 
+The [results and case studies](examples/discussion_results.md) compare Qwen3.5 9B and 27B on 24 synthetic rosters with two ways of sharing the facts. A group could unanimously miss an actual overlap. To inspect the recorded changes and costs without installing a model, run
+
+```sh
+python -m examples.discussion_analysis examples/discussion_9b_metrics.csv --table
+python -m examples.discussion_analysis examples/discussion_27b_metrics.csv --changes --table
+```
+
 With local Ollama running, this small example uses one roster in two information conditions. It makes 102 inference calls across five paired procedures and two single-call diagnostics. The last two commands run offline.
 
 ```sh
@@ -577,7 +584,7 @@ Here `extra` and `missed` count providers relative to the declared requirements.
 
 ## 中文指南
 
-**Phase 3 真实讨论实验**覆盖独立首轮、听取同伴意见后的复投、强制委派和咨询模式，并设有独立复查与仅合并事实两组对照。[实验设计](docs/DELIBERATION_PROTOCOL.md#中文摘要) · [本机推理设置](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) · [单表复现](#listen-to-the-other-voters-and-vote-again)
+**Phase 3 真实讨论实验**覆盖独立首轮、听取同伴意见后的复投、强制委派和咨询模式，并设有独立复查与仅合并事实两组对照。[两种模型的结果](examples/discussion_results.md#中文结论) · [实验设计](docs/DELIBERATION_PROTOCOL.md#中文摘要) · [本机推理设置](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) · [单表复现](#listen-to-the-other-voters-and-vote-again)
 
 **v0.0.7 新增按需会诊、强制委派和咨询票数快照。** [选择方式、复现命令与验收摘要](docs/V0.0.7.md#中文验收摘要)
 

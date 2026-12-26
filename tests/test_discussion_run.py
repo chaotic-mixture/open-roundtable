@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from examples.discussion_experiment import run, verify
 from examples.discussion_analysis import analyze, read_metrics, inspect_case, table, screen_union, changes
+from examples.discussion_confirmation import compare, table as confirmation_table
 
 
 class RunTests(unittest.TestCase):
@@ -223,6 +224,20 @@ class RunTests(unittest.TestCase):
         self.assertTrue(all(r['calls']==r['credits']==10 for r in confirm))
         self.assertEqual(changes(confirm)['shared']['direct']['final_boundaries']['both_revise'],1)
         self.assertEqual(analyze(confirm)['singles'],{})
+        other_screen = read_metrics(other)
+        result = compare(first,other_screen,confirm,confirm)
+        self.assertIsNone(result['replicated_on_own_splits'])
+        self.assertIsNone(result['replicated_on_common_splits'])
+        self.assertEqual(result['models']['second']['own_splits'],{})
+        self.assertEqual(result['models']['second']['initial_mismatches']['direct'],1)
+        self.assertEqual(result['models']['first']['own_splits']['advisory']['cases'],1)
+        self.assertEqual(result['models']['second']['all_selected']['direct']['cases'],2)
+        self.assertIn('no eligible cases',confirmation_table(result))
+        with self.assertRaisesRegex(ValueError,'unpaired'):
+            compare(first,other_screen,confirm,confirm[:-1])
+        both = compare(first,first,confirm,confirm)
+        self.assertEqual(both['both_split'],['25-shared'])
+        self.assertEqual(both['replicated_on_common_splits'],both['replicated_on_own_splits'])
         invalid = self.folder/'invalid.csv'
         invalid.write_text(other.read_text(encoding='utf8').replace('YYYYY,0,','YYYYY,1,',1),encoding='utf8')
         with self.assertRaisesRegex(ValueError,'invalid screen'):

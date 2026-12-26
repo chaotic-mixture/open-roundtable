@@ -1,6 +1,6 @@
 # Does listening improve a decision?
 
-This protocol fixes the comparison before local inference. It extends the [five-seat experiment](CONSULTATION_THEORY.md#results-with-advisory-groups). Positions are now elicited from a model. A member can change its view after hearing other members.
+This protocol fixes the comparison before local inference. It extends the [five-seat experiment](CONSULTATION_THEORY.md#results-with-advisory-groups). Positions are now elicited from a model. A member can change its view after hearing other members. See [results and reproduction](../examples/discussion_results.md) for the measured runs.
 
 ## Inputs and independent score
 
