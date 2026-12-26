@@ -62,6 +62,14 @@ This addition follows inspection of a first-round answer on roster 02 during the
 
 Charge each diagnostic one model credit and one rule-checker credit. The checker votes on the action alone in the first condition and also requires correct evidence in the second. A missing or rejected response leaves the two-seat issue pending. Report raw correctness, correct recommendations lacking valid support, ratifications and cost separately. A changed prompt and output schema are a joint intervention. This follow-up cannot measure how many original free-text reasons were correct or change any panel verdict. The standalone rules already solve the fully specified audit at zero model calls.
 
+## Reading the results
+
+The second round is synchronous. Each role reads four public arguments once. In a delegated or advisory run it also reads the same pair tallies. The SQLite votes ratify the new recommendations. The kernel can close a motion before all favorable votes are needed, so counts of recorded recommendations and formal ballots can differ.
+
+The optional `--changes` analysis was added after observing the 9B results. It separates missing replies from changes of mind, counts which decisions a binding pair would hold, and checks both sides of each one-hour boundary within each view. There are 12 distinct pairs, each seen twice. If a partial run includes just one side, the pair is marked incomplete. A pair with both rosters present and an unresolved decision is pending. Neither counts as a pair solved.
+
+See the [theory of a second vote](CONSULTATION_THEORY.md#when-voters-can-revise-their-positions) and [local reasoning controls](MODEL_CAPABILITIES.md).
+
 ## 中文摘要
 
 同一批 24 张合成表分别采用信息共享和信息分散两种条件。每组五名成员先独立表态，再按各自能看到的材料复查。直接表决、强制委派和咨询模式之外，增加独立复查和只汇总事实两组对照。每组上限均为 10 次调用、10 个本地 credits，逐次记录实际用量。

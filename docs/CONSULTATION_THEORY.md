@@ -186,6 +186,33 @@ With positions `10101`, both pairs split one to one. Required delegation leaves 
 
 The advisory design adds votes at intermediate tables. Voting and reading a tally consume no work credits in this kernel. They could take substantial time for people or require inference calls for models. The study establishes a procedural property only. No participant was persuaded by new evidence, no human labor was measured and no correct answer was specified. Use a required child when its approval is necessary. Use a [local observation](../README.md#keep-the-final-voters-and-record-advice) when the group supplies evidence and the final roster should keep its votes.
 
+## When voters can revise their positions
+
+The [two-round test](DELIBERATION_PROTOCOL.md) separates what the participants **learn** from who can **authorize** an action. First collect independent recommendations. Then show each member a fixed snapshot of the first round and ask for a new recommendation. This removes any advantage for a member speaking last. In the local experiment the roles share model weights. Their agreement can reflect the same mistake repeated five times.
+
+The action can be either release or return for revision. A majority for return is an explicit decision. A missing response or an unapproved mandatory review leaves a decision open. Even with five available seats, replacing a missing response by a vote to return would systematically favor revision.
+
+### Estimate the contribution of each step
+
+1. Compare the first poll with a second reading of the same material by the same member. This measures the effect of another opportunity to answer, including exposure to the member's own first answer.
+2. Pool the authorized records without sharing anyone else's conclusion. Compare that with the private recheck. When every member already has the full file, the two requests should coincide. Differences are useful evidence about repeatability.
+3. Let members see one another's public arguments alongside the pooled records. Compare this with the facts-only review. The change includes the cost of reading the extra text and the effect of seeing the other recommendations. A further comparison adds provisional subgroup tallies. A final advisory vote cannot explain an earlier opinion.
+4. Apply both approval rules to the **same** final recommendations. Record which correct decisions, unsafe releases and unnecessary revisions the binding groups would withhold. Keep actual reruns separate, since the model may produce other recommendations.
+
+When A and B form one required group and C and D another, both must unanimously approve the proposed action. For five complete recommendations, the parent can settle exactly when A through D agree. Their common action is necessarily the five-seat majority. In this layout E can contribute evidence to the discussion but cannot break a disagreement among the other four at ratification. E's *argument* and E's *vote* have different opportunities to affect the decision.
+
+### Value the extra round
+
+For a given batch, let `dR`, `dB` and `dU` count unsafe releases, needless returns and unresolved cases **before minus after** the extra round. If their respective losses are `R`, `B` and `U`, the observed reduction in loss is
+
+```text
+dR × R + dB × B + dU × U
+```
+
+An optional round pays for itself only if this exceeds its additional cost in the same units. Include the value of waiting when relevant. Avoid pricing the same work twice through both credits and model tokens. A move from unresolved to wrong can increase harm even when completion improves. An owner can require joint approval regardless of this calculation.
+
+For a matched safe and unsafe roster differing by one hour, returning both earns one correct decision out of two. Only getting **both** right demonstrates discrimination on that pair. Check this alongside agreement, the two directions of opinion change and the rate of unresolved cases. A promising routing condition must be observable before spending the extra calls. A post hoc pattern needs new cases before it can justify an automatic policy.
+
 ## 中文摘要
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
@@ -199,3 +226,7 @@ The advisory design adds votes at intermediate tables. Voting and reading a tall
 5 名成员共有 32 种立场组合。同桌通过 16 种，三人子桌通过 12 种，两个二人子桌只通过 2 种。后者一旦两个子桌都通过且各自代表投赞成，父桌已经拿到 3 席中的 2 票。否则父桌无法投票。剩余独立席位在 16 种其他成员立场组合下都无法单独改变结果。这里固定了提案和立场，未模拟讨论中相互说服的作用。
 
 再跑 192 次，把小组改为提供票数记录，保留五名成员的最终表决权。六种结构都恢复到同桌的 16 种通过组合。两个二人小组的投票总数由 133 增至 281。每种结构累计仍扣 160 credits，因为当前仅对工作消息收费。实际讨论和人工投票的额外成本尚未测量。
+
+[两轮讨论](DELIBERATION_PROTOCOL.md#中文摘要)进一步区分重新思考、汇总事实、听取意见和改变批准权限。两组各两人的强制委派下，四人意见一致才能通过。第五人的论据可能改变其他人的意见，在最终投票时却无法化解四人之间的分歧。把同一组意见放进两种表决规则，才能分清小组拦下的是危险放行、无谓退回，还是正确决定。
+
+对有选择权的任务，可将少掉的危险放行、无谓退回和未决数分别乘以各自的损失，再与额外工作和等待的代价比较。所有表都退回也能在正负各半的数据上得到一半正确。应同时报告只差一小时的两张表都判断正确的对数。是否追加讨论应依据事前可见的信息，事后发现的规律仍需换一批题复核。

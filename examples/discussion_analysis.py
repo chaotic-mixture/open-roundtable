@@ -124,10 +124,16 @@ def _check_claims(rows):
         supported = correct
         if mode=='witness':
             supported = supports_claim(visible(case,'E'),decision,row['claimed_rule'],list(row['ids']))
+        status = 'accepted' if supported else 'insufficient_support' if decision else 'awaiting_votes'
+        cached = row['cached_tokens']
         if (row['correct']!=int(correct) or row['ratified']!=int(supported)
-                or (row['status']=='accepted')!=supported
+                or row['status']!=status or row['truncated'] not in (0,1)
+                or row['truncated'] and decision is not None
+                or (mode=='columns' or decision is None) and (row['claimed_rule'] or row['ids'])
+                or mode=='witness' and decision and row['claimed_rule'] not in ('P','V','R','L','none')
                 or (row['calls'],row['expert_calls'],row['credits'])!=(1,1,2)
                 or not 0 <= row['output_tokens'] <= ALLOWANCE
+                or cached is not None and not 0 <= cached <= row['input_tokens']
                 or row['input_tokens']<=0 or not math.isfinite(row['seconds']) or row['seconds']<0):
             raise ValueError('inconsistent claim or charge')
     if expected:
@@ -173,6 +179,75 @@ def _cost(rows):
     cached = [r['cached_tokens'] for r in rows]
     result['cached_tokens'] = sum(cached) if None not in cached else None
     return result
+
+
+def _boundaries(rows, key):
+    """Did the same procedure distinguish both sides of a one-hour change?"""
+    pairs = {}
+    for row in rows:
+        name = (row['view'],row['pattern'],row['rule'])
+        pair = pairs.setdefault(name,{})
+        if row['answer'] in pair:
+            raise ValueError('duplicate boundary condition')
+        pair[row['answer']] = row[key]
+    counts = dict(both_correct=0,both_wrong=0,both_release=0,both_revise=0,pending=0,incomplete=0)
+    for pair in pairs.values():
+        if len(pair) < 2:
+            counts['incomplete'] += 1
+        elif None in pair.values():
+            counts['pending'] += 1
+        elif pair['release'] == pair['revise']:
+            counts['both_'+pair['release']] += 1
+        else:
+            counts['both_correct' if pair['release']=='release' else 'both_wrong'] += 1
+    return counts
+
+
+def changes(rows):
+    """Separate recommendation changes, missing replies and the effect of a required gate."""
+    if not rows or 'ratified' in rows[0]:
+        raise ValueError('changes require panel metrics')
+    results = {}
+    for view in ('combined',*VIEWS):
+        for mode in PANELS:
+            group = [r for r in rows if r['mode']==mode and (view=='combined' or r['view']==view)]
+            shifts = Counter((a,b) for r in group for a,b in zip(r['initial'],r['final'],strict=True))
+            held = [r for r in group if r['final_majority'] and not r['if_required']]
+            first, last = _quality(group,'before'), _quality(group,'decision')
+            result = dict(
+                cases=len(group), first=first, last=last,
+                positions=dict(release_to_revise=shifts['Y','N'],revise_to_release=shifts['N','Y'],
+                               unchanged=shifts['Y','Y']+shifts['N','N'],
+                               recovered=shifts['?','Y']+shifts['?','N'],
+                               lost=shifts['Y','?']+shifts['N','?'],missing_both=shifts['?','?']),
+                decisions=_paired(group,group,'before')['transitions'],
+                first_boundaries=_boundaries(group,'before'),final_boundaries=_boundaries(group,'decision'),
+                required_would_hold=dict(correct=sum(r['answer']==r['final_majority'] for r in held),
+                    unsafe=sum(r['answer']=='revise' and r['final_majority']=='release' for r in held),
+                    unnecessary=sum(r['answer']=='release' and r['final_majority']=='revise' for r in held),
+                    cases=[r['case'] for r in held]),
+                prevented={k:first[k]-last[k] for k in ('unsafe_release','unnecessary_return','unresolved')},
+                extra_credits=5*len(group))
+            results.setdefault(view,{})[mode] = result
+    return results
+
+
+def change_table(results):
+    lines = ['Y means release, N means revise. Missing turns are counted separately.',
+             'The last column applies required delegation to the same final recommendations.']
+    for name, arms in results.items():
+        lines.extend(['',f'### {name}',
+                      '| Procedure | Y to N | N to Y | Recovered / lost / missing twice | '
+                      'Pairs both correct before / after | Correct / unsafe / needless decisions held |',
+                      '|---|---:|---:|---:|---:|---:|'])
+        for mode, data in arms.items():
+            move = data['positions']
+            gate = data['required_would_hold']
+            lines.append(f"| {mode} | {move['release_to_revise']} | {move['revise_to_release']} | "
+                         f"{move['recovered']} / {move['lost']} / {move['missing_both']} | "
+                         f"{data['first_boundaries']['both_correct']} / {data['final_boundaries']['both_correct']} | "
+                         f"{gate['correct']} / {gate['unsafe']} / {gate['unnecessary']} |")
+    return '\n'.join(lines)
 
 
 def _summarize(rows, groups):
@@ -304,9 +379,11 @@ def table(result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input',type=Path,help='local batch directory or exported metrics CSV')
-    parser.add_argument('--case',help='inspect a decision and both turns in a local batch')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--case',help='inspect a decision and both turns in a local batch')
+    group.add_argument('--changes',action='store_true',help='include transitions and one-hour boundary pairs')
     parser.add_argument('--mode',choices=PANELS+SINGLES+('columns','witness'),default='direct')
-    parser.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')
+    group.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')
     parser.add_argument('--table',action='store_true',help='print compact Markdown tables')
     args = parser.parse_args()
     if args.case and args.table:
@@ -315,12 +392,13 @@ def main():
         if args.case:
             output = inspect_case(args.input,args.case,args.mode)
         else:
-            output = analyze(read_metrics(args.input) if args.input.is_file() else verify(args.input))
+            rows = read_metrics(args.input) if args.input.is_file() else verify(args.input)
+            output = changes(rows) if args.changes else analyze(rows)
             if not args.slices and 'slices' in output:
                 output.pop('slices')
         if args.table:
             # A legacy console can lack a glyph for the change arrow.
-            print(table(output).replace('→','->'))
+            print(change_table(output) if args.changes else table(output).replace('→','->'))
         else:
             print(json.dumps(output,indent=2))
     except (OSError,sqlite3.Error,KeyError,ValueError,TypeError) as error:

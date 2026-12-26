@@ -171,3 +171,17 @@ class RunTests(unittest.TestCase):
         changed.write_text(path.read_text(encoding='utf8').replace(',CF,',',MR,'), encoding='utf8')
         with self.assertRaises(ValueError):
             read_metrics(changed)
+
+    def test_truncated_claim_is_charged_and_cannot_be_ratified(self):
+        def truncate(path, payload=None):
+            reply = self.api(path,payload)
+            if path=='/api/chat':
+                reply.update(done_reason='length',eval_count=128)
+            return reply
+        rows = run(self.folder,'fake',rosters=1,provider=truncate,progress=False,evidence_check=True)
+        self.assertEqual(rows,read_metrics(self.folder/'metrics.csv'))
+        self.assertEqual(rows,verify(self.folder))
+        for row in rows:
+            self.assertEqual((row['credits'],row['truncated'],row['ratified']),(2,1,0))
+            self.assertEqual(row['status'],'awaiting_votes')
+            self.assertIsNone(row['decision'])

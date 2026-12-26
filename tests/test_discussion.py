@@ -3,6 +3,8 @@ from collections import Counter
 import unittest
 
 from examples.discussion_cases import SEATS, issues, visible, score
+from examples.discussion_analysis import changes, change_table
+from examples.discussion_turns import PANELS
 
 
 class IssueTests(unittest.TestCase):
@@ -29,3 +31,27 @@ class IssueTests(unittest.TestCase):
         self.assertEqual(score(['Axu:20-24','Bxv:24-28','Cxu:36-40']), 'release')
         for shift in ['Bxv:23-27','Byu:23-27','Bxv:31-35','Bxv:24-29']:
             self.assertEqual(score(['Axu:20-24',shift]), 'revise')
+
+    def test_paired_sensitivity_missing_turns_and_required_approval(self):
+        rows = []
+        for case in issues():
+            final = 'YNNYY' if case['answer']=='release' else 'YNNNN'
+            for mode in PANELS:
+                rows.append(dict(case,mode=mode,initial='Y?NNY',final=final,before=None,
+                                 decision=None if mode=='delegated' else case['answer'],
+                                 final_majority=case['answer'],if_required=None))
+        result = changes(rows)
+        self.assertIn('direct',change_table(result))
+        flat = result['combined']['direct']
+        self.assertEqual(flat['first_boundaries']['pending'],24)
+        self.assertEqual(flat['final_boundaries']['both_correct'],24)
+        self.assertEqual(flat['positions']['recovered'],48)
+        self.assertEqual(flat['positions']['release_to_revise'],24)
+        self.assertEqual(flat['positions']['revise_to_release'],24)
+        self.assertEqual(sum(flat['positions'].values()),240)
+        self.assertEqual(flat['required_would_hold']['correct'],48)
+        self.assertEqual(flat['decisions']['unresolved_to_correct'],48)
+        self.assertEqual(result['shared']['delegated']['final_boundaries']['pending'],12)
+        self.assertEqual(result['shared']['delegated']['prevented']['unresolved'],0)
+        early = changes([r for r in rows if r['roster']==1])
+        self.assertEqual(early['distributed']['advisory']['final_boundaries']['incomplete'],1)

@@ -228,6 +228,21 @@ python -m examples.compare_panel_receipts weekend.sqlite3 weekend-panel.sqlite3
 
 Each ledger must contain one returned model call. Compare `criteria_met` in priority order, then `changed_shifts` to see how much of the roster moved. The report also gives input and output tokens and model-call time for each run. In the delegated run, `credits` measures work already performed by the expert and model. A null `settled_credits` means the parent has yet to settle that work.
 
+### Listen to the other voters and vote again
+
+The [live discussion protocol](docs/DELIBERATION_PROTOCOL.md) gives five local model roles the same proposal. Each records a private first position. The second round can include the other four opinions, the pooled facts alone or only the member's original evidence. Each procedure has a ten-call, ten-credit ceiling per issue. The [model guide](docs/MODEL_CAPABILITIES.md) explains how to inspect the installed model and limit reasoning.
+
+With local Ollama running, this small example uses one roster in two information conditions. It makes 102 inference calls across five paired procedures and two single-call diagnostics. The last two commands run offline.
+
+```sh
+python -m open_roundtable model-profile --model qwen3.5:9b --thinking off
+python -m examples.discussion_experiment reports/one-roster --model qwen3.5:9b --rosters 1
+python -m examples.discussion_experiment reports/one-roster --verify-only
+python -m examples.discussion_analysis reports/one-roster --case 01-distributed --mode advisory
+```
+
+Use a fresh directory. `--resume` rereads saved settings and reuses returned turns. A dispatch without a saved receipt stops the run for manual reconciliation. Keep the journal local. It contains public arguments from the synthetic exercise.
+
 ### Recover a consultation after a disconnect
 
 Start a local Ollama service with `qwen3.5:9b` installed. From the repository root, run the following command with a new output directory. The example uses OpenSSL to issue temporary certificates. If `openssl` is outside your PATH, supply its executable path after `--temporary-tls`.
@@ -561,6 +576,8 @@ Run `python -m examples.rule_discovery --dispatch` from the repository root. A r
 Here `extra` and `missed` count providers relative to the declared requirements. An extra selection triggers an offer check before the requester sends any shifts. Filtering earlier saved 21 such requests in this run. Both modes completed the same audits without calling a model. [Experiment and provider definitions](examples/rule_discovery.py)
 
 ## 中文指南
+
+**Phase 3 真实讨论实验**覆盖独立首轮、听取同伴意见后的复投、强制委派和咨询模式，并设有独立复查与仅合并事实两组对照。[实验设计](docs/DELIBERATION_PROTOCOL.md#中文摘要) · [本机推理设置](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) · [单表复现](#listen-to-the-other-voters-and-vote-again)
 
 **v0.0.7 新增按需会诊、强制委派和咨询票数快照。** [选择方式、复现命令与验收摘要](docs/V0.0.7.md#中文验收摘要)
 
