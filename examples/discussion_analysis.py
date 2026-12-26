@@ -12,7 +12,7 @@ from examples.discussion_cases import ACTIONS, PATTERNS, SEATS, boundary, follow
 from examples.discussion_ballots import recommendation
 from examples.discussion_experiment import verify
 from examples.discussion_turns import PANELS, SINGLES, ALLOWANCE
-from open_roundtable.schedule_expert import supports_claim
+from open_roundtable.schedule_expert import check, supports_claim
 
 
 TEXT = {'case','view','pattern','rule','answer','mode','initial','final','before','decision',
@@ -376,17 +376,24 @@ def analyze(rows):
 
 
 def inspect_case(folder, issue, mode):
-    """Return the public reasons and costs for one verified case."""
-    metrics = next((r for r in verify(folder) if r['case']==issue and r.get('mode','screen')==mode),None)
+    """Reconstruct the complete synthetic roster. Only a local journal contains arguments."""
+    exported = folder.is_file()
+    rows = read_metrics(folder) if exported else verify(folder)
+    metrics = next((r for r in rows if r['case']==issue and r.get('mode','screen')==mode),None)
     if metrics is None:
         raise ValueError('unknown case or mode')
+    case = next(c for c in issues()+follow_up_issues() if c['case']==issue)
+    shifts = visible(case,'E',pool=True)
+    result = dict(metrics=metrics,shifts=shifts,findings={k:sorted(v) for k,v in check(shifts).items()})
+    if exported:
+        return result
     with closing(sqlite3.connect((folder/'journal.sqlite3').resolve().as_uri()+'?mode=ro',uri=True)) as db:
         seats = {}
         for seat,n,body in db.execute(
                 'SELECT seat,round,receipt FROM attempts WHERE issue=? AND mode=? ORDER BY seat,round',
                 (issue,mode)):
             seats.setdefault(seat,[]).append(dict(round=n,**json.loads(body)))
-    return dict(metrics=metrics,seats=seats)
+    return dict(result,seats=seats)
 
 
 def table(result):
@@ -429,7 +436,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input',type=Path,help='local batch directory or exported metrics CSV')
     group = parser.add_mutually_exclusive_group()
-    group.add_argument('--case',help='inspect a decision and both turns in a local batch')
+    group.add_argument('--case',help='inspect a roster and its votes, with reasons for local batches')
     group.add_argument('--changes',action='store_true',help='include transitions and one-hour boundary pairs')
     parser.add_argument('--mode',choices=PANELS+SINGLES+('columns','witness','screen'),default='direct')
     group.add_argument('--slices',action='store_true',help='include information patterns and first-poll splits')

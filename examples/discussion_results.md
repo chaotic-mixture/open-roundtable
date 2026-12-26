@@ -202,6 +202,16 @@ All rosters are synthetic. Both models belong to one family. Five roles share we
 From the repository root, review the exported metrics offline. These files contain votes, oracle answers, charges and timing. They omit public arguments, raw requests and databases.
 
 ```sh
+python -m examples.discussion_report --table
+python -m examples.discussion_analysis examples/discussion_27b_confirm.csv --case 109-shared --mode direct
+python -m examples.discussion_analysis examples/discussion_27b_confirm.csv --case 112-shared --mode direct
+```
+
+The first command checks all eight files and totals the recorded work once. Omit `--table` for JSON with both screens and second-round costs on each model's split cases. The two case commands regenerate the complete synthetic roster and run the rules. Look for an empty `R` list on 109 and `a@35-42` on 112. A local batch directory also supplies the recorded reasons. In a distributed case, a member's first view can be smaller than the full roster shown here.
+
+For per-condition costs, vote changes and the evidence checks, run the individual analyses.
+
+```sh
 python -m examples.discussion_analysis examples/discussion_9b_metrics.csv --table --slices
 python -m examples.discussion_analysis examples/discussion_9b_metrics.csv --table --changes
 python -m examples.discussion_analysis examples/discussion_9b_evidence.csv --table
