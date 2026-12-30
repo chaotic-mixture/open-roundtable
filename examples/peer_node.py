@@ -366,6 +366,11 @@ def published_offers(root):
     return offers
 
 
+def matches_scope(tag, rules, tags, required):
+    """Apply the same declared tag and rule filter to network and local offers."""
+    return (tags is None or tag in tags) and required.issubset(rules)
+
+
 def find_capability(root, db, tag=None, *other_tags, accepting_only=False, required_rules=(), search_nodes=None):
     if search_nodes is not None and (type(search_nodes) is not int or search_nodes < 1):
         raise ValueError('search_nodes must be a positive integer')
@@ -392,9 +397,7 @@ def find_capability(root, db, tag=None, *other_tags, accepting_only=False, requi
                 item = json.loads(record['body'])
             except (KeyError,TypeError,ValueError):
                 continue
-            if valid_offer(item, peer) and (tags is None or item['tag'] in tags):
-                if not required.issubset(item.get('rules', [])):
-                    continue
+            if valid_offer(item, peer) and matches_scope(item['tag'], item.get('rules', []), tags, required):
                 match = dict(node=peer,source=record['source'],description=item['description'],
                              sha256=hashlib.sha256(record['body'].encode()).hexdigest())
                 if tags is None or other_tags:

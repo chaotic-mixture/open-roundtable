@@ -1,0 +1,1753 @@
+{
+  "protocol_sha256_lf": "f3374e823e314ee1642c07219e64eb94533b6c59445dd1a2698fc1d116624416",
+  "files_sha256_lf": {
+    "arithmetic_turns.csv": "2ef2a8f88a7c89afdffce210f03174a85ee717f90cde434fc2307b135182a2f8",
+    "arithmetic_4b_71000.csv": "4fbd74e84c73f68cde0ce4262d8666f31e4a30c1624c3ec22caa91eb65fca078",
+    "arithmetic_9b_61000.csv": "f5d426d0c7f07ad7d2035f4a51d52fdd45f4a62b5e29fc91606dd6bf45c6fb66",
+    "arithmetic_9b_71000.csv": "3ee75d32d37ae7154fef585c6bc0880b3f0600c7fbcd8df2f50404b7ad60f32c",
+    "arithmetic_sensitivity_pairs.csv": "b008c521e4b74c713ff5c376c9fb6cf53d8b847abed1b223c989779d21c4f77d"
+  },
+  "batches": {
+    "arithmetic_turns.csv": {
+      "model": "qwen3.5:4b",
+      "seed_start": 61000,
+      "design_sha256": "b102233d16bc2ff80d23d4c269a9bc556044191c67e3ba810bd5cbd56b2c5866",
+      "pairs": 18,
+      "complete": 18,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 42,
+          "wrong": 43,
+          "unknown": 23,
+          "third_correct": 12,
+          "third_wrong": 11,
+          "third_unknown": 13,
+          "vote_differences": 2,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 53,
+          "wrong": 44,
+          "unknown": 11,
+          "third_correct": 14,
+          "third_wrong": 17,
+          "third_unknown": 5,
+          "vote_differences": 2,
+          "vs_raw": 8
+        },
+        "counts": {
+          "success": 0,
+          "correct": 52,
+          "wrong": 41,
+          "unknown": 15,
+          "third_correct": 11,
+          "third_wrong": 14,
+          "third_unknown": 11,
+          "vote_differences": 3,
+          "vs_raw": 9
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        }
+      },
+      "groups": {
+        "internet": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 18,
+              "wrong": 9,
+              "unknown": 9,
+              "third_correct": 4,
+              "third_wrong": 3,
+              "third_unknown": 5,
+              "vote_differences": 2,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 22,
+              "wrong": 11,
+              "unknown": 3,
+              "third_correct": 4,
+              "third_wrong": 5,
+              "third_unknown": 3,
+              "vote_differences": 0,
+              "vs_raw": 4
+            },
+            "counts": {
+              "success": 0,
+              "correct": 21,
+              "wrong": 7,
+              "unknown": 8,
+              "third_correct": 2,
+              "third_wrong": 2,
+              "third_unknown": 8,
+              "vote_differences": 0,
+              "vs_raw": 4
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "meals": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 15,
+              "unknown": 6,
+              "third_correct": 5,
+              "third_wrong": 5,
+              "third_unknown": 2,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 17,
+              "unknown": 4,
+              "third_correct": 4,
+              "third_wrong": 6,
+              "third_unknown": 2,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "counts": {
+              "success": 0,
+              "correct": 14,
+              "wrong": 19,
+              "unknown": 3,
+              "third_correct": 4,
+              "third_wrong": 7,
+              "third_unknown": 1,
+              "vote_differences": 1,
+              "vs_raw": 1
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "shade": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 9,
+              "wrong": 19,
+              "unknown": 8,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 16,
+              "wrong": 16,
+              "unknown": 4,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 0,
+              "vote_differences": 2,
+              "vs_raw": 4
+            },
+            "counts": {
+              "success": 0,
+              "correct": 17,
+              "wrong": 15,
+              "unknown": 4,
+              "third_correct": 5,
+              "third_wrong": 5,
+              "third_unknown": 2,
+              "vote_differences": 2,
+              "vs_raw": 4
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "equality": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 24,
+              "wrong": 20,
+              "unknown": 10,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 29,
+              "wrong": 17,
+              "unknown": 8,
+              "third_correct": 6,
+              "third_wrong": 8,
+              "third_unknown": 4,
+              "vote_differences": 0,
+              "vs_raw": 2
+            },
+            "counts": {
+              "success": 0,
+              "correct": 26,
+              "wrong": 19,
+              "unknown": 9,
+              "third_correct": 4,
+              "third_wrong": 7,
+              "third_unknown": 7,
+              "vote_differences": 2,
+              "vs_raw": 4
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        },
+        "reversal": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 18,
+              "wrong": 23,
+              "unknown": 13,
+              "third_correct": 6,
+              "third_wrong": 5,
+              "third_unknown": 7,
+              "vote_differences": 2,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 24,
+              "wrong": 27,
+              "unknown": 3,
+              "third_correct": 8,
+              "third_wrong": 9,
+              "third_unknown": 1,
+              "vote_differences": 2,
+              "vs_raw": 6
+            },
+            "counts": {
+              "success": 0,
+              "correct": 26,
+              "wrong": 22,
+              "unknown": 6,
+              "third_correct": 7,
+              "third_wrong": 7,
+              "third_unknown": 4,
+              "vote_differences": 1,
+              "vs_raw": 5
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        }
+      },
+      "consistent": false,
+      "statuses": {
+        "ok": 108
+      },
+      "work": {
+        "raw": {
+          "calls": 36,
+          "credits": 36,
+          "local_calls": 36,
+          "input": 13416,
+          "output": 1006,
+          "tokens": 14422,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 17486,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 0
+        },
+        "extract": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 14976,
+          "output": 940,
+          "tokens": 15916,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 12546,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        },
+        "counts": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 15548,
+          "output": 936,
+          "tokens": 16484,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 12351,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        }
+      },
+      "physical": {
+        "calls": 108,
+        "credits": 180,
+        "local_calls": 108,
+        "input": 43940,
+        "output": 2882,
+        "tokens": 46822,
+        "missing_usage": 0,
+        "over_limit": 0,
+        "cached": 0,
+        "cache_readings": 0,
+        "ms": 42383,
+        "wallet_readings": 0,
+        "wallet_delta_usd": null,
+        "direct_readings": 0,
+        "direct_estimate_cny": null,
+        "model_credits": 108,
+        "advisor_credits": 72
+      }
+    },
+    "arithmetic_4b_71000.csv": {
+      "model": "qwen3.5:4b",
+      "seed_start": 71000,
+      "design_sha256": "0423d484b2b3af2833a88e12529467bb0241a795032cc120f8ea5e0a4380e61e",
+      "pairs": 18,
+      "complete": 18,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 47,
+          "wrong": 44,
+          "unknown": 17,
+          "third_correct": 14,
+          "third_wrong": 13,
+          "third_unknown": 9,
+          "vote_differences": 1,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 51,
+          "wrong": 44,
+          "unknown": 13,
+          "third_correct": 15,
+          "third_wrong": 16,
+          "third_unknown": 5,
+          "vote_differences": 1,
+          "vs_raw": 28
+        },
+        "counts": {
+          "success": 0,
+          "correct": 55,
+          "wrong": 41,
+          "unknown": 12,
+          "third_correct": 16,
+          "third_wrong": 15,
+          "third_unknown": 5,
+          "vote_differences": 2,
+          "vs_raw": 23
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        }
+      },
+      "groups": {
+        "internet": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 14,
+              "wrong": 14,
+              "unknown": 8,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 6,
+              "vote_differences": 1,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 22,
+              "wrong": 11,
+              "unknown": 3,
+              "third_correct": 4,
+              "third_wrong": 5,
+              "third_unknown": 3,
+              "vote_differences": 0,
+              "vs_raw": 7
+            },
+            "counts": {
+              "success": 0,
+              "correct": 25,
+              "wrong": 6,
+              "unknown": 5,
+              "third_correct": 4,
+              "third_wrong": 3,
+              "third_unknown": 5,
+              "vote_differences": 0,
+              "vs_raw": 5
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "meals": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 18,
+              "wrong": 14,
+              "unknown": 4,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 0,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 14,
+              "wrong": 18,
+              "unknown": 4,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 0,
+              "vote_differences": 0,
+              "vs_raw": 10
+            },
+            "counts": {
+              "success": 0,
+              "correct": 14,
+              "wrong": 19,
+              "unknown": 3,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 0,
+              "vote_differences": 0,
+              "vs_raw": 8
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "shade": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 16,
+              "unknown": 5,
+              "third_correct": 5,
+              "third_wrong": 4,
+              "third_unknown": 3,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 15,
+              "unknown": 6,
+              "third_correct": 5,
+              "third_wrong": 5,
+              "third_unknown": 2,
+              "vote_differences": 1,
+              "vs_raw": 11
+            },
+            "counts": {
+              "success": 0,
+              "correct": 16,
+              "wrong": 16,
+              "unknown": 4,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 0,
+              "vote_differences": 2,
+              "vs_raw": 10
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "equality": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 23,
+              "wrong": 20,
+              "unknown": 11,
+              "third_correct": 7,
+              "third_wrong": 6,
+              "third_unknown": 5,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 27,
+              "wrong": 21,
+              "unknown": 6,
+              "third_correct": 9,
+              "third_wrong": 9,
+              "third_unknown": 0,
+              "vote_differences": 1,
+              "vs_raw": 15
+            },
+            "counts": {
+              "success": 0,
+              "correct": 29,
+              "wrong": 19,
+              "unknown": 6,
+              "third_correct": 9,
+              "third_wrong": 8,
+              "third_unknown": 1,
+              "vote_differences": 1,
+              "vs_raw": 13
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        },
+        "reversal": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 24,
+              "wrong": 24,
+              "unknown": 6,
+              "third_correct": 7,
+              "third_wrong": 7,
+              "third_unknown": 4,
+              "vote_differences": 1,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 24,
+              "wrong": 23,
+              "unknown": 7,
+              "third_correct": 6,
+              "third_wrong": 7,
+              "third_unknown": 5,
+              "vote_differences": 0,
+              "vs_raw": 13
+            },
+            "counts": {
+              "success": 0,
+              "correct": 26,
+              "wrong": 22,
+              "unknown": 6,
+              "third_correct": 7,
+              "third_wrong": 7,
+              "third_unknown": 4,
+              "vote_differences": 1,
+              "vs_raw": 10
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        }
+      },
+      "consistent": false,
+      "statuses": {
+        "ok": 108
+      },
+      "work": {
+        "raw": {
+          "calls": 36,
+          "credits": 36,
+          "local_calls": 36,
+          "input": 13416,
+          "output": 1026,
+          "tokens": 14442,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 15254,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 0
+        },
+        "extract": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 14976,
+          "output": 918,
+          "tokens": 15894,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 11033,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        },
+        "counts": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 15548,
+          "output": 921,
+          "tokens": 16469,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 11026,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        }
+      },
+      "physical": {
+        "calls": 108,
+        "credits": 180,
+        "local_calls": 108,
+        "input": 43940,
+        "output": 2865,
+        "tokens": 46805,
+        "missing_usage": 0,
+        "over_limit": 0,
+        "cached": 0,
+        "cache_readings": 0,
+        "ms": 37313,
+        "wallet_readings": 0,
+        "wallet_delta_usd": null,
+        "direct_readings": 0,
+        "direct_estimate_cny": null,
+        "model_credits": 108,
+        "advisor_credits": 72
+      }
+    },
+    "arithmetic_9b_61000.csv": {
+      "model": "qwen3.5:9b",
+      "seed_start": 61000,
+      "design_sha256": "46e87156b30822f63703fc8d635ff95b83d6403c8779aa078cae6229f9c77aab",
+      "pairs": 18,
+      "complete": 18,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 36,
+          "wrong": 33,
+          "unknown": 39,
+          "third_correct": 7,
+          "third_wrong": 7,
+          "third_unknown": 22,
+          "vote_differences": 2,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 53,
+          "wrong": 34,
+          "unknown": 21,
+          "third_correct": 10,
+          "third_wrong": 10,
+          "third_unknown": 16,
+          "vote_differences": 0,
+          "vs_raw": 12
+        },
+        "counts": {
+          "success": 0,
+          "correct": 48,
+          "wrong": 36,
+          "unknown": 24,
+          "third_correct": 8,
+          "third_wrong": 8,
+          "third_unknown": 20,
+          "vote_differences": 0,
+          "vs_raw": 12
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        }
+      },
+      "groups": {
+        "internet": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 14,
+              "wrong": 10,
+              "unknown": 12,
+              "third_correct": 4,
+              "third_wrong": 4,
+              "third_unknown": 4,
+              "vote_differences": 1,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 24,
+              "wrong": 6,
+              "unknown": 6,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 3
+            },
+            "counts": {
+              "success": 0,
+              "correct": 22,
+              "wrong": 7,
+              "unknown": 7,
+              "third_correct": 2,
+              "third_wrong": 3,
+              "third_unknown": 7,
+              "vote_differences": 0,
+              "vs_raw": 3
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "meals": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 12,
+              "wrong": 11,
+              "unknown": 13,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 14,
+              "wrong": 15,
+              "unknown": 7,
+              "third_correct": 4,
+              "third_wrong": 4,
+              "third_unknown": 4,
+              "vote_differences": 0,
+              "vs_raw": 4
+            },
+            "counts": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 14,
+              "unknown": 7,
+              "third_correct": 4,
+              "third_wrong": 3,
+              "third_unknown": 5,
+              "vote_differences": 0,
+              "vs_raw": 4
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "shade": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 10,
+              "wrong": 12,
+              "unknown": 14,
+              "third_correct": 0,
+              "third_wrong": 0,
+              "third_unknown": 12,
+              "vote_differences": 1,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 13,
+              "unknown": 8,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 5
+            },
+            "counts": {
+              "success": 0,
+              "correct": 11,
+              "wrong": 15,
+              "unknown": 10,
+              "third_correct": 2,
+              "third_wrong": 2,
+              "third_unknown": 8,
+              "vote_differences": 0,
+              "vs_raw": 5
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "equality": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 20,
+              "wrong": 14,
+              "unknown": 20,
+              "third_correct": 3,
+              "third_wrong": 4,
+              "third_unknown": 11,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 30,
+              "wrong": 18,
+              "unknown": 6,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 6
+            },
+            "counts": {
+              "success": 0,
+              "correct": 25,
+              "wrong": 18,
+              "unknown": 11,
+              "third_correct": 3,
+              "third_wrong": 4,
+              "third_unknown": 11,
+              "vote_differences": 0,
+              "vs_raw": 6
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        },
+        "reversal": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 16,
+              "wrong": 19,
+              "unknown": 19,
+              "third_correct": 4,
+              "third_wrong": 3,
+              "third_unknown": 11,
+              "vote_differences": 2,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 23,
+              "wrong": 16,
+              "unknown": 15,
+              "third_correct": 4,
+              "third_wrong": 4,
+              "third_unknown": 10,
+              "vote_differences": 0,
+              "vs_raw": 6
+            },
+            "counts": {
+              "success": 0,
+              "correct": 23,
+              "wrong": 18,
+              "unknown": 13,
+              "third_correct": 5,
+              "third_wrong": 4,
+              "third_unknown": 9,
+              "vote_differences": 0,
+              "vs_raw": 6
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        }
+      },
+      "consistent": false,
+      "statuses": {
+        "ok": 108
+      },
+      "work": {
+        "raw": {
+          "calls": 36,
+          "credits": 36,
+          "local_calls": 36,
+          "input": 13416,
+          "output": 988,
+          "tokens": 14404,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 22439,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 0
+        },
+        "extract": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 14976,
+          "output": 987,
+          "tokens": 15963,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 16606,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        },
+        "counts": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 15548,
+          "output": 942,
+          "tokens": 16490,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 16168,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        }
+      },
+      "physical": {
+        "calls": 108,
+        "credits": 180,
+        "local_calls": 108,
+        "input": 43940,
+        "output": 2917,
+        "tokens": 46857,
+        "missing_usage": 0,
+        "over_limit": 0,
+        "cached": 0,
+        "cache_readings": 0,
+        "ms": 55213,
+        "wallet_readings": 0,
+        "wallet_delta_usd": null,
+        "direct_readings": 0,
+        "direct_estimate_cny": null,
+        "model_credits": 108,
+        "advisor_credits": 72
+      }
+    },
+    "arithmetic_9b_71000.csv": {
+      "model": "qwen3.5:9b",
+      "seed_start": 71000,
+      "design_sha256": "122a13a9f9e6f2398ac90794222747b635d9d293a2594ec3c278346a4bc8d740",
+      "pairs": 18,
+      "complete": 18,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 46,
+          "wrong": 30,
+          "unknown": 32,
+          "third_correct": 5,
+          "third_wrong": 5,
+          "third_unknown": 26,
+          "vote_differences": 3,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 49,
+          "wrong": 37,
+          "unknown": 22,
+          "third_correct": 8,
+          "third_wrong": 8,
+          "third_unknown": 20,
+          "vote_differences": 0,
+          "vs_raw": 21
+        },
+        "counts": {
+          "success": 0,
+          "correct": 53,
+          "wrong": 39,
+          "unknown": 16,
+          "third_correct": 11,
+          "third_wrong": 10,
+          "third_unknown": 15,
+          "vote_differences": 1,
+          "vs_raw": 20
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 18
+        }
+      },
+      "groups": {
+        "internet": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 21,
+              "wrong": 5,
+              "unknown": 10,
+              "third_correct": 2,
+              "third_wrong": 2,
+              "third_unknown": 8,
+              "vote_differences": 0,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 21,
+              "wrong": 7,
+              "unknown": 8,
+              "third_correct": 2,
+              "third_wrong": 2,
+              "third_unknown": 8,
+              "vote_differences": 0,
+              "vs_raw": 4
+            },
+            "counts": {
+              "success": 0,
+              "correct": 23,
+              "wrong": 7,
+              "unknown": 6,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 6,
+              "vote_differences": 0,
+              "vs_raw": 4
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "meals": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 10,
+              "wrong": 16,
+              "unknown": 10,
+              "third_correct": 2,
+              "third_wrong": 2,
+              "third_unknown": 8,
+              "vote_differences": 2,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 11,
+              "wrong": 21,
+              "unknown": 4,
+              "third_correct": 5,
+              "third_wrong": 5,
+              "third_unknown": 2,
+              "vote_differences": 0,
+              "vs_raw": 8
+            },
+            "counts": {
+              "success": 0,
+              "correct": 13,
+              "wrong": 21,
+              "unknown": 2,
+              "third_correct": 5,
+              "third_wrong": 6,
+              "third_unknown": 1,
+              "vote_differences": 0,
+              "vs_raw": 8
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "shade": {
+          "pairs": 6,
+          "complete": 6,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 15,
+              "wrong": 9,
+              "unknown": 12,
+              "third_correct": 1,
+              "third_wrong": 1,
+              "third_unknown": 10,
+              "vote_differences": 1,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 17,
+              "wrong": 9,
+              "unknown": 10,
+              "third_correct": 1,
+              "third_wrong": 1,
+              "third_unknown": 10,
+              "vote_differences": 0,
+              "vs_raw": 9
+            },
+            "counts": {
+              "success": 0,
+              "correct": 17,
+              "wrong": 11,
+              "unknown": 8,
+              "third_correct": 3,
+              "third_wrong": 1,
+              "third_unknown": 8,
+              "vote_differences": 1,
+              "vs_raw": 8
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 6
+            }
+          }
+        },
+        "equality": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 25,
+              "wrong": 17,
+              "unknown": 12,
+              "third_correct": 5,
+              "third_wrong": 5,
+              "third_unknown": 8,
+              "vote_differences": 1,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 23,
+              "wrong": 21,
+              "unknown": 10,
+              "third_correct": 5,
+              "third_wrong": 5,
+              "third_unknown": 8,
+              "vote_differences": 0,
+              "vs_raw": 9
+            },
+            "counts": {
+              "success": 0,
+              "correct": 25,
+              "wrong": 22,
+              "unknown": 7,
+              "third_correct": 6,
+              "third_wrong": 6,
+              "third_unknown": 6,
+              "vote_differences": 1,
+              "vs_raw": 8
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        },
+        "reversal": {
+          "pairs": 9,
+          "complete": 9,
+          "paths": {
+            "raw": {
+              "success": 0,
+              "correct": 21,
+              "wrong": 13,
+              "unknown": 20,
+              "third_correct": 0,
+              "third_wrong": 0,
+              "third_unknown": 18,
+              "vote_differences": 2,
+              "vs_raw": 0
+            },
+            "extract": {
+              "success": 0,
+              "correct": 26,
+              "wrong": 16,
+              "unknown": 12,
+              "third_correct": 3,
+              "third_wrong": 3,
+              "third_unknown": 12,
+              "vote_differences": 0,
+              "vs_raw": 12
+            },
+            "counts": {
+              "success": 0,
+              "correct": 28,
+              "wrong": 17,
+              "unknown": 9,
+              "third_correct": 5,
+              "third_wrong": 4,
+              "third_unknown": 9,
+              "vote_differences": 0,
+              "vs_raw": 12
+            }
+          },
+          "counts_vs": {
+            "raw": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            },
+            "extract": {
+              "wins": 0,
+              "losses": 0,
+              "ties": 9
+            }
+          }
+        }
+      },
+      "consistent": false,
+      "statuses": {
+        "ok": 108
+      },
+      "work": {
+        "raw": {
+          "calls": 36,
+          "credits": 36,
+          "local_calls": 36,
+          "input": 13416,
+          "output": 933,
+          "tokens": 14349,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 16575,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 0
+        },
+        "extract": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 14976,
+          "output": 981,
+          "tokens": 15957,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 16544,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        },
+        "counts": {
+          "calls": 36,
+          "credits": 72,
+          "local_calls": 36,
+          "input": 15548,
+          "output": 996,
+          "tokens": 16544,
+          "missing_usage": 0,
+          "over_limit": 0,
+          "cached": 0,
+          "cache_readings": 0,
+          "ms": 16516,
+          "wallet_readings": 0,
+          "wallet_delta_usd": null,
+          "direct_readings": 0,
+          "direct_estimate_cny": null,
+          "model_credits": 36,
+          "advisor_credits": 36
+        }
+      },
+      "physical": {
+        "calls": 108,
+        "credits": 180,
+        "local_calls": 108,
+        "input": 43940,
+        "output": 2910,
+        "tokens": 46850,
+        "missing_usage": 0,
+        "over_limit": 0,
+        "cached": 0,
+        "cache_readings": 0,
+        "ms": 49635,
+        "wallet_readings": 0,
+        "wallet_delta_usd": null,
+        "direct_readings": 0,
+        "direct_estimate_cny": null,
+        "model_credits": 108,
+        "advisor_credits": 72
+      }
+    }
+  },
+  "rule": {
+    "correct": 36,
+    "checks": 36,
+    "successes": 18,
+    "pairs": 18
+  },
+  "combinations": {
+    "qwen3.5:4b": {
+      "raw": {
+        "changed": 14,
+        "same": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 0,
+          "identical": 34,
+          "unknown": 12,
+          "right": 26,
+          "wrong": 24,
+          "abstain": 22
+        },
+        "cross": {
+          "pairs": 36,
+          "success": 2,
+          "reverse": 2,
+          "identical": 22,
+          "unknown": 16,
+          "right": 26,
+          "wrong": 24,
+          "abstain": 22
+        }
+      },
+      "extract": {
+        "changed": 11,
+        "same": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 1,
+          "identical": 33,
+          "unknown": 6,
+          "right": 29,
+          "wrong": 33,
+          "abstain": 10
+        },
+        "cross": {
+          "pairs": 36,
+          "success": 1,
+          "reverse": 2,
+          "identical": 23,
+          "unknown": 10,
+          "right": 29,
+          "wrong": 33,
+          "abstain": 10
+        }
+      },
+      "counts": {
+        "changed": 9,
+        "same": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 1,
+          "identical": 33,
+          "unknown": 9,
+          "right": 27,
+          "wrong": 29,
+          "abstain": 16
+        },
+        "cross": {
+          "pairs": 36,
+          "success": 1,
+          "reverse": 2,
+          "identical": 27,
+          "unknown": 11,
+          "right": 27,
+          "wrong": 29,
+          "abstain": 16
+        }
+      }
+    },
+    "qwen3.5:9b": {
+      "raw": {
+        "changed": 14,
+        "same": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 0,
+          "identical": 34,
+          "unknown": 25,
+          "right": 12,
+          "wrong": 12,
+          "abstain": 48
+        },
+        "cross": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 0,
+          "identical": 22,
+          "unknown": 31,
+          "right": 12,
+          "wrong": 12,
+          "abstain": 48
+        }
+      },
+      "extract": {
+        "changed": 12,
+        "same": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 0,
+          "identical": 36,
+          "unknown": 18,
+          "right": 18,
+          "wrong": 18,
+          "abstain": 36
+        },
+        "cross": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 0,
+          "identical": 24,
+          "unknown": 24,
+          "right": 18,
+          "wrong": 18,
+          "abstain": 36
+        }
+      },
+      "counts": {
+        "changed": 12,
+        "same": {
+          "pairs": 36,
+          "success": 0,
+          "reverse": 1,
+          "identical": 26,
+          "unknown": 22,
+          "right": 19,
+          "wrong": 18,
+          "abstain": 35
+        },
+        "cross": {
+          "pairs": 36,
+          "success": 1,
+          "reverse": 0,
+          "identical": 26,
+          "unknown": 22,
+          "right": 19,
+          "wrong": 18,
+          "abstain": 35
+        }
+      }
+    }
+  },
+  "physical": {
+    "calls": 432,
+    "credits": 720,
+    "local_calls": 432,
+    "input": 175760,
+    "output": 11574,
+    "tokens": 187334,
+    "missing_usage": 0,
+    "over_limit": 0,
+    "cached": 0,
+    "cache_readings": 0,
+    "ms": 184544,
+    "wallet_readings": 0,
+    "wallet_delta_usd": null,
+    "direct_readings": 0,
+    "direct_estimate_cny": null,
+    "model_credits": 432,
+    "advisor_credits": 288
+  }
+}

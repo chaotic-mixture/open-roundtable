@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="__LANG__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open Roundtable · Phase 3</title>
+<style>
+:root{--paper:#f4f5f2;--ink:#132f38;--dim:#506671;--line:#dbe2df;--green:#087769;--red:#bc4335;--muted:#b7c4ca;--bg:#fff;--mint:#dff4ee;--sand:#fff0df;--blue:#255d9a}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1160px,94%);margin:auto}nav,.between,.legend,.toggle,.brand,.score,.arms{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.between{justify-content:space-between}nav{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:750;letter-spacing:.065em} .brand svg{width:28px;height:28px}
+.mark{background:#17433f;color:white;padding:3px 9px;border-radius:5px;font-weight:600;font-size:11px}
+h1{font-size:clamp(25px,3.2vw,39px);line-height:1.2;margin:28px 0 8px;letter-spacing:-.03em}
+h2{font-size:21px;margin:0 0 5px;line-height:1.35}h3{margin:0;font-size:16px}p{margin:0 0 10px}.dim,small{color:var(--dim)}small,.legend{font-size:13px}
+button,select{color:var(--ink);font:inherit;font-weight:600;font-size:14px;background:white;border:1px solid #c7d2d0;border-radius:8px;padding:7px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--green)}button:focus-visible,select:focus-visible{outline:3px solid #8c67db;outline-offset:3px}
+button[aria-pressed=true]{background:#164945;color:white;border-color:#164945}.toggle{gap:5px}
+.tabs{margin:22px 0 16px}
+.panel{padding:22px 24px;margin:16px 0;border:1px solid var(--line);background:white;border-radius:14px}
+.scroll{overflow:auto;margin:12px 0 8px}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:13px 9px;border-bottom:1px solid #e5ebe9;font-weight:520}
+th{font-size:12px;color:var(--dim);font-weight:600}tr>:first-child{text-align:left;padding-left:0}tr>:last-child{padding-right:0}
+tbody tr:last-child td{border:0}tr:hover td{background:#f7faf8}
+.track{height:14px;display:flex;min-width:165px;border-radius:5px;overflow:hidden}.track span{height:100%}
+.c{background:var(--green)}.w{background:var(--red)}.u{background:var(--muted)}.legend i{display:inline-block;height:10px;width:10px;border-radius:3px;margin-right:6px}
+.legend{color:var(--dim);gap:15px}.count{font-weight:700}.rowhead{min-width:120px;font-weight:670}.numbers{font-size:13px}
+.costbar{display:flex;flex-wrap:wrap;gap:7px 22px;padding:12px 15px;background:#edf5f3;border-radius:8px;font-size:13px;margin-top:12px}
+.answer{display:inline-block;background:#e5effa;color:#194d84;font-size:13px;line-height:24px;font-weight:740;border-radius:6px;min-width:25px;padding:0 7px;text-align:center}
+.answer.b{background:var(--sand);color:#883d00}
+.fact{display:inline-block;font-family:ui-monospace,monospace;line-height:24px;min-width:23px;font-size:14px;text-align:center;border-radius:5px;margin-left:4px}
+.C{background:var(--mint);color:#095d4e}.W{background:#ffe5e0;color:#922e21}.U{background:#e9edef;color:#465b68}
+.choices{margin:12px 0 16px;display:flex;gap:20px;flex-wrap:wrap}.choices span{margin-right:6px}
+details{margin:12px 0;background:#f6f8f7;padding:12px 15px;border-radius:8px}
+summary{cursor:pointer;font-weight:600}details p{margin:10px 0}ol{padding-left:1.5rem}
+.member{border:0;color:#155c57;background:transparent;padding:4px 6px 4px 0;text-decoration:underline;text-underline-offset:3px}
+tr.active td{background:#f0f7f5}.voters td,.voters th{text-align:center}.voters tr>:first-child{text-align:left;padding-left:8px}
+.note{font-size:13px;color:var(--dim);max-width:96ch;margin:8px 0 0}.label{font-size:12px;letter-spacing:.04em;font-weight:700;color:var(--green)}
+.arguments{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.card{background:#f4f7f7;padding:14px;border-radius:9px;font-size:14px;display:flex;flex-direction:column}
+.card p{margin:10px 0 15px;overflow-wrap:anywhere}.card small{margin-top:auto}footer{margin:22px 0 40px;color:var(--dim);font-size:13px}
+@media(max-width:720px){body{font-size:14px}.panel{padding:14px}.arguments{grid-template-columns:1fr}.brand{font-size:11px;gap:6px}.tabs button{padding:6px 9px}main,nav{width:95%}h2{font-size:18px}.choices{gap:6px}tr>:first-child{position:sticky;left:0;background:white;box-shadow:1px 0 var(--line);padding-right:8px}.scroll{font-size:13px}.member{font-size:12px}.mark{display:none}}
+@media print{body{background:white}nav button, .tabs{display:none}main,nav{width:100%}.panel{break-inside:avoid}.scroll{overflow:visible}td,th{font-size:10px;padding:4px}.track{min-width:60px}*{print-color-adjust:exact}}
+</style>
+<nav>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="#0b7567" stroke-width="4" stroke-dasharray="10 2.56"/><circle cx="20" cy="20" r="4" fill="#0b7567"/></svg> OPEN ROUNDTABLE <span class="mark">PHASE 03</span></div>
+<button id="lang" type="button">中文</button>
+</nav>
+<main id="root"></main>
+<script type="application/json" id="data">__CIVIC_DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const title={bus:['Bus fares','公交'],library:['Library access','图书馆'],training:['Job training','职业培训'],energy:['Home energy','住宅节能'],shade:['Urban shade','公共遮阴'],internet:['Internet access','上网补贴']};
+const choices={bus:['免费公交','加密班次'],library:['乡村流动图书馆','延长中心馆开放时间'],training:['开放式培训','选拔制学徒项目'],energy:['定向住宅改造','普惠保温补贴'],shade:['街道树荫','学校遮阳棚'],internet:['家庭上网券','公共 Wi-Fi']};
+const arms={first:['First vote','独立首投'],private:['Private revote','独立复投'],peers:['After peers','听取意见后复投']};
+const groups={all:['All issues','全部议题'],direct:['Direct facts','直接读数'],calculation:['Calculation','计算'],distributed:['Split evidence','信息分散']};
+let zh=document.documentElement.lang==='zh', group='all', topic='bus', repeat=1, seat=D.members[0];
+const tr=(en,cn)=>zh?cn:en, name=(map,key)=>tr(...map[key]);
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=n=>n.toLocaleString('en-US');
+const pct=(n,m)=>m?(100*n/m).toFixed(1)+'%':'—';
+const ratio=(n,d)=>d?n+' / '+d:'—';
+const btn=(k,v,text,on)=>`<button type="button" data-${k}="${v}" aria-pressed="${on}">${text}</button>`;
+const badge=v=>`<span class="answer ${v==='B'?'b':''}">${v}</span>`;
+const table=(labels,contents,cls='')=>`<div class="scroll"><table class="${cls}"><thead><tr>${labels.map(v=>'<th>'+v+'</th>').join('')}</tr></thead><tbody>${contents}</tbody></table></div>`;
+const cells=items=>items.map(v=>'<td>'+v+'</td>').join('');
+const row=items=>'<tr>'+cells(items)+'</tr>';
+function comparison(){
+  const {paths,physical,complete}=D.overview[group], m=paths.first.matched, n=paths.first.panels;
+  const common=D.arms.map(a=>paths[a].pending_on_common).join(' / ');
+  const lines=D.arms.map(a=>{
+    const s=paths[a];
+    const bar=`<div class="track">${['correct','wrong','unknown'].map(k=>`<span class="${k[0]}" style="width:${pct(s[k],3*m)}"></span>`).join('')}</div>`;
+    return row([`<span class="rowhead">${name(arms,a)}</span>`,bar,`<b>${s.correct}</b> / ${s.wrong} / ${s.unknown}`,
+       a==='first'?'—':s.WC+' / '+s.CW,a==='first'?'—':s.UC,a==='first'?'—':ratio(s.changes,m),ratio(s.pending,n),
+       s.calls+' / '+s.credits,fmt(s.tokens)]);
+  }).join('');
+  const counts=[tr('Correct','正确'),tr('Wrong','错误'),tr('Unknown','未知')];
+  return `<div class="panel">
+    <div class="between"><h2>${tr('Three paths from one ballot','同一份首投，三条决策路径')}</h2>
+    <div class="legend">${counts.map((v,i)=>'<span><i class="'+'cwu'[i]+'"></i>'+v+'</span>').join('')}</div></div>
+    <p class="note">${tr('Matched seat-trials','三票齐全的成员记录')} <b>${m} / ${n*6}</b> · ${tr('Three checks per ballot, same seats within a trial. Each decision needs four votes.','每票核对三项事实，逐组使用三种策略都有票的相同成员。六席中至少四票一致才通过。')}</p>
+    ${table([tr('Strategy','策略'),tr('Fact checks','事实题分布'),counts.join(' / '),tr('Fix / regress','错转对 / 对转错'),tr('U → correct','未知转对'),tr('Changed','改票'),tr('Pending','未决'),tr('Calls / credits','调用 / credits'),'Tokens'],lines)}
+    <p class="note">${tr('Trials with all 18 valid ballots','18 张票全部有效的组数')} <b>${complete} / ${n}</b> · ${tr('Pending when counting only matched voters, still requiring four votes','只保留三票齐全的成员且仍须四票通过时，三条路径未决组数依次为')} <b>${common}</b></p>
+    <div class="costbar"><strong>${tr('Actual work','去重后的实际消耗')}</strong><span>${physical.calls} ${tr('calls','次调用')}</span><span>${physical.credits} credits</span><span>${fmt(physical.tokens)} tokens</span><span>${(physical.ms/1000).toFixed(1)} s</span><span>${physical.missing_usage} ${tr('missing receipts','次用量未知')}</span></div>
+    <p class="note">${tr('Each review path includes the same first poll. Transitions are measured from the first poll. The pending column includes every valid ballot.','两种复投的成本都含首投，合计时首投只算一次。改票和事实变化相对首投计算。表中未决按全部有效票统计。')}</p>
+  </div>`;
+}
+
+function turnView(t,key){
+  if(!t.vote)return '<small>'+esc(t.status)+'</small>';
+  return badge(t.vote)+'&nbsp;'+[...t.facts].map((f,i)=>{
+    const grade=f==='U'?'U':f===key[i]?'C':'W';
+    return `<span class="fact ${grade}" title="${i+1} · ${tr('Key','答案')} ${key[i]}">${f}</span>`;
+  }).join('');
+}
+function panel(){
+  const q=D.issues[topic], p=D.detail[topic+'-'+repeat], s=p.seats[seat];
+  const opts=Object.keys(D.issues).filter(k=>group==='all'||group===D.issues[k].group)
+    .map(k=>`<option value="${k}" ${k===topic?'selected':''}>${name(title,k)}</option>`).join('');
+  const votes=D.members.map(k=>{
+    const m=p.seats[k];
+    const select=`<button type="button" class="member" data-member="${k}">${esc(k)}</button>${m.paired?'':' *'}`;
+    return `<tr class="${seat===k?'active':''}">${cells([select,...D.arms.map(a=>turnView(m.turns[a],q.key))])}</tr>`;
+  }).join('');
+  const outcome=D.arms.map(a=>{
+    const d=p.decisions[a], ct=p.counts[a];
+    const winner=d==='tie'?tr('Tie','平票'):d==='incomplete'?tr('Incomplete','缺票未决'):badge(d);
+    return winner+' &nbsp; '+ct.A+' : '+ct.B+' : '+ct.missing;
+  });
+  const explanations=D.arms.map(a=>{
+    const turn=s.turns[a];
+    const tok=turn.input!=null && turn.output!=null ? fmt(turn.input+turn.output)+' tokens':'—';
+    const note=turn.reason || (turn.vote?tr('Arguments omitted in the public export.','公开数据未附原文。'):turn.status);
+    return `<div class="card"><div class="between"><b>${name(arms,a)}</b><div>${turnView(turn,q.key)}</div></div><p lang="en">${esc(note)}</p><small>${tok} &nbsp; · &nbsp; ${(turn.ms/1000).toFixed(2)} s</small></div>`;
+  }).join('');
+  return `<div class="panel">
+    <div class="between">
+      <h2>${tr('Inspect the ballots','逐票核对')}</h2>
+      <div class="arms"><select id="topic" aria-label="${tr('Issue','议题')}">${opts}</select>
+        <span class="dim">${tr('Repeat','第几次')}</span><div class="toggle">${[1,2,3].map(n=>btn('repeat',n,n,n===repeat)).join('')}</div></div>
+    </div>
+    <div class="choices">${(zh?choices[topic]:q.options).map((s,i)=>'<div>'+badge('AB'[i])+esc(s)+'</div>').join('')}</div>
+    <details><summary>${tr('Brief, evidence and three answer keys','议题材料和三项事实题答案（英文）')} · ${q.key}</summary>
+      <p>${esc(q.brief)}</p>${q.reports.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')}
+      <ol>${q.claims.map((t,i)=>'<li>'+esc(t)+' <strong>'+q.key[i]+'</strong></li>').join('')}</ol>
+    </details>
+    <div class="legend"><span>${tr('Select a member to read their arguments.','点成员名称查看三次表态。')}</span><span>${tr('T true · F false · U unknown. * Incomplete triplet','T 真 · F 假 · U 未知。* 表示三票不全')}</span></div>
+    ${table([tr('Member','成员'),...D.arms.map(a=>name(arms,a))],votes+row([tr('A : B : absent','A : B : 缺票'),...outcome]),'voters')}
+    <div class="between"><h3>${esc(seat)}</h3><div class="legend">${tr('Same starting ballot for both reviews','两条复投分支共用首投')}</div></div>
+    ${s.survey?'<p class="note">'+tr('Initial survey','初始可见调查')+' · '+esc(s.survey)+'</p>':''}
+    <div class="arguments">${explanations}</div>
+    <p class="note">${tr('Only the three checks are graded. The sentence may disagree with them. Missing ballots never count as changes.','只对三道事实题评分，理由原文可能与答案矛盾。缺票不算改票。')}</p>
+  </div>`;
+}
+function cost(){
+  const all=D.overview.all.physical;
+  const lines=D.members.map(k=>{
+    const s=D.work[k];
+    return row([esc(k),s.calls,s.credits,fmt(s.input),fmt(s.output),s.over_limit,(s.ms/1000).toFixed(1),s.wallet_delta_usd||'—',s.direct_estimate_cny||'—']);
+  }).join('');
+  return `<div class="panel"><h2>${tr('Study-wide usage','全批次消耗')}</h2>
+    <div class="note">${tr('All issues · The shared initial vote is counted once.','全部议题 · 各路径共用的首轮只计一次。')}</div>
+    ${table([tr('Member','成员'),tr('Calls','调用'),'Credits',tr('Input','输入'),tr('Output','输出'),tr('Over 512','超 512'),tr('Seconds','秒'),tr('Observed USD','观测美元变化'),tr('Est. CNY','估算人民币')],lines)}
+    <p class="note">${tr('Wallet changes cover '+all.wallet_readings+' request windows. Direct estimates cover '+all.direct_readings+' DeepSeek receipts. Blank amounts are unknown or inapplicable. Seconds include route checks.','钱包差额覆盖 '+all.wallet_readings+' 次调用窗口，直连估算覆盖 '+all.direct_readings+' 次 DeepSeek 回执。横线表示未知或不适用。耗时含逐次路由检查。')}</p>
+    <p class="note">${tr('A relay may report more output than requested. Its labels do not verify upstream identity. Totals are observed usage, not a settled invoice.','中转返回的输出数可能超过请求上限，型号标签不能验证上游身份。用量记录无法替代结算账单。')}</p>
+  </div>`;
+}
+function draw(){
+  document.documentElement.lang=zh?'zh':'en';
+  document.getElementById('lang').textContent=zh?'English':'中文';
+  document.getElementById('root').innerHTML=`
+    <h1>${tr('What changes after a second vote?','多听一轮，事实判断会更准吗？')}</h1>
+    <p class="dim">${tr('Six fictional issues · Three repeats · Six fixed seats · Up to 12 calls and 12 credits per path','六个合成议题 · 每题三次 · 固定六席 · 每条路径最多 12 次调用和 12 credits')}</p>
+    <div class="toggle tabs">${Object.keys(groups).map(k=>btn('group',k,name(groups,k),group===k)).join('')}</div>
+    ${comparison()}${panel()}${cost()}
+    <footer>${tr('Policy preferences have no answer key. The same models and tasks recur. Agreement alone cannot demonstrate better policy. This local viewer makes no network requests.','政策偏好没有标准答案。同一组模型和议题重复出现，意见更一致不等于政策更好。本页离线运行。')}</footer>`;
+}
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('button');
+  if(!el)return;
+  const data=el.dataset;
+  if(el.id==='lang')zh=!zh;
+  else if(data.group){
+    group=data.group;
+    if(group!=='all' && D.issues[topic].group!==group)topic=Object.keys(D.issues).find(k=>D.issues[k].group===group);
+  }else if(data.repeat)repeat=Number(data.repeat);
+  else if(data.member)seat=data.member;
+  else return;
+  const open=document.querySelector('details').open;
+  const x=document.querySelector('.voters').parentNode.scrollLeft;
+  const selector=el.id?'#lang':'[data-'+Object.keys(data)[0]+'="'+Object.values(data)[0]+'"]';
+  draw();
+  document.querySelector('details').open=open;
+  document.querySelector('.voters').parentNode.scrollLeft=x;
+  document.querySelector(selector).focus({preventScroll:true});
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='topic'){
+    topic=ev.target.value;
+    draw();
+    document.getElementById('topic').focus({preventScroll:true});
+  }
+});
+draw();
+</script>
+</html>

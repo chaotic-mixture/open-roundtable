@@ -1,0 +1,195 @@
+{
+  "billing": {
+    "allocated": 6615,
+    "charged": 3502,
+    "full_budget": 16,
+    "pending": 278,
+    "remaining": 3113,
+    "transferred": 512
+  },
+  "child_cases_with_different_replies": 0,
+  "chooser": {
+    "capabilities": [
+      "completion",
+      "thinking",
+      "tools",
+      "vision"
+    ],
+    "context": 262144,
+    "controls": [
+      false,
+      true
+    ],
+    "default": true,
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "model": "qwen3.5:4b",
+    "version": "0.40.26"
+  },
+  "csv_sha256_lf": "369fcca740e27b0f465a66d9358820c9e2eb8c8be0e177a01977511210b80663",
+  "dispatches": {
+    "child": 395,
+    "parent": 756,
+    "vector": 270
+  },
+  "engine": {
+    "backend": "455b67058941f61ab00101fc87a34bd8fe9b25e9c2f0cc196b3ef50ce58ca076",
+    "build": "b1-868803eb5",
+    "flags": [
+      "--offline",
+      "--no-webui",
+      "--no-mmproj",
+      "--load-mode",
+      "mmap",
+      "--flash-attn",
+      "on",
+      "--no-context-shift",
+      "-np",
+      "1",
+      "-ngl",
+      "34",
+      "-c",
+      "16384",
+      "-b",
+      "512",
+      "-ub",
+      "256",
+      "--cache-ram",
+      "0",
+      "--ctx-checkpoints",
+      "0",
+      "--no-cache-prompt",
+      "--reasoning",
+      "off",
+      "-t",
+      "8",
+      "--no-host",
+      "--no-repack"
+    ],
+    "server": "92a460dda6ca7c0f19d1ca638c3a28872f55106096f4dd1840afc4875883f1fd",
+    "template": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "weights": "sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50"
+  },
+  "illustrated": true,
+  "index": {
+    "incremental": {
+      "100": {
+        "calls": 1,
+        "seconds": 2.314067100000102,
+        "texts": 8,
+        "tokens": 170
+      },
+      "1000": {
+        "calls": 3,
+        "seconds": 0.6238554000738077,
+        "texts": 91,
+        "tokens": 2077
+      },
+      "10000": {
+        "calls": 26,
+        "seconds": 4.018034399894532,
+        "texts": 817,
+        "tokens": 18707
+      },
+      "100000": {
+        "calls": 210,
+        "seconds": 48.928236300183926,
+        "texts": 6714,
+        "tokens": 154256
+      }
+    },
+    "index_hash": "36511d824111a6f4a1371ee74bf1969d6de3f677e4143fa60cf480b67053e103",
+    "profile": {
+      "context": 512,
+      "digest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+      "dimensions": 384,
+      "model": "all-minilm:22m",
+      "version": "0.40.26"
+    },
+    "size": 100000,
+    "version": 1
+  },
+  "locked_utc": "2026-12-29T03:12:54.699333+00:00",
+  "prompt_tokens": {
+    "child": 216553,
+    "parent": 341219,
+    "vector": 5076
+  },
+  "reload_adjustment": {},
+  "rows": 945,
+  "scope": {
+    "credit_cap": 7,
+    "orders": [
+      0,
+      1,
+      2
+    ],
+    "sizes": [
+      100
+    ],
+    "task_count": 45
+  },
+  "source_sha256_lf": {
+    "docs/CR01_PROTOCOL.md": "397122004a3be492c410e10e425a149e96f8f22e3a23a3e191983c919206e3c7",
+    "examples/auto_consult.py": "9eef37619a04e4cad239f4de0c7743c669d21cc11b579aded8bc2c23ed2a22d8",
+    "examples/cr01_catalog.py": "5e93412b9db729e2b3675f65a257bd9b5fc8e9315fea93aa4ceae8b48c3b0f33",
+    "examples/cr01_experiment.py": "502042e4ed536977253b4a0994c6a434b682a415cb2f9aed2e364958c7b34d48",
+    "examples/cr01_local.py": "e80f235cd126e33a9f5776cc4911f324aa42327231d0ee18bb0199f6f9de060c",
+    "examples/cr01_search.py": "550a005fb69fb01c34e8c74d4d3215e7a0b990ce0232fc80b42770327c9334fc",
+    "examples/cr01_trial.py": "d29250049a5f6b92273984f3a9244c68289664a021655608e0f5ee1059ed99ba",
+    "examples/cr01_vectors.py": "6820a38d1e70315d3380c918221a1acc1474f246ee6fdf0bca62594f1130d740",
+    "examples/discussion_experiment.py": "51e3ce5ac8805c9a32089d002e76fb5d588ebcbd24a04bc73903a6ad2e870132",
+    "examples/discussion_turns.py": "3e1477db7bb4a5cdbb3f323a42f072fac73b4a6f7765f66e94428e888dabdc67",
+    "examples/generate_overnight.py": "94224a12bce0aab39ac029e30eb57561b99cfb17dff8c5a109a5d0625c063508",
+    "examples/overnight_inputs.txt": "b3bfe51765cc23f0f7ed857170a05367df5ce47333f21f878738f067b8ee7298",
+    "examples/overnight_score.py": "17fcd2e21e94a9b30381a158cdda76ceb073158a52c2641aec5fdd24e315cb7e",
+    "examples/peer_node.py": "02006bbb7c3266b35bb995281a4852d2dfebc84bcce8d38c74817e81e13d8650",
+    "examples/rule_discovery.py": "d4ef60fc5b019f860835d9e4197c630caac3100ce3dec22166af48ddb5d85422",
+    "open_roundtable/accounting.py": "2b6548b2181554788baa2a8b77b8b3b98f1fd669c60864a920216b513ebb7e71",
+    "open_roundtable/core.py": "833bfb0cb2ada39bf30b7c295c4874d5e1daba9cbb9f05873469255e1826c7f7",
+    "open_roundtable/local_model.py": "239a327a83fa919638b88e712b8d4317d1f48153cfdcb7ae26871ad2dfdb5703",
+    "open_roundtable/run_journal.py": "57f62c7a8ccdd497268d2e9dba259d3a6eeb3c82b4ad41baf09bb6e09210fb6c",
+    "open_roundtable/schedule_expert.py": "028c5293b8dafbd3d8529d733d25eade6842de331fb20f4e8e591f9da0767475"
+  },
+  "stops": {
+    "stop": 1151
+  },
+  "swap_first_two": true,
+  "task_hash": "ac770d6c124d345f776dd0fe6b72c054c593650fe74c66e7efb96617bdc2670d",
+  "timing": {
+    "batch_invocations": 1,
+    "catalog_prep": [
+      {
+        "order": 0,
+        "seconds": 0.0004929000278934836,
+        "size": 100
+      },
+      {
+        "order": 1,
+        "seconds": 0.000512800004798919,
+        "size": 100
+      },
+      {
+        "order": 2,
+        "seconds": 0.00036509998608380556,
+        "size": 100
+      }
+    ],
+    "catalog_seconds": 0.0013708000187762082,
+    "online_seconds": 165.29732789867558,
+    "text_engine_load_seconds": 114.687,
+    "text_engine_loads": 29,
+    "wall_seconds": 381.765816
+  },
+  "unique_requests": {
+    "child": 78,
+    "parent": 383,
+    "vector": 12
+  },
+  "version": 1,
+  "work": {
+    "chooser": 1151,
+    "executor": 876,
+    "index": 1205,
+    "vector": 270
+  }
+}

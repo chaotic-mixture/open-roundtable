@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open Roundtable · Phase 3</title>
+<style>
+:root{--ink:#153834;--paper:#f5f5ef;--line:#d6ddd5;--green:#087866;--red:#bc493a;--gray:#cbd3d1;--fade:#506660}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.52 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1250px;margin:auto;padding:2.2rem clamp(1rem,4vw,3.5rem) 5rem}
+header,.controls,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+#checkpoint{padding:.75rem 1rem;background:#fff3d5;border-radius:.5rem;margin-top:1rem}
+#checkpoint:empty{display:none}
+small,header strong{font-size:.79rem;letter-spacing:.07em;text-transform:uppercase;color:var(--fade)}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(2.15rem,4.6vw,3.9rem)/1.13 Georgia,"Songti SC",serif;letter-spacing:-.025em;margin:2rem 0 1rem}
+html:lang(zh) h1{font-size:clamp(1.45rem,7.5vw,3.6rem);text-wrap:balance}
+h2{font-size:1.45rem;margin:2.1rem 0 .75rem}
+h3{font-size:1.05rem}
+p{max-width:80ch}p+ p{margin-top:.6rem}
+.note,footer{font-size:.91rem;color:var(--fade);margin-top:.8rem}
+.controls{margin:1.25rem 0;justify-content:flex-start}
+label{font-size:.83rem;font-weight:600;display:grid;gap:.2rem;max-width:100%}
+select,button{font:inherit;font-size:.95rem;background:white;color:var(--ink);border:1px solid #96aaa1;border-radius:6px;padding:.58rem .8rem;max-width:100%;cursor:pointer}
+select:focus-visible,button:focus-visible,.scroll:focus-visible{outline:3px solid #196989;outline-offset:2px}
+.panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:1.2rem;min-width:0}
+.summary{background:#143d37;color:white;padding:1.6rem}
+.summary p{color:#d5e5db}
+.summary .note{max-width:none}
+details.panel{margin-top:.8rem}
+summary{cursor:pointer;font-weight:650}
+input[type=range]{accent-color:var(--green);min-width:0;width:100%;margin:0}
+.price label{grid-template-columns:1fr auto}
+.price input{grid-column:1/-1}
+.price output{color:var(--green)}
+#balance{font-size:1.12rem;display:block;margin-top:.8rem}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:1.3rem .7rem;margin:.9rem 0}
+.cards b{display:block;font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.3}
+.cards span{font-size:.84rem;color:#d5e5db}
+.scroll{border:1px solid var(--line);border-radius:12px;overflow:auto;background:white}
+table{width:100%;border-collapse:collapse;font-size:.9rem;white-space:nowrap;text-align:right}
+th,td{padding:.75rem .85rem;border-bottom:1px solid #e2e8e3}
+thead th{color:var(--fade);font-size:.8rem}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td,tr:last-child th{border-bottom:none}
+tr.target{background:#e0f4e9}
+tr.base{background:#fff3d5}
+.track{display:flex;width:clamp(130px,16vw,220px);border-radius:3px;overflow:hidden;height:13px;background:#ebedeb}
+.ok{background:var(--green)}.bad{background:var(--red)}.unknown{background:var(--gray)}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.85rem;color:var(--fade);margin-bottom:.7rem}
+.legend span:before{content:"";background:var(--color);border-radius:2px;display:inline-block;width:.7rem;height:.7rem;margin-right:.35rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1rem 0}
+ul,ol{margin:.7rem 0 0;padding-left:1.35rem}
+li{margin:.45rem 0}
+.key{display:inline-block;border-radius:4px;background:#eff3ef;font-size:.8rem;padding:0 .4rem;font-weight:650}
+.code{display:inline-block;padding:.1rem .28rem;margin-left:.12rem;min-width:1.3rem;border-radius:4px;text-align:center;color:white;font:600 .85rem/1.45 ui-monospace,monospace}
+.code.unknown{color:var(--ink)}
+.source{background:#e5f2e9;padding:.65rem .8rem;border-left:3px solid var(--green);margin-top:.7rem}
+.muted{background:#f3f4f3;border-color:#99a8a3}
+.vote{font-weight:700;font-size:1rem}
+footer{margin:2rem auto 0;padding-top:1rem;border-top:1px solid var(--line)}
+@media(max-width:790px){.cards{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.summary{padding:1rem}th,td{padding:.6rem}main{padding-top:1rem}}
+@media(max-width:470px){.cards{grid-template-columns:repeat(2,1fr)}.controls label{width:100%}header strong{letter-spacing:0}.panel{padding:.85rem}}
+</style>
+</head>
+<body><main>
+<header><strong>Open Roundtable &nbsp; / &nbsp; Phase 3</strong><button id="language" type="button">中文</button></header>
+<div id="checkpoint"></div>
+<h1 id="title"></h1><p id="lead"></p>
+<div class="controls">
+<label><span id="caseLabel"></span><select id="scope"></select></label>
+<label><span id="contrastLabel"></span><select id="contrast"></select></label>
+</div>
+<section class="panel summary" aria-live="polite" id="summary"></section>
+<details class="panel">
+<summary id="tradeTitle"></summary>
+<p class="note" id="tradeNote"></p>
+<div class="grid price">
+<label><span id="wrongLabel"></span><output id="wrongVal" for="wrong"></output><input id="wrong" type="range" min="1" max="30" value="1"></label>
+<label><span id="pendingLabel"></span><output id="pendingVal" for="pending"></output><input id="pending" type="range" min="0" max="30" value="0"></label>
+<label><span id="missingLabel"></span><output id="missingVal" for="missing"></output><input id="missing" type="range" min="0" max="10" value="0"></label>
+<label><span id="callsLabel"></span><output id="callsVal" for="calls"></output><input id="calls" type="range" min="0" max="5" step=".1" value="0"></label>
+</div>
+<strong aria-live="polite" id="balance"></strong><p class="note" id="interpret"></p>
+</details>
+<h2 id="pathTitle"></h2><div id="legend" class="legend"></div>
+<div class="scroll" id="paths" tabindex="0"></div>
+<p class="note" id="cost"></p><p class="note" id="coverage"></p>
+<details class="panel" id="conditional" hidden>
+<summary id="conditionalTitle"></summary>
+<p class="note" id="conditionalNote"></p>
+<div class="controls">
+<label><span id="ruleLabel"></span><select id="rule"></select></label>
+<p id="selectedReviews" aria-live="polite"></p></div>
+<div class="scroll" id="reviewTable" tabindex="0"></div>
+<p class="note" id="reviewCost"></p>
+</details>
+<h2 id="sourceTitle"></h2><div id="sourceStats" class="scroll" tabindex="0"></div>
+<p id="sourceNote" class="note"></p>
+<h2 id="trialTitle"></h2>
+<div class="controls">
+<label><span id="trialLabel"></span><select id="trial"></select></label>
+<label><span id="memberLabel"></span><select id="seat"></select></label>
+</div>
+<div class="row" id="options"></div>
+<div class="grid" id="sources"></div>
+<p id="peerInput" class="source"></p>
+<div id="seatVotes" class="scroll" tabindex="0"></div>
+<p id="seatNote" class="note"></p>
+<h2 id="allTitle"></h2><div class="scroll" tabindex="0" id="totals"></div>
+<footer id="end"></footer>
+<noscript>Enable JavaScript to view this local report, or open summary.md.</noscript>
+</main>
+<script>
+'use strict';
+const data=__EVIDENCE_DATA__;
+const $=id=>document.getElementById(id);
+const state={lang:document.documentElement.lang,scope:'all',contrast:0,trial:0,seat:data.seats[0],rule:'pending'};
+const weights={wrong:1,pending:0,missing:0,calls:0};
+const t=(en,zh)=>state.lang==='zh'?zh:en;
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>Number(n).toLocaleString('en-US');
+const delta=n=>(n>0?'+':'')+fmt(n);
+const labels={
+ first:['First poll','独立首投'],private:['Private review','独立复投'],facts:['Sources only','只补资料'],
+ views:['Preferences only','只看偏好'],both:['Sources + preferences','资料和偏好'],pooled:['Both sources upfront','一次给齐资料'],
+ all:['All cases','全部议题'],shade:['Shade','街道树荫与学校遮阳棚'],internet:['Internet','家庭上网补贴与公共网络'],meals:['Meals','校内早餐与周末餐包'],
+ reach:['Reach','覆盖人数'],quality:['Quality','服务质量'],timing:['Timing','服务时机'],equity:['Equity','公平'],
+ tie:['Tie','平票'],incomplete:['Incomplete','缺票未决'],A:['A','A'],B:['B','B']};
+const label=k=>t(...labels[k]);
+const setText=(id,s)=>{$(id).textContent=s};
+function select(id,choices,value){
+ $(id).innerHTML=choices.map(([v,s])=>'<option value="'+escapeHtml(v)+'"'+(v===value?' selected':'')+'>'+escapeHtml(s)+'</option>').join('');
+}
+function table(header,rows){
+ return '<table><thead><tr>'+header.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(([cls,name,...cells])=>'<tr class="'+cls+'"><th scope="row">'+name+'</th>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function bar(s){
+ const total=3*s.matched||1;
+ return '<div class="track" aria-hidden="true">'+[['ok',s.correct],['bad',s.wrong],['unknown',s.unknown]].map(([c,v])=>'<span class="'+c+'" style="width:'+100*v/total+'%"></span>').join('')+'</div>';
+}
+function ballot(v,key){
+ if(!v.vote)return escapeHtml(v.status);
+ return '<span class="vote">'+v.vote+'</span> &nbsp; '+label(v.reason)+' &nbsp; '+
+ Array.from(v.facts,(f,i)=>'<span class="code '+(f==='U'?'unknown':f===key[i]?'ok':'bad')+'">'+f+'</span>').join('');
+}
+function showTrade(){
+ const [a,b]=data.contrasts[state.contrast];
+ const d=data.overview[state.scope].comparisons[a+'-'+b];
+ const values=Object.keys(weights);
+ for(const field of values)setText(field+'Val',fmt(weights[field]));
+ const value=Math.round(10*(-d.delta_unknown-values.reduce((n,f)=>n+d['delta_'+f]*weights[f],0)))/10;
+ const result=value===0?t('Equal under these assumptions','按上述假设，两者持平'):
+   label(value>0?a:b)+t(' saves ',' 少损失 ')+fmt(Math.abs(value))+t(' loss units',' 个单位');
+ setText('balance',result);
+ setText('interpret',t('Differences in unknown checks, errors, pending polls, missing final ballots and calls appear in this order. ',
+   '未知、答错、未决、缺少的最终票和调用次数依次相差 ')+[d.delta_unknown,...values.map(k=>d['delta_'+k])].map(delta).join(' / '));
+}
+function showReviews(set){
+ $('conditional').hidden=!set.exploratory_reviews;
+ if(!set.exploratory_reviews)return;
+ setText('conditionalTitle',t('What if we reviewed only some first votes?','如果只对部分首投安排复投呢？'));
+ setText('conditionalNote',t('Exploratory replay after the checkpoint. Inspect the first poll before choosing a review. At least two valid voters are needed. Other trials keep their first decision. A failed review still counts.',
+ '检查点后的探索性回放。只根据首投信息决定要不要复投，至少要有两张有效首票。未触发时保留首投，已触发的复投即使失败也照计。'));
+ setText('ruleLabel',t('Review when','何时复投'));
+ select('rule',[['pending',t('Neither option reaches four votes','首投双方都不足四票')],
+   ['conflict',t('A claim receives both T and F','同一项事实同时有人判真和判假')]],state.rule);
+ const review=set.exploratory_reviews[state.rule],n=review.selected.length;
+ const names=review.selected.map(item=>label(item.issue)+' '+item.repeat).join(t(', ','、'));
+ setText('selectedReviews',t(n+' of '+set.paths.first.panels+' trials selected',set.paths.first.panels+' 组中选中 '+n+' 组')+(n?' · '+names:''));
+ const header=[t('Review','复投方式'),t('Right / wrong / U','对 / 错 / 未知'),t('Pending','未决'),t('Resolved','转为通过'),t('Newly pending','转为未决'),t('Skipped fixes / regressions','错过纠错 / 避免改错答案'),t('Calls / credits','调用 / credits'),t('Calls saved','省下调用'),'Tokens'];
+ $('reviewTable').innerHTML=table(header,['first',...Object.keys(review.paths)].map(a=>{
+   const r=a==='first'?set.paths.first:review.paths[a];
+   const skipped=[set.paths[a].WC-r.WC,set.paths[a].CW-r.CW].join(' / ');
+   return [a==='first'?'base':'',label(a),[r.correct,r.wrong,r.unknown].join(' / '),r.pending,r.resolved??'–',r.lost??'–',a==='first'?'–':skipped,r.calls+' / '+r.credits,a==='first'?'–':set.paths[a].calls-r.calls,fmt(r.tokens)];
+ }));
+ setText('reviewCost',t('Compare skipped corrections, avoided regressions and calls saved with always buying the same review. Reviewing unsettled polls alone preserves every initial decision by construction. This replay made no new calls.',
+ '与每组都复投相比，分别列出错过的错转对、避免的对转错和节省的调用。只复投未决议题时，原本已通过的决议自然保留。回放没有新增调用。'));
+}
+function render(){
+ const [arm,base]=data.contrasts[state.contrast];
+ const mark=a=>a===arm?'target':a===base?'base':'';
+ const set=data.overview[state.scope], diff=set.comparisons[arm+'-'+base], first=set.paths.first;
+ const items=data.panels.map((p,i)=>[i,p]).filter(([i,p])=>state.scope==='all'||p.issue===state.scope);
+ if(!items.some(([i])=>i===state.trial))state.trial=items[0][0];
+ document.documentElement.lang=state.lang;
+ if(data.checkpoint){
+   const m=data.checkpoint;
+   setText('checkpoint',t('Checkpoint · '+data.panels.length+' of 12 scheduled trials finished. The tables exclude '+m.tail.calls+' attempts in an unfinished trial. Total recorded calls including those attempts equal '+m.physical.calls+'.',
+     '中途检查点 · 计划 12 组，已跑完 '+data.panels.length+' 组。下表排除未完成组的 '+m.tail.calls+' 次尝试。包含这些尝试在内，已记录 '+m.physical.calls+' 次调用。'));
+ }
+ setText('tradeTitle',t('How much worse is a wrong answer than an unknown?','如果答错比回答未知代价更高，结论会变吗？'));
+ setText('tradeNote',t('Give an unknown check one loss unit. Set the cost of each event below. The starting values count only factual coverage. These hypothetical weights do not price policy outcomes or provider bills.','以一次未知为一个损失单位。下方可自行设定每种情况的代价。初始值只比较答对的数量。假设权重不代表政策得失或真实账单。'));
+ setText('wrongLabel',t('One wrong check','一次错误判断'));
+ setText('pendingLabel',t('One pending poll','一次未决'));
+ setText('missingLabel',t('One missing final ballot','一张最终选票缺失'));
+ setText('callsLabel',t('One inference attempt','一次推理尝试'));
+ showTrade();
+ setText('language',t('中文','English'));
+ setText('title',t('What is another vote worth?','再投一轮，能带来什么？'));
+ setText('lead',t('Six voters weigh three public choices. Compare access to a missing source with hearing which option others prefer and why.','六名成员讨论三项公共选择。分别查看补充原始资料、看到同伴选项和首要考虑因素带来的变化。'));
+ setText('caseLabel',t('Cases','议题范围'));setText('contrastLabel',t('Compare a path with its reference','选择比较路径和基准'));
+ select('scope',Object.keys(data.overview).map(k=>[k,label(k)]),state.scope);
+ select('contrast',data.contrasts.map(([a,b],i)=>[i,label(a)+' − '+label(b)]),state.contrast);
+ const signals=diff.signals;
+ const cards=[[t('Correct checks','答对变化'),diff.delta_correct],[t('Wrong checks','答错变化'),diff.delta_wrong],[t('Pending polls','未决变化'),diff.delta_pending],[t('Calls','调用变化'),diff.delta_calls],[t('Reported tokens','已知 tokens 变化'),diff.delta_tokens]];
+ $('summary').innerHTML='<h3>'+label(arm)+' − '+label(base)+'</h3><div class="cards">'+cards.map(([name,n])=>'<div><b>'+delta(n)+'</b><span>'+name+'</span></div>').join('')+'</div>'+
+ '<p>'+t('Of '+first.panels+' trials, '+signals.gain+' improved, '+signals.equal+' stayed level, '+signals.deterioration+' worsened on at least one measure and '+signals.partial+' had missing ballots.',first.panels+' 轮中，'+signals.gain+' 轮改善，'+signals.equal+' 轮持平，'+signals.deterioration+' 轮至少一项变差，'+signals.partial+' 轮有缺票。')+'</p>'+
+ '<p class="note">'+t('Of the '+3*diff.matched+' matched checks, '+diff.WC+' were wrong on the reference path and correct here, '+diff.CW+' crossed the other way and '+diff.UC+' went from unknown to correct. Parallel polls are separate samples.',3*diff.matched+' 项配对判断中，基准错误而本组正确 '+diff.WC+' 项，反向 '+diff.CW+' 项，基准未知而本组正确 '+diff.UC+' 项。并行分支之间的差异不代表同一成员先后改票。')+'</p>';
+
+ setText('pathTitle',t('Six ways to decide','六种决策路径'));
+ $('legend').innerHTML=[[t('Correct','正确'),'var(--green)'],[t('Wrong','错误'),'var(--red)'],[t('Unknown','未知'),'var(--gray)'],[t('Selected path','所选路径'),'#c1e5cd'],[t('Reference','比较基准'),'#f7dda5']].map(([name,c])=>'<span style="--color:'+c+'">'+name+'</span>').join('');
+ $('paths').innerHTML=table([t('Path','路径'),t('Checks','判断分布'),t('Right / wrong / U','对 / 错 / 未知'),t('Vote differences','与首投不同'),t('Pending','未决'),t('Calls / credits','调用 / credits'),'Tokens',t('Seconds','秒')],data.arms.map(a=>{
+   const s=set.paths[a];
+   return [mark(a),label(a),bar(s),[s.correct,s.wrong,s.unknown].join(' / '),a==='first'?'–':s.vote_differences,s.pending+' / '+s.panels,s.calls+' / '+s.credits,fmt(s.tokens),(s.ms/1000).toFixed(1)];
+ }));
+ const phys=set.physical;
+ setText('cost',t('Physical study for this selection, counting each shared first poll once, used '+phys.calls+' calls, '+phys.credits+' credits and '+fmt(phys.tokens)+' reported tokens. '+phys.missing_usage+' calls lacked usage and '+phys.over_limit+' exceeded the 512-token output request.','当前范围实际执行 '+phys.calls+' 次调用、'+phys.credits+' credits，已知 '+fmt(phys.tokens)+' tokens。共享首投只计一次，'+phys.missing_usage+' 次缺用量回执，'+phys.over_limit+' 次报告输出超过请求的 512 tokens。'));
+ setText('coverage',t('The same '+first.matched+' of '+first.panels*6+' member-trials have all six ballots. The first and pooled polls are independent one-round samples. Every path needs four matching votes.','共 '+first.panels*6+' 组成员记录，'+first.matched+' 组六票齐全。独立首投和一次给齐资料都只投一次，二者是独立取样。各路径均需四票才能通过。'));
+ showReviews(set);
+ setText('sourceTitle',t('Which report does each check need?','每项判断需要哪份资料？'));
+ const sources={own:t('Local only','只需自己的资料'),other:t('Other only','只需另一份资料'),joint:t('Both reports','必须合并两份资料')};
+ const cwu=s=>[s.correct,s.wrong,s.unknown].join(' / ');
+ $('sourceStats').innerHTML=table([t('Evidence required','所需资料'),label(arm),label(base),t('Correct Δ','答对变化'),t('Wrong Δ','答错变化'),t('Unknown Δ','未知变化')],
+   Object.entries(sources).map(([k,name])=>{
+     const v=set.sources[k],a=v[arm],b=v[base];
+     return ['',name,cwu(a),cwu(b),delta(a.correct-b.correct),delta(a.wrong-b.wrong),delta(a.unknown-b.unknown)];
+   }));
+ setText('sourceNote',t('Each triple counts correct, wrong and unknown. First, private and preferences-only voters have just the local source. A correct guess can still lack support. An unknown can reflect a missing report.','每组依次列出答对、答错和未知。首投、独立复投和只看偏好的成员均只有自己的资料。缺少必要资料时，答对也可能是猜中，回答未知可能合理。'));
+ setText('trialTitle',t('What did one voter see?','这一席拿到了什么？'));
+ setText('trialLabel',t('Trial','议题与轮次'));setText('memberLabel',t('Member','成员'));
+ select('trial',items.map(([i,p])=>[i,label(p.issue)+' · '+p.repeat]),state.trial);
+ select('seat',data.seats.map(n=>[n,n]),state.seat);
+ const p=data.panels[state.trial],issue=data.issues[p.issue],member=p.votes[state.seat],own=member.side;
+ $('options').innerHTML='<h3>A · '+escapeHtml(issue.options[0])+' &nbsp; / &nbsp; B · '+escapeHtml(issue.options[1])+'</h3><small>'+t('Repeat ','第 ')+p.repeat+t('',' 轮')+'</small>';
+ $('sources').innerHTML='<article class="panel"><h3>'+t('Source records','原始资料')+'</h3><p class="note">'+escapeHtml(issue.brief)+'</p>'+
+ '<div class="source"><strong>'+t('Initial report','首投资料')+'</strong><br>'+escapeHtml(issue.reports[own])+'</div>'+
+ '<div class="source muted"><strong>'+t('Additional report','补充资料')+'</strong><br>'+escapeHtml(issue.reports[1-own])+'</div></article>'+
+ '<article class="panel"><h3>'+t('Claims and full-information answers','待判断的说法与完整资料下的答案')+'</h3><ol>'+issue.claims.map((c,i)=>'<li>'+escapeHtml(c)+' <span class="key">'+issue.key[i]+'</span></li>').join('')+'</ol><p class="note">'+t('Only the local report supports claim '+(own+1)+'. The comparison needs both. A voter who lacks a source can reasonably say U.','首投手中的资料能判断第 '+(own+1)+' 项。第 3 项要合并两份材料。缺资料时回答未知是合理的。')+'</p></article>';
+ setText('peerInput',member.peers.length?
+   t('Anonymous entries in the preference prompts','带同伴偏好的请求中，匿名条目依次为')+' · '+member.peers.map(v=>v.vote+' '+label(v.reason)).join(' / '):
+   t('No request with peer preferences was attempted for this member.','该成员没有发出带同伴偏好的请求。'));
+ $('seatVotes').innerHTML=table([t('Path','路径'),t('Reports','资料份数'),t('Peer views','同伴偏好'),t('Choice · priority · checks','选择 · 首要考虑 · 判断'),t('Input / output','输入 / 输出'),t('Seconds','秒')],data.arms.map(a=>{
+   const turn=member.turns[a];
+   const reports=['pooled','facts','both'].includes(a)?2:1;
+   const visible=['views','both'].includes(a)?t('Yes','是'):t('No','否');
+   return [mark(a),label(a),turn.attempted?reports:'–',turn.attempted?visible:'–',ballot(turn,issue.key),(turn.input??'–')+' / '+(turn.output??'–'),(turn.ms/1000).toFixed(2)];
+ }));
+ setText('seatNote',(member.matched?t('Included in paired checks. ','该席计入本轮配对比较。'):t('Missing at least one ballot. Excluded from paired checks. ','该席缺票，未计入本轮配对比较。'))+t('T means true, F false and U insufficient evidence. Peers reveal only a vote and one priority. The key above was withheld from all voters.','T 为真，F 为假，U 为证据不足。同伴只透露一个选项和一项优先考虑因素。上方答案未发给模型。'));
+ setText('allTitle',t('Every member in this trial','本轮全体成员'));
+ $('totals').innerHTML=table([t('Member','成员'),...data.arms.map(label)],data.seats.map(n=>[n===state.seat?'target':'',n,...data.arms.map(a=>p.votes[n].turns[a].vote||'–')]).concat([['',t('A / B / missing','A / B / 缺票'),...data.arms.map(a=>[p.totals[a].A,p.totals[a].B,p.totals[a].missing].join(' / '))],['',t('Decision','决议'),...data.arms.map(a=>label(p.decisions[a]))]]));
+ setText('end',t('Three fictional choices. Each has four repeats. Preferences have no ground truth. The initial poll and each review are charged once on that path. The separate format exercise is excluded. See summary.md for billing coverage, missing data and member-level checks.','三道虚构议题，每题四次。政策选择没有标准答案。每条复投路径的成本都含首投。单独的格式测试不在内。账单覆盖、缺失情况与逐成员统计见 summary.md。'));
+}
+document.addEventListener('input',event=>{
+ const {id,value}=event.target;
+ if(Object.hasOwn(weights,id)){weights[id]=Number(value);showTrade()}
+});
+document.addEventListener('change',event=>{
+ const {id,value}=event.target;
+ if(!['scope','contrast','trial','seat','rule'].includes(id))return;
+ state[id]=['trial','contrast'].includes(id)?Number(value):value;
+ render();
+});
+document.addEventListener('click',event=>{
+ if(event.target.id==='language'){state.lang=state.lang==='en'?'zh':'en';render()}
+});
+render();
+</script>
+</body></html>

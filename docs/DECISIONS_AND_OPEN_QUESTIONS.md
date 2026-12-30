@@ -1,11 +1,23 @@
 # Decisions and open questions / 决定、候选与未决问题
 
+2026-12-29 · **OPEN** · [有限披露与协作成本](MINIMAL_COLLABORATION.md)。长期保留跨域资格去重与隐私、局部死锁判断、独立复核与共享结果的冲突、通用工具的维护与分支边界。不同 API 入口能否代表独立供给亦需核验。
+
+2026-12-29 · **OPEN** · [递归关系与权利守恒](RECURSIVE_RELATIONS.md)。长期保留跨社区隐私与多重代表核验、在途撤权、间接影响、证据同源及局部可见条件下的循环等待判定。尚未选定统一计票或调度规则。
+
+2026-12-29 · **OPEN** · [跨组织治理与制度演化](RECURSIVE_GOVERNANCE.md)。长期保留多重代表、资格互认、退出与信誉迁移、联盟垄断及信用传染问题。行会、联盟和类国家组织仅作观察类比。
+
+2026-12-29 · **OPEN** · [身份与信任边界](INDEPENDENCE_AND_OPENNESS.md)。独立性证据不足、违约重入与正常重组难以区分、跨社区责任承认均保留为长期问题。候选对照不构成准入决议。
+
 [中文立项记录](#记录类型) · [Current evidence](ROADMAP.md)
 
 The charter describes the project's aims. A prototype choice governs the named experiment only. Proposals become project policy through an explicit decision. Keep measurements tied to the version, workload and comparison that produced them.
 
 | Question | Current experiment | What could change the decision? |
 | --- | --- | --- |
+| Should a missing source trigger discussion? | Across [12 trials](../examples/evidence_results.md), providing two approved reports upfront settled every poll. After a first vote, [reviewing unresolved polls](../examples/evidence_results.md#conditional-reviews) with a second report settled five of six in replay. [Arithmetic advice](../examples/arithmetic_results.md) tests whether a model uses the reported numbers. | Does the replay result survive a prospective test? How much would obtaining and approving the reports cost? Do open arguments help after calculations are checked? |
+| Should a requester search before delegating? | In [CR-01](../examples/cr01_results.md#when-to-search-first), rules handled every restricted audit. The tree gained 19 open audits over immediate delegation at 19 additional credits. Reordering a linked pair erased the small-catalog workflow gain. | Handoff fees, provider contracts and the chooser can change the comparison. Changes to staffing need a separate experiment. |
+| Can local checks replace a second choice? | [CR-01B](../examples/cr01b_results.md) tests prerequisites on the first menu. The [visibility bound](CONSULTATION_THEORY.md#what-can-a-first-menu-establish) shows why absence and lack of permission can look identical. | Could a fresh, authorized statement about availability avoid some wider searches? Account for its cost, revocation and disclosure. |
+| Which decisions need a language model? | [CR-01C](../examples/cr01c_results.md) separates output recognition, clarification and typed planning. A preliminary step can use the last credit needed for a two-step workflow. | Check unseen domains, multilingual requests and real clarification costs before using this division of work by default. |
 | When should a planner ask for help? | Check whether a hard-feasible witness already attains an upper bound on the ordered priorities. Escalate a remaining gap to a bounded search. | Additional objectives, uncertain inputs or preferences coupling several shifts require another bound. |
 | How should a child table affect the result? | [Five-seat comparisons](CONSULTATION_THEORY.md#results-on-all-192-ballots) isolate the effect of required child settlement. [Advisory groups](CONSULTATION_THEORY.md#results-with-advisory-groups) preserve the final electorate and add ballots. | Which tasks require explicit child approval? How should new evidence affect a member's position and the cost of reviewing it? |
 | What counts as work? | Count charged work once throughout the tree. Reconcile reported costs, outstanding reservations and refunds. | Model usage lost before a receipt, untrusted operators and exchange across providers remain separate problems. |

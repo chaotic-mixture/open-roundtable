@@ -215,7 +215,76 @@ For a matched safe and unsafe roster differing by one hour, returning both earns
 
 The [fresh split cases](../examples/discussion_results.md#what-changed-on-the-11-split-polls) illustrate the difference between gross and net gains. On 27B direct discussion corrected five cases and spoiled three. Against stopping, the result had one fewer unsafe release and one fewer needless return for 55 additional calls. In the notation above, the measured reduction in loss was `R + B` before paying for that work. Against the equal-call private recheck, the error counts matched and there was one fewer unresolved case, worth `U` before differences in input, output and delay. These two comparisons answer different questions.
 
+### When the facts are checkable and the policy is a choice
+
+In the [mixed-panel trial](CIVIC_PROTOCOL.md), people could reasonably disagree on the relative value of cheaper fares and shorter waits. We can still check how many people each option serves. Use one first ballot as a common starting point. A second ballot with only one's own argument measures reconsideration. The other branch adds the other voters' initial testimony. Compare both with stopping and with each other.
+
+Let C, W and U denote correct, wrong and unknown on **one factual claim**. On the same voters and questions, the change in the number of correct answers is
+
+```text
+(W→C − C→W) + (U→C − C→U)
+```
+
+The first term captures net corrections. The second captures answers gained from uncertainty, net of withdrawals. Inspect U→W and W→U as well. A panel can fill in more unknowns and also make more false claims. A skipped turn has no answer and is outside this decomposition. Report missing votes on all scheduled slots, then recompute the original quorum on the intersection of valid voters. This sensitivity check leaves the information previously heard unchanged.
+
+An owner can compare two procedures by the reduction in wrong assertions, unanswered questions and pending decisions, weighted by their distinct costs, less incremental work. A wrong assertion may cost more than an explicit admission of uncertainty. If all that matters is the eventual policy outcome, factual counts alone cannot price it. A resolved vote shows that the procedure found a majority. It supplies no measure of how much either option improved people's lives. The [paired results](../examples/civic_results.md) also show why operational failures and changes of mind need separate denominators.
+
+### What did the other voters add?
+
+A second ballot can help because the voter had more time, obtained a missing measurement or saw what others valued. The [source study](EVIDENCE_PROTOCOL.md) holds the first ballot fixed and separates the latter two inputs. Let the first subscript indicate the presence of an additional source and the second indicate exposure to anonymous first preferences. For a measured outcome $Y$ on the same voters, compare
+
+| Question | Without the other input | With the other input |
+| --- | --- | --- |
+| What does a source add? | $Y_{10}-Y_{00}$ | $Y_{11}-Y_{01}$ |
+| What do preferences add? | $Y_{01}-Y_{00}$ | $Y_{11}-Y_{10}$ |
+
+The difference between the columns in either row is $Y_{11}-Y_{10}-Y_{01}+Y_{00}$. A negative interaction on correct answers means the combined gain was smaller than the sum of the two separate gains. It need not imply a harmful influence. Once a source has filled a gap, a second cue may have nothing left to add. Inspect wrong and unknown counts as well. Opinions may indirectly disclose information through the priorities people choose. The estimates also include the effects of input length and model sampling.
+
+When the reports are public and available at the outset, compare a fresh one-round poll with both reports against a two-round path that adds the same report later. The first measures the cost of deciding when evidence is already assembled. The second includes a prior commitment and reconsideration. A policy difference between these samples cannot establish that a voter changed their mind.
+
+#### When can we decide to review?
+
+There are two different decisions. If both reports are already available, the organizer can supply them before the first poll. Once that poll has been held with one report per seat, its cost is sunk. At that point an organizer can stop or use a review that starts from those exact votes. Substituting an independent poll with both reports would discard the cost of the first decision.
+
+For trial $i$, let $g_i$ be a decision to review based only on the initial ballots. If $F_i$ is an additive outcome for the first poll and $R_i$ the same outcome for a review path including its first poll, the replay total is
+
+$$
+\sum_i F_i + \sum_i g_i (R_i-F_i).
+$$
+
+This identity also counts calls. It assumes the recorded branch would stay the same if other branches were skipped. It does not model changes in caches, provider availability or voter memory. Selecting only unresolved first polls makes it impossible to lose a settled decision by construction. Any reduction in pending cases still needs to be weighed against additional errors and work. Two voters disagreeing about a fact is a different signal. Each could hold evidence that the other lacks, or one could be guessing. The [exploratory replay](../examples/evidence_results.md#conditional-reviews) tests these signals separately and keeps failed reviews.
+
+#### Pricing a factual error
+
+Take one unanswered factual check as a unit of loss. Let $w$ price a wrong assertion, $p$ an unresolved poll, $m$ a missing final ballot and $k$ an inference attempt in those units. Write each difference as the candidate total minus the reference total. The candidate's net benefit is
+
+$$
+-\Delta U-w\Delta W-p\Delta P-m\Delta M-k\Delta K.
+$$
+
+Use the same matched factual checks, count every attempted call and include pending outcomes across all trials. A missing response may already cause a pending outcome. Use a separate missing-ballot cost only for an additional consequence. If the wrong count rises and the other costs are zero, a positive benefit requires $w < -\Delta U/\Delta W$. A cost comparison in tokens, latency or currency needs its own units and observed coverage. Unreadable bills stay unknown.
+
+A separate question is whether a voter can apply a comparison even after receiving both counts. On a balanced pair that reverses a strict inequality, a constant answer can get half the items right and no pair right. The [local comparison](ARITHMETIC_ADVICE_PROTOCOL.md) scores both together. Changing the seed between twins can create apparent successes and failures without changing any individual score. The [seed check](ARITHMETIC_SENSITIVITY.md) counts both directions. For a typed comparison, a script can apply the declared operator without acquiring a policy vote.
+
+## What can a first menu establish?
+
+Consider a balanced pair of requests from [CR-01B](CR01B_PROTOCOL.md). Both ask for a weekly release verdict. In **Wider**, only the child has a complete permitted path. In **Denied**, no permitted path exists. The sentence, rule scope, first menu and missing-input marker match exactly. Assume a stateless decision using only these observations and randomness independent of the hidden case. No other evidence about the wider menu is available.
+
+Let $h$ be the chance of consulting the child for that observation. It must be the same for the two members of the pair. Success in Wider requires consultation, so its probability is at most $h$. In Denied, even perfect refusal can achieve at most one. The expected share of correct actions on this balanced pair therefore satisfies
+
+$$
+\Pr(\text{correct}) \leq \frac{1+h}{2}.
+$$
+
+At $h=0$ a blanket decline attains one half. At $h=1$ a perfect child can attain one. A fallible child can produce much less. This bound describes the information available before asking. A larger language model with the same inputs faces the same ambiguity. A fresh, authorized directory assertion about the availability of the missing input would change the observation and needs its own cost and privacy checks. Seeing the same missing reference twice adds no such evidence.
+
+The processing order also matters. In [CR-01C](CR01C_PROTOCOL.md), two menu lookups with checks cost four credits. A two-step service path costs two more. With seven credits, **one** credit remains for identifying the requested output. Spending one on a word check and then one on a model can leave a verified plan unaffordable. A gate that saves calls on easy requests can still lose deliveries on the difficult ones. Reserve enough for the remaining path before paying for an optional preliminary step. This calculation depends on the stated test prices and on the available paths.
+
 ## 中文摘要
+
+在 [CR-01B](CR01B_PROTOCOL.md) 的配对条件中，首轮看到的内容完全相同，一边只有子桌能补齐依赖，另一边没有授权路径。若咨询概率为 $h$，两边等权时的期望正确率至多为 $(1+h)/2$。即使每次都咨询，也要看子桌能否实际交付或正确拒绝。在 [CR-01C](CR01C_PROTOCOL.md) 的七个测试 credits 预算下，两层查找和检查占四个，两步执行占两个，需求识别只剩一个。事先查词再问模型，可能让已经找到的路径超出预算。
+
+[后续提案：重叠成员与循环控制](RECURSIVE_RELATIONS.md)讨论同一成员经多个小组返回时如何核对最终选票。下文原有实验结论仍限于各自的分组和表决条件。
 
 这是一个待检验的会诊策略，适用于明确列出优先顺序且每条偏好只涉及一个班次的任务。先忽略人员和房间之间的冲突，算出理论上能满足的最好偏好组合。如果现有合法方案已经达到这个上界，继续搜索无法改善偏好排序。否则按优先级逐项查找更好的可行方案。搜索超限时保留当前见证和已确定的前缀，未查明的条件保持未知。
 

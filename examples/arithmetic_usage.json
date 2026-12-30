@@ -1,0 +1,396 @@
+{
+  "design_sha256": "b102233d16bc2ff80d23d4c269a9bc556044191c67e3ba810bd5cbd56b2c5866",
+  "protocol_sha256_lf": "99136739e550e9255f3ce7c3e03a7eb5a7ed73e9778af5d57748288c362a91d5",
+  "files_sha256_lf": {
+    "arithmetic_turns.csv": "2ef2a8f88a7c89afdffce210f03174a85ee717f90cde434fc2307b135182a2f8",
+    "arithmetic_pairs.csv": "c57b200a82c902170a623fef8b5451487641f8421caabda6f4f85ced7b1cf20e"
+  },
+  "pairs": 18,
+  "complete": 18,
+  "paths": {
+    "raw": {
+      "success": 0,
+      "correct": 42,
+      "wrong": 43,
+      "unknown": 23,
+      "third_correct": 12,
+      "third_wrong": 11,
+      "third_unknown": 13,
+      "vote_differences": 2,
+      "vs_raw": 0
+    },
+    "extract": {
+      "success": 0,
+      "correct": 53,
+      "wrong": 44,
+      "unknown": 11,
+      "third_correct": 14,
+      "third_wrong": 17,
+      "third_unknown": 5,
+      "vote_differences": 2,
+      "vs_raw": 8
+    },
+    "counts": {
+      "success": 0,
+      "correct": 52,
+      "wrong": 41,
+      "unknown": 15,
+      "third_correct": 11,
+      "third_wrong": 14,
+      "third_unknown": 11,
+      "vote_differences": 3,
+      "vs_raw": 9
+    }
+  },
+  "counts_vs": {
+    "raw": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 18
+    },
+    "extract": {
+      "wins": 0,
+      "losses": 0,
+      "ties": 18
+    }
+  },
+  "groups": {
+    "internet": {
+      "pairs": 6,
+      "complete": 6,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 18,
+          "wrong": 9,
+          "unknown": 9,
+          "third_correct": 4,
+          "third_wrong": 3,
+          "third_unknown": 5,
+          "vote_differences": 2,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 22,
+          "wrong": 11,
+          "unknown": 3,
+          "third_correct": 4,
+          "third_wrong": 5,
+          "third_unknown": 3,
+          "vote_differences": 0,
+          "vs_raw": 4
+        },
+        "counts": {
+          "success": 0,
+          "correct": 21,
+          "wrong": 7,
+          "unknown": 8,
+          "third_correct": 2,
+          "third_wrong": 2,
+          "third_unknown": 8,
+          "vote_differences": 0,
+          "vs_raw": 4
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 6
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 6
+        }
+      }
+    },
+    "meals": {
+      "pairs": 6,
+      "complete": 6,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 15,
+          "wrong": 15,
+          "unknown": 6,
+          "third_correct": 5,
+          "third_wrong": 5,
+          "third_unknown": 2,
+          "vote_differences": 0,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 15,
+          "wrong": 17,
+          "unknown": 4,
+          "third_correct": 4,
+          "third_wrong": 6,
+          "third_unknown": 2,
+          "vote_differences": 0,
+          "vs_raw": 0
+        },
+        "counts": {
+          "success": 0,
+          "correct": 14,
+          "wrong": 19,
+          "unknown": 3,
+          "third_correct": 4,
+          "third_wrong": 7,
+          "third_unknown": 1,
+          "vote_differences": 1,
+          "vs_raw": 1
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 6
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 6
+        }
+      }
+    },
+    "shade": {
+      "pairs": 6,
+      "complete": 6,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 9,
+          "wrong": 19,
+          "unknown": 8,
+          "third_correct": 3,
+          "third_wrong": 3,
+          "third_unknown": 6,
+          "vote_differences": 0,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 16,
+          "wrong": 16,
+          "unknown": 4,
+          "third_correct": 6,
+          "third_wrong": 6,
+          "third_unknown": 0,
+          "vote_differences": 2,
+          "vs_raw": 4
+        },
+        "counts": {
+          "success": 0,
+          "correct": 17,
+          "wrong": 15,
+          "unknown": 4,
+          "third_correct": 5,
+          "third_wrong": 5,
+          "third_unknown": 2,
+          "vote_differences": 2,
+          "vs_raw": 4
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 6
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 6
+        }
+      }
+    },
+    "equality": {
+      "pairs": 9,
+      "complete": 9,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 24,
+          "wrong": 20,
+          "unknown": 10,
+          "third_correct": 6,
+          "third_wrong": 6,
+          "third_unknown": 6,
+          "vote_differences": 0,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 29,
+          "wrong": 17,
+          "unknown": 8,
+          "third_correct": 6,
+          "third_wrong": 8,
+          "third_unknown": 4,
+          "vote_differences": 0,
+          "vs_raw": 2
+        },
+        "counts": {
+          "success": 0,
+          "correct": 26,
+          "wrong": 19,
+          "unknown": 9,
+          "third_correct": 4,
+          "third_wrong": 7,
+          "third_unknown": 7,
+          "vote_differences": 2,
+          "vs_raw": 4
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 9
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 9
+        }
+      }
+    },
+    "reversal": {
+      "pairs": 9,
+      "complete": 9,
+      "paths": {
+        "raw": {
+          "success": 0,
+          "correct": 18,
+          "wrong": 23,
+          "unknown": 13,
+          "third_correct": 6,
+          "third_wrong": 5,
+          "third_unknown": 7,
+          "vote_differences": 2,
+          "vs_raw": 0
+        },
+        "extract": {
+          "success": 0,
+          "correct": 24,
+          "wrong": 27,
+          "unknown": 3,
+          "third_correct": 8,
+          "third_wrong": 9,
+          "third_unknown": 1,
+          "vote_differences": 2,
+          "vs_raw": 6
+        },
+        "counts": {
+          "success": 0,
+          "correct": 26,
+          "wrong": 22,
+          "unknown": 6,
+          "third_correct": 7,
+          "third_wrong": 7,
+          "third_unknown": 4,
+          "vote_differences": 1,
+          "vs_raw": 5
+        }
+      },
+      "counts_vs": {
+        "raw": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 9
+        },
+        "extract": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 9
+        }
+      }
+    }
+  },
+  "consistent": false,
+  "statuses": {
+    "ok": 108
+  },
+  "work": {
+    "raw": {
+      "calls": 36,
+      "credits": 36,
+      "local_calls": 36,
+      "input": 13416,
+      "output": 1006,
+      "tokens": 14422,
+      "missing_usage": 0,
+      "over_limit": 0,
+      "cached": 0,
+      "cache_readings": 0,
+      "ms": 17486,
+      "wallet_readings": 0,
+      "wallet_delta_usd": null,
+      "direct_readings": 0,
+      "direct_estimate_cny": null,
+      "model_credits": 36,
+      "advisor_credits": 0
+    },
+    "extract": {
+      "calls": 36,
+      "credits": 72,
+      "local_calls": 36,
+      "input": 14976,
+      "output": 940,
+      "tokens": 15916,
+      "missing_usage": 0,
+      "over_limit": 0,
+      "cached": 0,
+      "cache_readings": 0,
+      "ms": 12546,
+      "wallet_readings": 0,
+      "wallet_delta_usd": null,
+      "direct_readings": 0,
+      "direct_estimate_cny": null,
+      "model_credits": 36,
+      "advisor_credits": 36
+    },
+    "counts": {
+      "calls": 36,
+      "credits": 72,
+      "local_calls": 36,
+      "input": 15548,
+      "output": 936,
+      "tokens": 16484,
+      "missing_usage": 0,
+      "over_limit": 0,
+      "cached": 0,
+      "cache_readings": 0,
+      "ms": 12351,
+      "wallet_readings": 0,
+      "wallet_delta_usd": null,
+      "direct_readings": 0,
+      "direct_estimate_cny": null,
+      "model_credits": 36,
+      "advisor_credits": 36
+    }
+  },
+  "physical": {
+    "calls": 108,
+    "credits": 180,
+    "local_calls": 108,
+    "input": 43940,
+    "output": 2882,
+    "tokens": 46822,
+    "missing_usage": 0,
+    "over_limit": 0,
+    "cached": 0,
+    "cache_readings": 0,
+    "ms": 42383,
+    "wallet_readings": 0,
+    "wallet_delta_usd": null,
+    "direct_readings": 0,
+    "direct_estimate_cny": null,
+    "model_credits": 108,
+    "advisor_credits": 72
+  }
+}

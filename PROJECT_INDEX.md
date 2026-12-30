@@ -1,6 +1,38 @@
 # Open Roundtable — Project index / 项目入口
 
+**Phase 3 · What changes a ballot?** [Twelve trials](examples/evidence_results.md) · [Six paths](docs/EVIDENCE_PROTOCOL.md) · [Conditional reviews](examples/evidence_results.md#conditional-reviews) · [Cost assumptions](docs/CONSULTATION_THEORY.md#pricing-a-factual-error) · [Non-voting calculation](examples/evidence_citations.py) · [Frozen checkpoint](examples/evidence_checkpoint/README.md) · [中文摘要](examples/evidence_results.md#中文摘要). Run `python -m examples.evidence_report --out reports/evidence-offline --bundle reports/evidence.zip` for the bilingual viewer and portable verifier.
+
+**Phase 3 · When a script can verify a claim.** [Local results](examples/arithmetic_results.md) · [Paired claims](docs/ARITHMETIC_ADVICE_PROTOCOL.md) · [Model and seed check](docs/ARITHMETIC_SENSITIVITY.md) · [Question scope](docs/ARITHMETIC_FOCUS.md) · [中文摘要](examples/arithmetic_results.md#中文摘要). Run `python -m examples.arithmetic_focus` to compare a full ballot with a single numerical question.
+
+**Phase 3 · Mixed-model votes.** [Protocol and costs](docs/CIVIC_PROTOCOL.md) · [Paired outcomes](examples/civic_results.md) · [中文摘要](examples/civic_results.md#中文摘要). Run `python -m examples.civic_report --out reports/civic-offline` to explore six synthetic dilemmas without provider credentials.
+
+**Phase 3 · CR-01 follow-up.** [Visible dependencies and delegation](examples/cr01b_results.md) · [Interpreting the request](examples/cr01c_results.md) · [Information and cost bounds](docs/CONSULTATION_THEORY.md#what-can-a-first-menu-establish) · [Read-only relay checks](docs/API_TEST_GUIDE.md#read-only-checks-for-relay-services). Run `python -m examples.cr01_followup_view --compare automatic` to compare five measured routes on 72 paired requests. Use `--criteria` to check the two protocols separately.
+
+[本机修补实验与云端预试](examples/cr01b_results.md#中文说明) · [自然语言需求与工具执行](examples/cr01c_results.md#中文说明) · [API 设置与费用控制](docs/API_TEST_GUIDE.md#本地密钥配置与费用控制)
+
+2026-12-29 · [最小充分协作与领域工具演化](docs/MINIMAL_COLLABORATION.md) · [低成本 API 与中转对照指南](docs/API_TEST_GUIDE.md)。本地和免费直连预试分组，付费与中转调用保持关闭。
+
 [English quick start](README.md#english-quick-start) · [v0.0.8 acceptance and reproduction](docs/V0.0.8.md) · [中文任务索引](#按任务定位)
+
+**Phase 3 research · CR-01.** [Compare discovery methods and immediate delegation](examples/cr01_results.md) with the same people, permissions and budget. The [protocol](docs/CR01_PROTOCOL.md) separates retrieval from [changes in staffing](docs/ORGANIZATIONAL_ADAPTATION.md). Run `python -m examples.cr01_report --table` for the offline comparison.
+
+2026-12-29 · [重叠成员、表决授权与循环控制](docs/RECURSIVE_RELATIONS.md)已整理五人反例和候选对照，暂未运行。
+
+2026-12-29 · [递归组织、局部治理与制度自发演化](docs/RECURSIVE_GOVERNANCE.md)已整理局部互认与代表协作的研究提案，尚未验证。
+
+2026-12-29 · [圆桌独立性与开源策略](docs/INDEPENDENCE_AND_OPENNESS.md)已列为长期开放研究。女巫攻击、身份洗白与跨社区信任仍待验证。
+
+2026-12-29 · [服务承诺的流通、核销与组织退出](docs/COMMITMENT_LIFECYCLE.md)已整理为 Phase 4 对照提案，尚未运行。
+
+2026-12-29 · Phase 4 新增[协作归因与反刷](docs/CONTRIBUTION_ATTRIBUTION.md)、[资源与服务承诺](docs/SERVICE_COMMITMENTS.md)两份研究提案。仅完成对照设计。
+
+[贡献与资源交换驱动的组织自然选择](docs/RESOURCE_SELECTION.md) · 2026-12-28 已整理 Phase 4 研究问题与对照方案，尚未试验。
+
+[组织能力固化与自适应演化](docs/ORGANIZATIONAL_ADAPTATION.md) · 2026-12-28 已整理组织变更条件与排班对照方案，待验证。
+
+[能力发现与复用 CR-01 至 CR-03](docs/CAPABILITY_REUSE.md) · 2026-12-29 [CR-01 固定成员的检索与委派对照](examples/cr01_results.md#中文说明)单列候选、交付和消耗。CR-02、CR-03 与缩编仍是研究提案。
+
+[规模化智能体研发组织：外部参考与研究问题](docs/AGENT_RESEARCH_ORGANIZATIONS.md) · 2026-12-28 整理本次讨论、Anthropic/METR材料与计数口径，关联会诊、能力复用、验证和经验继承；仅归档参考，未改章程、阶段验收或实现。
 
 See the [roadmap](docs/ROADMAP.md) for evidence and open questions across all six phases.
 

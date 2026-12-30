@@ -1,0 +1,7 @@
+repeat,issue,arm,member,attempted,status,vote,facts,input,output,cached,total,ms,wallet_delta_usd,returned_model,reason
+0,practice,first,gpt-6.2-sol,1,ok,A,TUU,293,29,,322,3641,0.00006132,,timing
+0,practice,first,claude-sonnet-4-6,1,ok,A,UFU,3964,66,,4030,2938,,,reach
+0,practice,first,gemini-4-neon,1,ok,A,TUU,292,32,,324,14719,,,timing
+0,practice,first,glm-5.3-flash,1,ok,B,UFU,296,1360,,1656,16859,,,timing
+0,practice,first,deepseek-flash,1,ok,A,TUU,324,24,0,348,625,,,reach
+0,practice,first,qwen3.5:4b,1,ok,B,UTF,304,26,,,5485,,,equity

@@ -230,6 +230,24 @@ Each ledger must contain one returned model call. Compare `criteria_met` in prio
 
 ### Listen to the other voters and vote again
 
+**Phase 3 · What does a second vote add?** In a [six-seat comparison](examples/evidence_results.md), sharing both reports upfront settled all 12 choices in 72 calls. A second vote with the missing report and peer priorities took 142 calls, made one fewer factual error and left two choices unresolved. Only three trials returned all 36 ballots. The [fixed protocol](docs/EVIDENCE_PROTOCOL.md), an [exploratory replay of conditional reviews](examples/evidence_results.md#conditional-reviews) and a [local arithmetic comparison](examples/arithmetic_results.md) address different questions.
+
+```sh
+python -m examples.evidence_report --out reports/evidence-offline --bundle reports/evidence.zip
+python -m examples.evidence_citations --sources-only
+python -m examples.arithmetic_focus
+```
+
+Open `reports/evidence-offline/index.html` to inspect each member's inputs, change the cost of a wrong answer or review only unresolved first votes. Extract the ZIP and run `python -I -B verify.py` in its folder for an independent check. The [citation replay](examples/evidence_results.md#arithmetic-as-a-non-voting-source) attaches a checked calculation in a new SQLite ledger. It keeps the original votes intact. These commands work offline.
+
+**Phase 3 research in progress.** The [mixed-model study](examples/civic_results.md) gives six voters a choice on six fictional public issues. Each first vote leads to two fresh reviews, one private and one with anonymous peer arguments. The [protocol](docs/CIVIC_PROTOCOL.md) separates fact corrections, previously unknown answers, changed votes and unresolved decisions. The interactive viewer works offline from the numeric export.
+
+```sh
+python -m examples.civic_report --out reports/civic-offline
+```
+
+Open `reports/civic-offline/index.html` to compare issues and repeats. Generating this report requires no API keys. The separate live runner can incur provider charges.
+
 The [live discussion protocol](docs/DELIBERATION_PROTOCOL.md) gives five local model roles the same proposal. Each records a private first position. The second round can include the other four opinions, the pooled facts alone or only the member's original evidence. Each procedure has a ten-call, ten-credit ceiling per issue. The [model guide](docs/MODEL_CAPABILITIES.md) explains how to inspect the installed model and limit reasoning.
 
 The [results and case studies](examples/discussion_results.md) compare Qwen3.5 9B and 27B on 24 synthetic rosters with two ways of sharing the facts. A group could unanimously miss an actual overlap. To inspect the recorded changes and costs without installing a model, run
@@ -585,7 +603,54 @@ Run `python -m examples.rule_discovery --dispatch` from the repository root. A r
 
 Here `extra` and `missed` count providers relative to the declared requirements. An extra selection triggers an offer check before the requester sends any shifts. Filtering earlier saved 21 such requests in this run. Both modes completed the same audits without calling a model. [Experiment and provider definitions](examples/rule_discovery.py)
 
+### Search before delegating a task
+
+The [CR-01 comparison](examples/cr01_results.md) keeps the requester, child, four service providers, permissions and seven-credit ceiling fixed. It reuses nine public rosters with five kinds of request. The directory grows from 100 to 100,000 registrations. The same local Qwen3.5 4B chooser sees a rule-filtered list, full descriptions, a tree branch, word matches, semantic matches or linked services. Immediate delegation provides the seventh comparison. The [protocol](docs/CR01_PROTOCOL.md) distinguishes a visible solution, a valid selection, successful execution and recovery by the child.
+
+The rule shortcut solved all 108 restricted audits with no chat calls. Across all requests the tree completed 230 of 432 answerable cases for 1,823 test credits. Immediate delegation completed 202 for 1,430 credits. A second decision after an explicit refusal rescued two answers and overturned 51 correct refusals. [Results by request, directory size and fallback reason](examples/cr01_results.md#when-to-search-first)
+
+Run the following offline from the repository root. In the paired table, a win is a request solved or correctly declined only by that route. A positive cost difference means the route spent more than immediate delegation.
+
+```console
+python -m examples.cr01_report --table
+python -m examples.cr01_report --by family --compare delegate --table
+python -m examples.cr01_report --handoffs --table
+python -m examples.cr01_report --audit
+python -m examples.cr01_view reports/cr01.html
+```
+
+Open the resulting HTML file locally to filter the two measurements, compare requests and inspect the plans in English or Chinese. Choose a new path for a second export.
+
+[Run with local models](examples/cr01_results.md#repeat-with-local-models) · [Separate staffing proposal](docs/ORGANIZATIONAL_ADAPTATION.md)
+
+### Choose the output before choosing services
+
+[CR-01B](examples/cr01b_results.md) tests what to do after retrieval. The requester can ask a child, repair a missing input that is already visible, or use a declared output type to construct the plan. [CR-01C](examples/cr01c_results.md) removes the explicit type and compares word matching with a model that sees only the sentence. Both studies keep the seven-credit limit. Six synthetic rosters generate 72 shared requests. Thirty new sentences test exclusions and clarification separately.
+
+Repairing a visible dependency raised deliveries from 8 to 16 of 36 answerable requests. Keeping clear declines and repairing plans saved 20 model calls together but cost 14 additional test credits. With the requested type given, a tool delivered all 36 answers and declined all 36 unavailable requests. The cost of recognizing the type from words is measured separately.
+
+Using the same model just to identify the output led to 72 correct actions on the 72 shared requests. Those requests repeat only nine sentences. On [30 new sentences](examples/cr01c_results.md#thirty-new-sentences), the model led to 20 correct actions against 15 for word matching. It helped on release decisions and totals, while the word rules did better on incident details and unavailable pay calculations. The projected gate saved calls but sometimes left too little budget to execute the plan.
+
+These offline commands compare five measured routes, check the decision criteria and create a bilingual report. Use a new HTML path. The report separates measured calls from projections, including cases where the preliminary check leaves too little budget to execute a plan.
+
+```console
+python -m examples.cr01_followup_view --compare automatic
+python -m examples.cr01_followup_view --compare words --by condition
+python -m examples.cr01_followup_view --criteria
+python -m examples.cr01_followup_view reports/followup.html
+```
+
+[What a first menu can establish](docs/CONSULTATION_THEORY.md#what-can-a-first-menu-establish) · [Separate API pilot and price checks](examples/cr01b_results.md#optional-free-api-pilot) · [Read-only relay checks](docs/API_TEST_GUIDE.md#read-only-checks-for-relay-services)
+
 ## 中文指南
+
+**Phase 3 资料与偏好**　[六条路径对照](examples/evidence_results.md#中文摘要)完成 12 组。一次给齐资料用了 72 次调用，12 组均形成决议。补资料并听取偏好后复投用了 142 次调用，少错 1 项，2 组未决。运行 `python -m examples.evidence_report --out reports/evidence-zh --language zh --bundle reports/evidence-zh.zip`，打开目录里的 `index.html`，可查看逐席选票、调节答错与未决的代价，或回放仅在首投未决时复投的结果。[本机复验](examples/arithmetic_results.md#中文摘要)比较两种模型对同一组数字的判断。运行 `python -m examples.evidence_citations --sources-only` 可只看脚本核算的三份结果，不调用模型。
+
+**Phase 3 多模型讨论**　[六席对照](examples/civic_results.md#中文摘要)用同一份首投分别进行独立复投和听取同伴后的复投。六个合成议题各重复三次。运行 `python -m examples.civic_report --out reports/civic-zh --language zh`，打开目录里的 `index.html` 可离线查看逐题表决、事实纠错、缺票和实际消耗。
+
+**Phase 3 后续实验**　[CR-01B](examples/cr01b_results.md#中文说明)比较首轮修补依赖、追加委派和直接使用已声明类型。[CR-01C](examples/cr01c_results.md#中文说明)让模型只理解用户要什么，工具负责选择和执行。模型在原 72 个请求上全部正确，原句仅 9 种。换成 30 句新表述后，模型正确 20 句、词面规则正确 15 句。运行 `python -m examples.cr01_followup_view reports/followup-zh.html --language zh` 生成中文逐题对照。免费 API 预试、中断批次和离线推算都与正式实测分列。
+
+**Phase 3 研究进展**　[CR-01 能力发现对照](examples/cr01_results.md#中文说明)把检索与缩编拆开。七组都使用固定成员和每题 7 credits 的上限。限定服务的审计用规则即可，开放审计中树形检索比直接委派多交付 19 次。运行 `python -m examples.cr01_report --by size --table` 查看分档表现，运行 `python -m examples.cr01_report --handoffs --table` 查看各种追加委派的收益和代价。预试与未完成的 9B 批次不进入 4B 正式统计。
 
 **v0.0.8 的 Phase 3 真实讨论实验**覆盖独立首轮、听取同伴意见后的复投、强制委派和咨询模式，并设有独立复查与仅合并事实两组对照。运行 `python -m examples.discussion_report --table` 可离线复算主实验和分歧复验。[验收摘要与规则检查示例](docs/V0.0.8.md#中文验收摘要) · [两种模型的结果](examples/discussion_results.md#中文结论) · [实验设计](docs/DELIBERATION_PROTOCOL.md#中文摘要) · [本机推理设置](docs/MODEL_CAPABILITIES.md#本机模型与推理预算) · [单表复现](#listen-to-the-other-voters-and-vote-again)
 

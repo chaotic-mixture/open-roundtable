@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>Open Roundtable · CR-01B / CR-01C</title>
+<style>
+:root{font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#143537;background:#f7f8f4;--line:#d5dfd8;--ink:#102e30;--green:#026859;--rust:#ad462c}
+*{box-sizing:border-box}body{margin:0}main{max-width:1260px;margin:auto;padding:22px clamp(15px,4vw,60px) 68px}
+header,nav,.between,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.between{justify-content:space-between}header{padding:0 0 13px;border-bottom:2px solid var(--ink);font-size:13px;font-weight:700;letter-spacing:.09em}
+h1{font:normal clamp(32px,4.25vw,54px)/1.14 Georgia,"Microsoft YaHei",serif;letter-spacing:-.022em;margin:28px 0 8px}
+h2{font-size:19px;margin:0;font-weight:660}.between{margin:24px 0 12px}
+p{color:#466260;max-width:965px;margin:9px 0 15px}.note{font-size:13px;line-height:1.6}
+button,select{border:1px solid #adc2bb;padding:7px 11px;font-size:14px;color:inherit;font-family:inherit;border-radius:5px;background:#fff;cursor:pointer}
+button:hover{background:#e5eeeb}button:focus-visible,select:focus-visible{outline:3px solid #eb9739;outline-offset:2px}
+nav{padding:5px 0 12px}nav button{border:1px solid var(--line);font-weight:600}
+nav button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.filters{align-items:end;gap:12px;margin:3px 0 18px}label{font-size:12px;font-weight:600;color:#496663}
+.filters label{flex:1 1 135px}label select{display:block;margin-top:5px;width:100%;min-height:38px;color:var(--ink)}
+#count{font-size:13px;color:var(--green);font-weight:680;letter-spacing:.02em}
+#deltas{border:1px solid var(--line);background:white;border-radius:6px;display:grid;grid-template-columns:repeat(4,1fr);font-variant-numeric:tabular-nums}
+#deltas div{padding:14px 18px;font-size:13px;border-right:1px solid var(--line);color:#47615e}
+#deltas div:last-child{border-right:none}#deltas strong{font-size:27px;font-weight:600;display:block;color:var(--ink)}
+#deltas strong.plus,.plus{color:var(--green)}#deltas strong.minus,.minus{color:var(--rust)}
+.scroll{max-width:100%;overflow:auto;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);background:#fff}
+table{border-collapse:separate;border-spacing:0;white-space:nowrap;width:100%;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:11px 10px;border-bottom:1px solid #e2eae5}th{position:sticky;top:0;background:#e6eeea;font-size:12px;z-index:1}
+td:first-child,th:first-child{text-align:left;font-weight:600}tr:last-child td{border-bottom:0}
+td small{font-size:11px;color:#805614;background:#fff1cb;padding:2px 5px;border-radius:3px;margin-left:5px}
+.track{display:inline-block;background:#e4ece9;overflow:hidden;border-radius:3px;width:76px;height:8px;vertical-align:middle;margin:0 9px 2px 0;text-align:left}
+.track span{display:block;height:100%;background:#138475}.emphasis td{background:#ebf7f0}
+#scenarios button{border:none;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:1px;color:var(--green)}
+#details{max-height:445px}#details td:nth-child(2){min-width:240px;white-space:normal;max-width:410px;text-align:left}
+#details td{padding:9px;font-size:12px}#details small{background:none;color:#536762;display:block}
+#foot{border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+@media(max-width:760px){#deltas{grid-template-columns:repeat(2,1fr)}#deltas div{padding:9px 15px}#deltas strong{font-size:23px}
+  header{font-size:11px}nav{gap:5px}nav button{font-size:12px;padding:7px}.filters{gap:8px}td,th{padding:10px 8px}}
+</style>
+<main>
+<header><span>OPEN ROUNDTABLE &nbsp; / &nbsp; PHASE 3 &nbsp; · &nbsp; CR-01</span><button id="locale" type="button"></button></header>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<nav id="studies"></nav>
+<section id="filters" class="filters"></section>
+<section aria-live="polite"><div class="between"><h2 id="pair"></h2><span id="count"></span></div><div id="deltas"></div></section>
+<p id="interpretation" class="note"></p>
+<div class="scroll" id="summary"></div>
+<p id="legend" class="note"></p>
+<div class="between"><h2 id="groupsTitle"></h2><span id="pick" class="note"></span></div>
+<div class="scroll" id="scenarios"></div>
+<div class="between"><h2 id="casesTitle"></h2><span id="caseFilter"></span></div>
+<div class="scroll" id="details"></div>
+<p id="foot" class="note"></p>
+</main>
+<script>
+'use strict';
+const data = /*DATA*/;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const state = {zh:data.language==='zh',study:'retrieval',scope:'all',order:'all',group:'all',compare:'selective',outcome:'all'};
+const studies = {
+  retrieval:['01  Visible dependencies','01  可见依赖'],
+  shadow:['02  Same replies','02  固定原答复'],
+  repeat:['03  Infer the output','03  识别需求'],
+  challenge:['04  New wording','04  新表述'],
+  joint:['05  Five measured routes','05  五组实测']
+};
+const labels = {
+  automatic:['Automatic','追加委派'],selective:['Selective','选择性处理'],contract:['Contract','已声明类型'],
+  repair_only:['Repair only','仅修补依赖'],hold_only:['Keep declines','仅保留拒答'],combined_replay:['Both','两项合用'],
+  words:['Words','词面识别'],model:['Model','模型识别'],gate:['Gate','按需识别'],
+  linked:['Linked','依赖可见'],wider:['Wider','子桌可补齐'],denied:['Denied','缺少授权'],partial:['Partial','仅部分日期'],
+  payroll:['Payroll','缺少费率'],counts:['Counts','违规计数'],findings:['Incident details','事件明细'],decision:['Release verdict','放行判断'],
+  wages:['Wages','薪资金额'],clarify:['Clarification','澄清请求'],invalid:['Invalid','无效答复'],
+  incompatible:['Incompatible','不兼容'],declined:['Declined','拒绝'],selected:['Selected','选中'],bad_index:['Unknown ID','编号无效'],
+  budget:['Budget stop','预算不足'],all:['All','全部'],win:['Improved','改善'],loss:['Worse','变差'],miss:['Still unresolved','仍未解决']
+};
+const projected = new Set(['repair_only','hold_only','combined_replay','gate']);
+const tr = (en,zh) => state.zh?zh:en;
+const label = k => labels[k]?tr(...labels[k]):String(k);
+const uniq = xs => Array.from(new Set(xs));
+const getRoutes = study => study==='joint'?['automatic','model','selective','contract','words']:
+    study==='retrieval'?['automatic','selective','contract']:
+    study==='shadow'?['automatic','repair_only','hold_only','combined_replay']:['words','model','gate'];
+const total = (rows,arm,k) => rows.reduce((n,r)=>n+r.choices[arm][k],0);
+const delta = (rows,a,b,k) => total(rows,a,k)-total(rows,b,k);
+const better = (r,a,b) => r.choices[a].score-r.choices[b].score;
+function display(n,positive=true){
+  const cl = n===0?'':(n>0)===positive?'plus':'minus';
+  return '<span class="'+cl+'">'+(n>0?'+':'')+n+'</span>';
+}
+function meter(n,d){
+  if(!d) return '—';
+  return '<span class="track"><span style="width:'+(100*n/d)+'%"></span></span>'+n+'/'+d;
+}
+function column(id,name,options){
+  return '<label>'+name+'<select id="'+id+'">'+options.map(([k,v])=>'<option value="'+esc(k)+'" '+
+      (state[id]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
+}
+function table(head,body){
+  return '<table><thead><tr>'+head.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+
+    body.map(([cells,cl])=>'<tr class="'+(cl||'')+'">'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function render(){
+  document.documentElement.lang=state.zh?'zh-Hans':'en';
+  $('locale').textContent=tr('中文','English');
+  const isC = ['repeat','challenge'].includes(state.study), extra=state.study==='challenge',joint=state.study==='joint';
+  const routes=getRoutes(state.study), a=state.compare,b=routes[0];
+  const active=data.items.filter(r=>r.sample===(extra?'challenge':'repeat'));
+  const split=extra?'expected':'condition';
+  const groups=uniq(active.map(r=>r[split]));
+  const inScope=active.filter(r=>(state.scope==='all'||state.scope===r.scope)&&(state.order==='all'||state.order===String(r.order)));
+  const rows=inScope.filter(r=>state.group==='all'||state.group===r[split]);
+  const like=key=>[key,label(key)], all=like('all');
+  $('title').textContent=joint?tr('Where does the model help most?','模型用在哪一步最有效？'):
+    isC?tr('Who should interpret the request?','谁来理解用户的需求？'):tr('When does a second choice help?','什么时候值得再委派一次？');
+  $('intro').textContent=({
+    joint:tr('Match the same 72 requests across two experiments with identical local weights. Automatic and Selective ask the model to plan. Model asks only for the desired output. Contract receives that field directly.',
+      '同一批 72 个请求、同一本机模型。追加委派和选择性处理让模型挑服务。模型识别只负责判断用户想要的输出。已声明类型组由用户直接提供该字段。'),
+    retrieval:tr('Both chooser policies use fresh model calls. The contract planner receives a declared output type. Compare the same requests under a seven-credit limit.',
+      '两组模型策略分别独立调用。工具组已知明确的输出类型。每个请求的预算上限都是 7 个测试 credits。'),
+    shadow:tr('Keep the original model replies fixed. Compare repairing a missing input with accepting an explicit decline. Only Automatic was measured here.',
+      '固定追加委派的原始模型答复，拆开比较补齐缺失输入和接受明确拒答。仅基线来自实际调用。'),
+    repeat:tr('The same 72 requests now start with words alone. Each route sends its predicted output type to the same tool planner. Only nine sentences are distinct.',
+      '沿用相同的 72 个请求，只给出自然语言。识别结果交给同一个工具规划器。原始句子只有 9 种。'),
+    challenge:tr('Thirty new sentences include exclusions and unclear or multiple requests. Correct clarification counts separately from a justified refusal.',
+      '30 句新表述包含排除条件、含糊需求和多重要求。正确澄清与因缺少授权能力而拒绝分开统计。')
+  })[state.study];
+  $('studies').innerHTML=Object.entries(studies).map(([k,v])=>'<button type="button" data-study="'+k+'" aria-pressed="'+(state.study===k)+'">'+tr(...v)+'</button>').join('');
+  $('filters').innerHTML=column('compare',tr('Compare with ','对照基线 · ')+label(b),routes.slice(1).map(like))+
+    column('group',extra?tr('Output','期望输出'):tr('Condition','候选条件'),[all,...groups.map(like)])+
+    column('scope',tr('Rule scope','规则范围'),[all,...['PV','RL','PVRL'].map(like)])+
+    (extra?'':column('order',tr('Display order','展示顺序'),[all,['0',tr('Original','原顺序')],['1',tr('Swapped','交换前两项')]]))+
+    '<button id="reset" type="button">'+tr('Reset','重置')+'</button>';
+  $('pair').textContent=label(a)+tr(' vs ',' 对比 ')+label(b);
+  $('count').textContent=rows.length+tr(' matched requests',' 个配对请求');
+  const matches=rows.map(r=>better(r,a,b));
+  const kpis=[
+    [tr('Wins / losses','改善 / 变差'),matches.filter(v=>v>0).length+' / '+matches.filter(v=>v<0).length],
+    [tr('Change in correct results','正确结果变化'),display(delta(rows,a,b,'score'))],
+    [tr('Change in model calls','模型调用变化'),display(delta(rows,a,b,'calls'),false)],
+    [tr('Change in credits','测试 credits 变化'),display(delta(rows,a,b,'credits'),false)]];
+  $('deltas').innerHTML=kpis.map(([name,value])=>'<div>'+name+'<strong>'+value+'</strong></div>').join('');
+  $('interpretation').textContent=projected.has(a)?
+    tr('Projected work reuses recorded replies. It adds no actual calls. Timing is unavailable.','推算复用原始模型答复，未产生新的调用，没有实测耗时。'):
+    tr('One correct result is a verified delivery, justified refusal or required clarification. Costs include checks, handoffs and execution.','一次正确结果指正确交付、合理拒绝或必要的澄清。检查、委派与执行均计入成本。');
+  const headers=[tr('Route','策略'),tr('Correct','正确结果'),tr('Delivery','交付'),tr('Refusal','拒绝')];
+  if(extra) headers.push(tr('Clarify','澄清'));
+  headers.push(joint?tr('Wrong execution','误执行'):tr('Wrong','误选'),isC?tr('Detail','多余明细'):tr('Fixed','修复'),tr('Child','子桌'),tr('Calls','调用'),'Tokens','Credits',tr('Online s','在线秒数'));
+  const summary=routes.map(p=>{
+    const t=k=>total(rows,p,k);
+    const ratio=kind=>{const rr=rows.filter(r=>r.kind===kind);return rr.length?total(rr,p,'score')+'/'+rr.length:'—';};
+    let cells=[label(p)+(projected.has(p)?'<small>'+tr('est.','推算')+'</small>':''),meter(t('score'),rows.length),ratio('delivery'),ratio('refusal')];
+    if(extra)cells.push(ratio('question'));
+    cells.push(t(joint?'wrong_execution':'wrong'),t(isC?'detail':'fixed'),t('handoff'),t('calls'),t('tokens').toLocaleString('en'),t('credits'),projected.has(p)?'—':t('seconds').toFixed(3));
+    return [cells,p===a?'emphasis':''];
+  });
+  $('summary').innerHTML=table(headers,summary);
+  $('legend').textContent=joint?tr('Wrong execution counts a tool run that delivered an incorrect result. Unexecutable choices still fail the task. The two experiments ran separately.',
+    '误执行只计工具已执行且交付错误的请求。不可执行的选择仍按未完成处理。两个实验分批运行。'):
+    isC?tr('Wrong counts erroneous executions. Detail marks an unrequested incident list. The gate pays for the initial word check even when it asks the model.',
+    '误选统计错误执行。多余明细表示生成了未要求的事件清单。按需识别即使求助模型，也要计入最初的词面检查。'):
+    tr('Wrong includes incompatible plans and wrong executions. Fixed counts a completed repair of a missing prerequisite. Child counts wider lookups.',
+    '误选包含不兼容方案和错误执行。修复指成功补齐缺失依赖。子桌列记录扩展查找次数。');
+  $('groupsTitle').textContent=extra?tr('By requested output','按期望输出'):tr('By menu condition','按候选条件');
+  $('pick').textContent=tr('Select a row label to inspect its requests.','点击行名查看对应请求。');
+  const groupRows=groups.map(g=>{
+    const grp=inScope.filter(r=>r[split]===g);
+    return [['<button type="button" data-group="'+g+'">'+label(g)+'</button>',meter(total(grp,b,'score'),grp.length),meter(total(grp,a,'score'),grp.length),
+      display(delta(grp,a,b,'score')),display(delta(grp,a,b,'calls'),false),display(delta(grp,a,b,'credits'),false),
+      total(grp,a,isC?'blocked':'fixed')],g===state.group?'emphasis':''];
+  });
+  $('scenarios').innerHTML=table([tr('Group','分组'),label(b),label(a),tr('Δ correct','正确变化'),tr('Δ calls','调用变化'),'Δ credits',isC?tr('Budget stops','预算不足'):tr('Repairs','修复次数')],groupRows);
+  $('casesTitle').textContent=tr('What happened on each request','逐项核对');
+  $('caseFilter').innerHTML=column('outcome',tr('Result','结果'),['all','win','loss','miss'].map(like));
+  const details=rows.filter(r=>state.outcome==='all'||({win:better(r,a,b)>0,loss:better(r,a,b)<0,miss:!r.choices[a].score&&!r.choices[b].score})[state.outcome]);
+  const format=(r,p)=>{const v=r.choices[p];return '<b class="'+(v.score?'plus':'minus')+'">'+(v.score?'✓ ':'× ')+label(v.status)+'</b><small>'+
+      label(v.guess)+(v.plan?' → '+esc(v.plan):'')+' · '+v.credits+' cr</small>';};
+  $('details').innerHTML=details.length?table([tr('Case','请求编号'),tr('Sentence','原始需求'),tr('Target','目标'),label(b),label(a)],details.map(r=>[
+    [esc(r.key),esc(r.need),label(r.expected)+'<small>'+esc(r.target||tr('No execution','无需执行'))+'</small>',format(r,b),format(r,a)]])):
+    '<p class="note">'+tr('No matching requests.','没有符合条件的请求。')+'</p>';
+  $('foot').textContent=tr('Local Qwen3.5 4B on CPU · Six synthetic rosters · PV covers people and venues. RL covers rest and maximum continuous work. The same roster appears in several conditions. Pilot, interrupted and API records are excluded. Tokens combine input and output. Time excludes pauses, setup, scoring and ledger writes.',
+    '本机 Qwen3.5 4B · CPU 推理 · 六张合成排班表。PV 检查人员和场地，RL 检查休息与连续工作时长。同一张表用于多个条件。预试、中断和云端数据均未纳入。Tokens 合并输入和输出，在线耗时不含暂停、启动、评分和记账。');
+}
+function reset(study){
+  Object.assign(state,{study,compare:getRoutes(study)[1],scope:'all',group:'all',order:'all',outcome:'all'});
+}
+document.addEventListener('click',e=>{
+  const target=e.target;
+  if(target.id==='locale') state.zh=!state.zh;
+  else if(target.dataset.study) reset(target.dataset.study);
+  else if(target.id==='reset') reset(state.study);
+  else if(target.dataset.group) {state.group=state.group===target.dataset.group?'all':target.dataset.group;state.outcome='all';}
+  else return;
+  render();
+  if(target.dataset.group)$('casesTitle').scrollIntoView({block:'start'});
+});
+document.addEventListener('change',e=>{
+  if(!['scope','compare','group','order','outcome'].includes(e.target.id))return;
+  state[e.target.id]=e.target.value;
+  if(e.target.id!=='outcome')state.outcome='all';
+  render();
+  $(e.target.id).focus({preventScroll:true});
+});
+render();
+</script>
+</html>

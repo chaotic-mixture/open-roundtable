@@ -6,8 +6,8 @@ backend-path = ["."]
 
 [project]
 name = "open-roundtable"
-version = "0.0.8"
-description = "SQLite roundtables with two-round deliberation, model controls and offline evidence checks"
+version = "0.0.9"
+description = "SQLite roundtables with multi-model deliberation, capability discovery and verifiable evidence reuse"
 requires-python = ">=3.11"
 dependencies = []
 

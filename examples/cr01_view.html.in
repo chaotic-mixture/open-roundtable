@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Open Roundtable · CR-01</title>
+<style>
+:root{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#142f36;background:#fafaf6;--rule:#cdd9d7;--accent:#04695d;--light:#d9eee6;--low:#a23c25}
+*{box-sizing:border-box}body{margin:0}main{max-width:1380px;margin:0 auto;padding:24px clamp(14px,3vw,55px) 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:2px solid;padding-bottom:14px;letter-spacing:.08em;font-weight:720;font-size:13px}
+button,select{color:inherit;font:inherit;padding:6px 10px;border:1px solid #91aaa6;border-radius:4px;background:#fff;cursor:pointer}
+h1{font:normal clamp(32px,4.6vw,58px)/1.08 Georgia,"Microsoft YaHei",serif;letter-spacing:-.018em;margin:.7em 0 .25em;max-width:1020px}
+h2{font-size:21px;font-weight:650;margin:28px 0 6px}p{max-width:940px;margin:9px 0;color:#445e61}.meta{font-size:13px;letter-spacing:.015em}
+.filters{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:10px 0 15px}
+label{flex:1 1 140px;color:#456663;font-weight:600;font-size:12px}select{display:block;margin-top:5px;width:100%;font-size:14px;color:#153c3f;min-height:38px}
+.scroll{max-width:100%;overflow:auto;margin:12px 0 5px;border-top:1px solid #163f40;border-bottom:1px solid var(--rule)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-weight:430;font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:12px 8px;border-bottom:1px solid #dce4df}th{background:#e9efed;font-size:12px;font-weight:630}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;z-index:1;font-weight:650;background:inherit}
+thead tr{background:#e9efed}thead th,thead th:first-child{position:sticky;top:0;z-index:2}thead th:first-child{background:#e9efed;z-index:3}tbody tr{background:#fff}
+tr.focus{background:#dcefe6}tr.base{background:#edf0f9}.route button{padding:0;border:0;background:none;text-align:left;font-weight:650;line-height:1.5}.route button:hover,.route button:focus{text-decoration:underline}
+.bar{display:block;min-width:54px;height:4px;margin-top:4px;border-radius:2px;background:#d4e2e0}
+.bar span{height:100%;display:block;border-radius:2px;background:#087667}.err .bar span{background:#b9533a}.err{color:#872e18}
+.diff{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:14px}
+.diff div{font-size:13px;color:#48615c}.diff b{display:block;font-size:26px;font-weight:570;font-variant-numeric:tabular-nums;color:#133c39}
+#cases{max-height:440px}.small{font-size:12px;color:#4b6466}.win{color:#08534a;background:#edf8f0}.loss{color:#9f3825;background:#fff2eb}
+summary{cursor:pointer;font-weight:650;margin-top:18px}.detail td{padding:7px 9px}.detail{font-size:12px}.hint{font-size:13px;margin-top:8px}#matched{color:#02695e;font-weight:600}
+@media(max-width:850px){.diff{grid-template-columns:repeat(2,1fr)}.scroll{background:white}header{font-size:11px}.filters{gap:8px}.diff b{font-size:22px}td,th{padding:10px 8px}}
+</style>
+<main><header><span>OPEN ROUNDTABLE &nbsp; / &nbsp; PHASE 3 &nbsp; · &nbsp; CR-01</span><button id="locale" type="button">中文</button></header>
+<h1 id="title"></h1><p id="intro"></p><div class="filters" id="controls"></div>
+<div id="matched" aria-live="polite"></div><div class="scroll" id="summary"></div><p class="hint" id="defs"></p>
+<h2 id="versus"></h2><div id="compare" class="diff"></div><p id="cost"></p>
+<h2 id="grouphead"></h2><p class="hint" id="hint"></p><div class="scroll" id="groups"></div>
+<section id="fallback"></section><section id="replication"></section><h2 id="casehead"></h2><div class="filters"><div id="outcome"></div></div><div class="scroll" id="cases"></div>
+<details open><summary id="notes"></summary><p class="meta" id="scope"></p><p class="meta" id="charging"></p><p class="meta" id="limit"></p></details>
+</main>
+<script>
+'use strict';
+const data = /*DATA*/;
+const {routes,families,fields} = data;
+const unpack=table=>table.map(values=>Object.fromEntries(fields.map((name,i)=>[name,values[i]])));
+const rows=unpack(data.main),replica=unpack(data.swapped);
+const $=id=>document.getElementById(id),sum=(rs,k)=>rs.reduce((n,r)=>n+(r[k]||0),0),count=(rs,fn)=>rs.filter(fn).length;
+let zh=false, state={size:'*',family:'*',order:'*',method:'tree',base:'delegate',which:'different'};
+const t=(en,cn)=>zh?cn:en;
+const route=k=>t(['Rules','Full','Tree','Lexical','Semantic','Relations','Delegate'],['规则','全量','树形','词面','语义','关系扩展','直接委派'])[routes.indexOf(k)];
+const family=k=>t(['Restricted','Open audit','Counts','Workflow','Unavailable'],['受限审计','开放审计','换说法计数','组合任务','无解'])[families.indexOf(k)];
+const status=k=>t(k,({empty:'无候选',over_limit:'超限',bad_index:'编号错误',invalid:'输出无效',selected:'已选',incompatible:'接口不兼容',declined:'拒答'})[k]||k);
+const fmt=n=>n.toLocaleString('en-US'),frac=(n,d)=>d?n+'/'+d:'–',pct=x=>x==null?'–':(x*100).toFixed(1)+'%',sign=x=>x>0?'+'+x:String(x);
+const bar=(s,x,err=false)=>'<div class="'+(err?'err':'')+'">'+s+'<i class="bar"><span style="width:'+(x==null?0:100*x)+'%"></span></i></div>';
+const table=(h,b,cls='')=>'<table class="'+cls+'"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b.join('')+'</tbody></table>';
+const row=(a,cls='')=>'<tr class="'+cls+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+function field(key,name,values,render,any=false){
+ let a=any?['*',...values]:values;
+ return '<label>'+name+'<select id="'+key+'">'+a.map(x=>'<option value="'+x+'"'+(state[key]==x?' selected':'')+'>'+(x==='*'?t('All','全部'):render(x))+'</option>').join('')+'</select></label>';
+}
+function controls(){
+ $('locale').textContent=t('中文','English');document.documentElement.lang=t('en','zh-CN');
+ $('title').textContent=t('Search first or delegate now?','先检索还是直接委派？');
+ $('intro').textContent=t('One local Qwen3.5 4B chooser, four service providers and seven test credits per request. The data cover nine synthetic rosters. Select a method or click its name to compare matching cases.','固定本地 Qwen3.5 4B、四个服务提供方和每题 7 credits。数据来自九张合成班表。可选目录规模、任务和顺序，点击方法名查看逐题差异。');
+ $('controls').innerHTML=field('size',t('Catalog size','目录规模'),[100,1000,10000,100000],fmt,true)+field('family',t('Request','任务'),families,family,true)+field('order',t('Publication order','发布顺序'),[0,1,2],x=>x,true)+field('method',t('Inspect','观察组'),routes,route)+field('base',t('Compare against','对照组'),routes,route);
+ $('outcome').innerHTML=field('which',t('Show cases','筛选记录'),['different','all','wins','losses','wrong'],x=>({different:t('Different task outcomes','任务成败不同'),all:t('All matched cases','全部配对记录'),wins:t('Only wins','仅胜出'),losses:t('Only losses','仅退步'),wrong:t('Wrong choices','观察组误选')})[x]);
+ Object.keys(state).forEach(k=>$(k).onchange=()=>{state[k]=$(k).value;draw()});
+ $('defs').textContent=t('Recall@3 measures the share of all relevant endpoints covered by the first three cards shown and then by the first three ranked. Completion counts verified answers on solvable tasks. Wrong includes incompatible choices. Unavailable errors use only negative controls.','两项召回率分别看展示的前三项、首轮排名的前三项覆盖了全部相关服务的多少。完成率只统计有解任务的正确交付。误选包括被拦截的不兼容方案。无解误选仅以无解请求为分母。');
+ $('notes').textContent=t('Measurement notes','计量说明');
+ $('scope').textContent=t('Sizes count registrations from four fixed providers. Orders repeat the same inputs. The 9B pilots and incomplete 9B cohort are excluded. Each pair has the same request, permission scope, catalog and budget. A visible solution still has to be chosen and executed correctly.','规模按登记项计，固定成员。三个顺序反复使用同一输入。9B 预试和未完批次未混入。每对任务的请求、权限、目录、预算一致。有可用候选不代表模型会选对并正确执行。');
+ $('charging').textContent=t('Chat, query vector, lookup and executed component each cost one test credit. An oversized listing consumes one lookup and no chat. Online time includes service calls, search and execution. It excludes shared preparation, server reloads, waiting, verification and journal writes.','对话、查询向量、查找、执行组件每次各扣 1 credit。全量超限只扣首轮查找。在线时间包含请求、检索和执行，排除共享准备、引擎重载、等待、校验和日志写入。');
+ $('limit').textContent=t('The shared document index took 240 requests, 7,630 texts, 175,210 tokens and 55.88 s. Each live vector query is counted in its own trial.','四档共用文档索引，构建耗费 240 次请求、7,630 条不同文本、175,210 tokens、55.88 秒。每次正式查询单独计量。');
+ draw();
+}
+const key=r=>[r.size,r.order,r.case].join('/');
+const success=r=>r.solved+r.refusal;
+const tokenString=rs=>['input_tokens','output_tokens','embed_tokens'].map(k=>fmt(sum(rs,k))).join(' / ');
+function pairStats(ps){
+ const a=ps.map(x=>x[0]), b=ps.map(x=>x[1]);
+ const d=k=>sum(a,k)-sum(b,k);
+ const absent=group=>sum(group.filter(x=>!x.answerable),'wrong');
+ return {
+  n:ps.length, w:count(ps,([x,y])=>success(x)>success(y)), l:count(ps,([x,y])=>success(x)<success(y)),
+  calls:d('chat_calls')+d('embed_calls'), saved:-d('delegated'), credits:d('credits'), time:d('seconds'),
+  wrong:d('wrong'), solved:d('solved'), reject:d('refusal'), absent:absent(a)-absent(b)
+ };
+}
+function drawSummary(filtered){
+ const head=t(['Route','Menu hit','Recall@3 shown / ranked','First solved','Final solved','Wrong','Absent wrong','Handoffs','Chat + query','Credits','Online s'],
+              ['方法','候选覆盖','展示 / 排名召回@3','首轮完成','最终完成','误选','无解误选','委派','对话 + 查询','Credits','在线秒']);
+ $('summary').innerHTML=table(head,routes.map(m=>{
+  const g=filtered.filter(r=>r.route===m), n=g.length, y=sum(g,'answerable'), no=n-y;
+  const recall=name=>y?sum(g,name)/y:null;
+  const ab=sum(g.filter(r=>!r.answerable),'wrong');
+  const rate=recall('recall3'), solved=sum(g,'solved'), wrong=sum(g,'wrong');
+  return row([
+    '<span class="route"><button data-name="'+m+'">'+route(m)+'</button></span>',
+    frac(sum(g,'menu_hit'),y),bar(pct(recall('retrieved_recall3'))+' / '+pct(rate),rate),
+    frac(sum(g,'first_solved'),y),bar(frac(solved,y),y?solved/y:null),bar(frac(wrong,n),wrong/n,true),
+    frac(ab,no),sum(g,'delegated'),sum(g,'chat_calls')+' + '+sum(g,'embed_calls'),
+    fmt(sum(g,'credits')),sum(g,'seconds').toFixed(2)
+  ],m===state.method?'focus':m===state.base?'base':'');
+ }));
+ document.querySelectorAll('button[data-name]').forEach(el=>el.onclick=()=>{
+  state.method=el.dataset.name;
+  $('method').value=state.method;
+  draw();
+ });
+}
+function drawComparison(pairs,A,B){
+ const d=pairStats(pairs);
+ $('versus').textContent=route(state.method)+t(' compared with ',' 对照 ')+route(state.base);
+ const h=t(['Wins / losses','Fewer handoffs','Extra requests','Extra credits','Extra online s'],
+           ['胜 / 负','少委派','请求差','Credits 差','在线耗时差（秒）']);
+ $('compare').innerHTML=[d.w+' / '+d.l,sign(d.saved),sign(d.calls),sign(d.credits),sign(+d.time.toFixed(2))]
+   .map((x,i)=>'<div>'+h[i]+'<b>'+x+'</b></div>').join('');
+ $('cost').textContent=t('Input / output / query tokens for ','输入 / 输出 / 向量 tokens　')+route(state.method)+' '+
+    tokenString(A)+' · '+route(state.base)+' '+tokenString(B)+t('. A win includes a correct refusal.','。胜出包含正确拒答。');
+ $('grouphead').textContent=t('Matched outcomes by catalog and request','按规模与请求分组');
+ $('hint').textContent=t('A strict saving requires no loss of quality, fewer handoffs, fewer credits, no extra model requests and less online time in each of three orders.',
+                         '严格节省要求三个顺序都保持交付与无解判断质量，少委派、少扣费、模型总请求不增加且更快。');
+ const grouped=new Map();
+ pairs.forEach(([x,y])=>{
+  const k=x.size+' '+x.family;
+  if(!grouped.has(k))grouped.set(k,[]);
+  grouped.get(k).push([x,y]);
+ });
+ const head=t(['Group','Pairs','Wins','Losses','Wrong Δ','Handoffs saved','Requests Δ','Credits Δ','Seconds Δ','Strict saving'],
+              ['规模与任务','配对','胜','负','误选差','少委派','请求差','Credits 差','秒差','严格节省']);
+ $('groups').innerHTML=table(head,[...grouped.values()].map(ps=>{
+   const v=pairStats(ps),x=ps[0][0];
+   const passes=[0,1,2].map(o=>pairStats(ps.filter(([r])=>r.order===o)));
+   const ok=passes.every(p=>p.n===9&&p.solved>=0&&p.absent<=0&&p.reject>=0&&p.saved>0&&p.credits<0&&p.calls<=0&&p.time<0);
+   return row([fmt(x.size)+' · '+family(x.family),v.n,v.w,v.l,sign(v.wrong),v.saved,sign(v.calls),
+      sign(v.credits),sign(+v.time.toFixed(2)),v.n<27?'–':ok?t('Yes','是'):t('No','否')],ok?'win':'');
+ }),'detail');
+}
+function drawFallback(filtered){
+ const fallback=filtered.filter(r=>r.route!=='delegate'&&r.delegated);
+ $('fallback').innerHTML='';
+ if(!fallback.length)return;
+ const triggers=[...new Set(fallback.map(r=>r.first_status))].sort();
+ const title=t('What triggered a second decision?','为什么追加委派？');
+ const note=t('All six search routes in the current catalog, task and order selection. Each fallback uses a lookup, a child chat and any components executed. A task may occur in several routes.',
+    '汇总所选规模、任务与顺序下的六个先检索组。费用包含追加查找、子桌对话和实际执行的组件。同一需求可能在多组出现。');
+ const head=t(['First outcome','Handoffs','Answerable','Recovered','Refusals gained','Refusals lost','Extra credits'],
+              ['首轮结果','追加委派','有解','补回答案','新增正确拒答','失去正确拒答','追加扣费']);
+ const body=triggers.map(trigger=>{
+  const rs=fallback.filter(r=>r.first_status===trigger);
+  return row([status(trigger),rs.length,sum(rs,'answerable'),sum(rs,'solved'),
+       count(rs,r=>r.refusal&&!r.first_refusal),count(rs,r=>!r.refusal&&r.first_refusal),
+       fmt(2*rs.length+sum(rs,'components'))]);
+ });
+ $('fallback').innerHTML='<h2>'+title+'</h2><p class="hint">'+note+'</p><div class="scroll">'+table(head,body)+'</div>';
+}
+function drawSwap(filtered,eligible){
+ $('replication').innerHTML='';
+ if(!['*','100'].includes(state.size))return;
+ const src=new Map(filtered.filter(r=>r.size===100).map(r=>[key(r)+'/'+r.route,r]));
+ const check=replica.filter(eligible);
+ const heading=t('Separate order check · 100 registrations','单列换位复验 · 100 项');
+ const expl=t('The first two cards were swapped after retrieval. Each row compares the same route and requests with and without the swap. Success includes correct refusals. These extra calls are excluded above.',
+   '检索后互换前两张卡。按同一方法和任务配对，成功包含正确拒答。复验的消耗与结果均未计入上面的主实验。');
+ const head=t(['Route','Original','Swapped','Gained','Lost','Wrong Δ','Swapped credits','Swapped s'],
+              ['方法','原顺序成功','换位后成功','增加','失去','误选差','复验扣费','复验秒']);
+ const body=routes.map(m=>{
+   const after=check.filter(r=>r.route===m);
+   const pp=after.map(r=>[r,src.get(key(r)+'/'+m)]);
+   const v=pairStats(pp);
+   const scoreAt=i=>frac(count(pp,p=>success(p[i])===1),v.n);
+   return row([route(m),scoreAt(1),scoreAt(0),v.w,v.l,sign(v.wrong),sum(after,'credits'),sum(after,'seconds').toFixed(2)],
+      m===state.method?'focus':m===state.base?'base':'');
+ });
+ $('replication').innerHTML='<h2>'+heading+'</h2><p class="hint">'+expl+'</p><div class="scroll">'+table(head,body)+'</div>';
+}
+function drawCases(pairs){
+ const detail=pairs.filter(([a,b])=>({
+   different:success(a)!==success(b),wins:success(a)>success(b),losses:success(a)<success(b),
+   wrong:!!a.wrong,all:true
+ })[state.which]);
+ const desc=r=>r.solved?t('Solved','完成'):r.refusal?t('Refused','正确拒答'):r.wrong?t('Wrong','误选'):t('Miss','未完成');
+ const plan=r=>(r.final_path||'–').replaceAll('|',' → ');
+ $('casehead').textContent=t('Case inspector','逐题核验')+' · '+detail.length;
+ const head=t(['Catalog / order / roster','Request','Checks','First 3 shown','First rank','First choice','Child','Final plan','Result','Reference','Credits','Input / output / query','Seconds'],
+              ['规模 / 顺序 / 班表','任务','规则','展示前三项','首轮排序','首轮状态','委派','最终方案','结果','对照组','扣费','输入 / 输出 / 向量','秒']);
+ $('cases').innerHTML=table(head,detail.map(([a,b])=>row([
+  fmt(a.size)+' / '+a.order+' / '+a.case.split('-')[0],family(a.family),a.rules,
+  a.first_menu.split('|').slice(0,3).join('|')||'–',a.first_rank||'–',status(a.first_status),
+  a.delegated?'✓':'–',plan(a),desc(a),desc(b),a.credits,tokenString([a]),a.seconds.toFixed(3)
+ ],success(a)>success(b)?'win':success(a)<success(b)?'loss':'')),'detail');
+}
+function draw(){
+ const eligible=r=>(state.size==='*'||r.size===Number(state.size))&&(state.family==='*'||r.family===state.family)
+                    &&(state.order==='*'||r.order===Number(state.order));
+ const filtered=rows.filter(eligible);
+ const A=filtered.filter(r=>r.route===state.method),B=filtered.filter(r=>r.route===state.base);
+ const ref=new Map(B.map(r=>[key(r),r]));
+ const pairs=A.map(r=>[r,ref.get(key(r))]);
+ const y=sum(A,'answerable');
+ $('matched').textContent=t(fmt(A.length)+' requests per method · '+fmt(y)+' solvable · '+fmt(A.length-y)+' unavailable',
+     '每组 '+fmt(A.length)+' 条 · 有解 '+fmt(y)+' · 无解 '+fmt(A.length-y));
+ drawSummary(filtered);
+ drawComparison(pairs,A,B);
+ drawFallback(filtered);
+ drawSwap(filtered,eligible);
+ drawCases(pairs);
+}
+$('locale').onclick=()=>{zh=!zh;controls()};
+controls();
+</script></html>

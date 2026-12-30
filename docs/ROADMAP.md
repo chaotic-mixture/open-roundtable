@@ -1,5 +1,17 @@
 # Roadmap / 路线图
 
+**Phase 3 · Separating measurements and preferences, 2026-12-30.** All 12 [six-seat trials](../examples/evidence_results.md) finished on the original routes, preserving the [first 181 positions](../examples/evidence_checkpoint/README.md). Providing both reports upfront took 72 calls and settled every poll. Revealing the other report and peer priorities on review took 142 calls, reduced errors by one on 180 paired checks and left two polls unresolved. Only three trials returned every ballot. No case met the repeatability criterion. A prospective follow-up should test the [unresolved-poll rule](../examples/evidence_results.md#conditional-reviews) and the shade result on new cases. [中文摘要](../examples/evidence_results.md#中文摘要)
+
+**Phase 3 · Calculations as evidence.** In a [separate local test](../examples/arithmetic_results.md), 4B and 9B each got both sides of three of 18 comparisons right when given the full material and asked just one question. Supplying just the two target integers raised those counts to 17 and 18. In a separate SQLite replay, three [non-voting calculations](../examples/evidence_results.md#arithmetic-as-a-non-voting-source) supported 12 references without altering any recorded decision.
+
+**Phase 3 · Mixed-model review, 2026-12-30.** In the [earlier six-seat comparison](../examples/civic_results.md), hearing other voters produced 170 correct factual checks versus 158 after private review and 149 at the first vote. The two distributed surveys accounted for ten of the twelve extra correct checks over private review, all ten from one model. Discussion left as many issues pending as stopping. Only one panel returned all 18 valid ballots. This motivated the separate format exercise and source comparison above. [Protocol](CIVIC_PROTOCOL.md) · [中文摘要](../examples/civic_results.md#中文摘要)
+
+**Phase 3 research, 2026-12-29.** [CR-01](../examples/cr01_results.md) compares bounded retrieval, a full listing and immediate delegation under one common budget. The [design](CR01_PROTOCOL.md) holds membership fixed. [CR-01B](../examples/cr01b_results.md) tests local repair and delegation with controlled menus. [CR-01C](../examples/cr01c_results.md) separates intent recognition from execution. The staffing experiment, evidence of net reuse and learned routines remain open.
+
+2026-12-28 · [组织能力固化与自适应演化](ORGANIZATIONAL_ADAPTATION.md)完成提案整理。Phase 3 拟比较缩编与按需会诊，Phase 4 核算复用净收益，Phase 5 检验休眠与恢复。尚未试验，不改变当前优先级与验收条件。
+
+2026-12-29 · [能力发现与复用研究计划](CAPABILITY_REUSE.md)将 Phase 3 的[固定成员对照](../examples/cr01_results.md#中文说明)与组织缩编拆开。Phase 4 的复用依据与 Phase 5 的经验固化仍待验证，原阶段验收条件不变。
+
 The phases below track separate research questions. The linked experiments give the scope of each result. The [Chinese roadmap and dated evidence](#路线图) also record follow-up trials.
 
 [v0.0.8](V0.0.8.md) extends the [v0.0.7 checkpoint](V0.0.7.md) with live discussion, a prospective check on first-poll disagreement and explicit local model controls. Phase 3 remains open. The 27B result needs a test with other members and tasks.
@@ -55,6 +67,8 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 
 ## 路线图
 
+2026-12-30 · Phase 3 [六席资料与偏好对照](../examples/evidence_results.md#中文摘要)完成 12 组。一次给齐资料用了 72 次调用，全部形成决议。补资料并听取同伴偏好后复投用了 142 次，少错 1 项、留下 2 组未决。仅 3 组收齐全部 36 张票。后续需用新议题复验按需复投与树荫议题上的优势。
+
 [v0.0.8 验收摘要](V0.0.8.md#中文验收摘要)在 [v0.0.7 检查点](V0.0.7.md#中文验收摘要)上增加双轮真实讨论、分歧复验和模型适配。Phase 3 仍需验证独立成员与新任务上的收益。下方注明日期的记录保留各次实验当时的范围。
 
 路线可根据新证据调整，不把原型局限固化成愿景限制。
@@ -75,6 +89,10 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 
 ## Phase 3 — 圆桌作为成员
 
+2026-12-29 · [最小充分协作](MINIMAL_COLLABORATION.md)提出局部核验与跨桌工具复用对照。[CR-01B 实测](../examples/cr01b_results.md#中文说明)分开记录本地依赖检查和追加委派，[CR-01C](../examples/cr01c_results.md#中文说明)单独检验自然语言识别。另按[API 测试指南](API_TEST_GUIDE.md)核对免费直连。保留原有本机结果，保持 CR-02、CR-03 的提案状态与原验收顺序。
+
+2026-12-29 · [递归关系与循环控制](RECURSIVE_RELATIONS.md)已记录重叠成员的手算反例。拟从固定选票下的咨询与最终表决分离入手，分别观察重复授权、循环等待与同源转述。未改当前实验、表决规则或验收条件。
+
 实现子圆桌实际参与与多层资源核算；区分活圆桌与历史制品。检验递归是否提升任务完成能力，而非仅延长讨论。
 
 新实验把搜索专家和逐小时检查器放在同层或子圆桌。两种组织方式的方案逐组相同。额外搜索在 81 组需求上改善 3 组。另用 72 组需求检验会诊触发条件，班次成对检查避免了 24 次委派，保留两次改善。[实验结果](../examples/priority_results.md#中文结论)
@@ -85,9 +103,21 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 
 ## Phase 4 — 贡献与资源交换
 
+2026-12-29 · [圆桌独立性与身份洗白](INDEPENDENCE_AND_OPENNESS.md)已完成问题整理。可用合成身份比较同控互评、重复担保和违约重入，同时统计对正常协作与新人的误伤。未实测，不新增阶段门槛。
+
+2026-12-29 · [服务承诺生命周期](COMMITMENT_LIFECYCLE.md)已补充转让、超发与责任交接的对照设计。先沿用固定服务菜单基线，再模拟集中兑现及组织退出。未实测，不改变阶段顺序或验收条件。
+
+2026-12-29 · 已整理[多桌分配与反刷](CONTRIBUTION_ATTRIBUTION.md)及[服务承诺对照](SERVICE_COMMITMENTS.md)。拟先复用排班任务检查重复记功与合法协作误伤，再比较逐次议价、固定菜单和模拟凭证。待验证，不改变阶段顺序和验收条件。
+
+2026-12-28 · [资源分配与组织选择](RESOURCE_SELECTION.md)已完成提案整理。拟沿用 Phase 3 排班任务比较交付、复用与探索预算，跟踪重复记功、核验成本和冷启动。Phase 5 再看跨轮恢复。尚无实验结果，原优先级和验收条件不变。
+
 用明确、允许供给的资源试验贡献与消费账本、实践反馈、质量信号、冷启动和反刷。核验每种服务权益；区块链和价值换算根据实际结算需求选择。不预先发行货币。
 
 ## Phase 5 — 开放网络与自改进实验
+
+2026-12-29 · [递归组织与局部治理](RECURSIVE_GOVERNANCE.md)已整理候选对照。沿用 Phase 3 代表与表决边界，Phase 4 核算重复认证和担保成本，Phase 5 留待观察自愿续约、退出与跨社区互认。未运行实验，不增加验收条件。
+
+2026-12-29 · [开源策略与长期开放问题](INDEPENDENCE_AND_OPENNESS.md)将研究成果公开与运行网络准入分开讨论。跨社区信誉、隐私、申诉和责任承接留待有授权的实践证据，不预设统一治理方案。
 
 扩大异构参与、支持人类角色；元议题先产出可比较的改进提案并检验实际效果，再决定何种改动可以在何种授权下应用。涌现只作为待测现象，不作交付承诺。
 
