@@ -105,6 +105,38 @@ class ArithmeticSource(unittest.TestCase):
                 ec.attach(k, topic, source, issue)
             self.assertEqual(k.get(topic)['citations'], [])
 
+    def test_balanced_but_altered_replay_charges_are_rejected(self):
+        rows = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'balanced-tamper.sqlite3'
+            ec.run(rows, save=path)
+            with closing(sqlite3.connect(path)) as db, db:
+                topic, message = db.execute(
+                    "SELECT t.id, m.id FROM topics t JOIN messages m ON m.topic=t.id "
+                    "WHERE t.title LIKE 'Replay / %' ORDER BY t.title, m.id LIMIT 1").fetchone()
+
+                def balance():
+                    funds = db.execute('SELECT SUM(amount) FROM funding_entries WHERE topic=?',
+                                       (topic,)).fetchone()[0]
+                    spent = db.execute('SELECT SUM(cost) FROM messages WHERE topic=?',
+                                       (topic,)).fetchone()[0]
+                    left = db.execute('SELECT credits FROM topics WHERE id=?', (topic,)).fetchone()[0]
+                    return funds - spent, left
+
+                before = balance()
+                self.assertEqual(before[0], before[1])
+                db.execute("UPDATE funding_entries SET amount=amount+1 "
+                           "WHERE topic=? AND kind='opening'", (topic,))
+                db.execute('UPDATE messages SET cost=cost+1 WHERE id=?', (message,))
+                self.assertEqual(balance(), before)
+                self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
+            # Arithmetic balance and SQLite integrity alone do not authenticate
+            # the original recorded charge. The exact replay must still reject it.
+            altered = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'ledger mismatch'):
+                ec.run(rows, verify=path)
+            self.assertEqual(path.read_bytes(), altered)
+
     def test_saved_ledger_read_only_comparison_detects_changes(self):
         rows = fixture()
         with tempfile.TemporaryDirectory() as tmp:
