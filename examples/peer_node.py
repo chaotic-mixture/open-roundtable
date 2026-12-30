@@ -751,6 +751,12 @@ def statement_entries(remote, provider, partner):
 
 
 def reconcile(local, remote, *, list_matched=False):
+    # A transport page is not a complete exported partner statement. In
+    # particular, next=None only marks the end of a page sequence, and does
+    # not prove that earlier pages were included in a supplied file.
+    if any(isinstance(value, dict) and ('revision' in value or 'next' in value)
+           for value in (local, remote)):
+        raise ValueError('use complete exported statements, not transport pages')
     entries = statement_entries(remote, local['partner'], local['node'])
     expected = {entry['job']:entry for entry in local['entries']}
     reported = {entry['job']:entry for entry in entries}
@@ -908,7 +914,11 @@ def reconcile_online(root, db, partner, *, list_matched=False):
     local = partner_statement(root,db,partner)
     if statement_revision(db, config['name'], partner) != local_revision:
         raise ValueError('local statement changed during reconciliation')
-    return reconcile(local, dict(remote,entries=entries), list_matched=list_matched)
+    # Only after cursor/revision checks and collection of the full sequence
+    # do we construct a statement without the per-page transport metadata.
+    complete = dict(format=remote['format'], node=remote['node'],
+                    partner=remote['partner'], entries=entries)
+    return reconcile(local, complete, list_matched=list_matched)
 
 
 
