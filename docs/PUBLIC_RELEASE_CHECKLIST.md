@@ -2,7 +2,21 @@
 
 [中文清单与历史验收记录](#公开发布边界)
 
-Version 0.0.8 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+Version 0.0.9 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+
+### v0.0.9 · Six-seat review and reuse
+
+The [release guide](V0.0.9.md) covers two six-seat studies, retrospective triggers, expert citations, controlled arithmetic and capability discovery. The [reviewed inventory](V0.0.9-files.txt) includes itself and contains 281 paths. Its SHA-256 in UTF-8 with LF endings is `1fe8c85d0050fdaf86f04abd243bebc53aa4fb9e4b090375b3928099f3371b2d`. Compare the independently saved list with the proposed commit and ZIP. Check the contents of every outgoing commit separately.
+
+From the tag, use Python 3.11+, Git, OpenSSL and fresh output directories. The two replay commands need only Python. Keep the generated databases, HTML and reports outside the publication inventory.
+
+```sh
+python tests/verify_snapshot.py reports/check-v009 --revision v0.0.9 --openssl openssl --approved-files docs/V0.0.9-files.txt
+python -m examples.phase3_report --out reports/replay-v009
+python -m examples.evidence_citations --verify reports/replay-v009/citations.sqlite3
+```
+
+Check the four checkpoint CSVs against the completed tables. A stored failure stays in the sample. Verify the public data against local journals separately. Record missing usage, internal credits, partial wallet changes and tariff estimates in separate fields. No public replay authenticates providers, proves the content of withheld replies or reconciles a provider invoice. See [evidence limits](V0.0.9.md#what-the-evidence-can-establish).
 
 ### v0.0.8 · Phase 3 live deliberation
 
@@ -71,12 +85,15 @@ Review each path for the proposed revision. Candidates include the license, noti
 | 0.0.6 | `docs/V0.0.6.md` and the synthetic input `examples/consult_input.json` |
 | 0.0.7 | [Release guide](V0.0.7.md), [file list](V0.0.7-files.txt), [theory](CONSULTATION_THEORY.md), [results](../examples/priority_results.md), synthetic inputs `examples/consult_input.en.json` and `examples/priority_903.en.json`, and detection metrics `examples/paired_601_metrics.csv` |
 | 0.0.8 | [Release guide](V0.0.8.md), [inventory](V0.0.8-files.txt), [protocol](DELIBERATION_PROTOCOL.md), [model controls](MODEL_CAPABILITIES.md), [discussion results](../examples/discussion_results.md) and eight synthetic CSVs covering the main, evidence, screen and confirmation batches for 9B and 27B |
+| 0.0.9 | [Guide](V0.0.9.md), [inventory](V0.0.9-files.txt), [mixed panel](CIVIC_PROTOCOL.md), [split reports](EVIDENCE_PROTOCOL.md), [frozen checkpoint](../examples/evidence_checkpoint/README.md), [arithmetic](../examples/arithmetic_results.md), [discovery](../examples/cr01_results.md), follow-ups and research notes. Review the 23 additional CSVs, nine JSON files, four HTML templates, scripts and tests. |
 
 The English and Chinese weekend fixtures encode the same shifts and ordered preference ranges. The separate roster 903 fixture comes from the synthetic priority benchmark.
 
 For the Phase 3 priority study, review [the consultation theory](CONSULTATION_THEORY.md) and [the synthetic measurements](../examples/priority_results.md) alongside the source and tests. The reproducible inputs use generated rosters. Leave generated ledgers, timings, working directories and verification reports outside the archive.
 
 The eight discussion exports contain 1,004 rows of synthetic case identifiers, action and rule codes, votes, checks, counters and measured durations. Review their schemas and contents. Exclude free-form arguments, requests, receipts, service logs, hardware identifiers and hidden reasoning. Keep the original local databases, including any unresolved dispatch, outside Git.
+
+The 23 CSVs added in v0.0.9 contain 7,306 data rows including derived tables and a frozen prefix. These rows overlap and cannot be counted as separate calls. Review coded menu selections, ballot fields, status and timing columns, file fingerprints and aggregates. Exclude the operator's dashboard address, key material, account records, raw request logs, model prose, external images and private references. The relay example must fail closed on its placeholder hostname. Test saved credentials only with synthetic fixtures.
 
 Keep private references, local reports, runtime directories, databases, `.hermes.md`, environment files, keys, model files, user inputs, original sharing links, conversation IDs, machine-specific paths and files from other projects out of the snapshot. The published source must run independently of private research materials.
 
@@ -91,6 +108,8 @@ Keep private references, local reports, runtime directories, databases, `.hermes
 7. Confirm the owner's authorization before creating a remote repository or uploading a release. Keep publication separate from the private research workspace. The project initiator authorized the first public release.
 
 ## 公开发布边界
+
+v0.0.9 的[验收摘要](V0.0.9.md#中文验收摘要)与[公开清单](V0.0.9-files.txt)涵盖 281 个路径。发布前独立保存清单并核对提交、归档和新增历史。运行 `python -m examples.phase3_report` 可离线复算六席试验和核算引用。缺票、未知回答、缺用量回执、内部 credits、钱包变化和费率估算须分开列出。外部最终扣费须另以服务方结算记录核对。
 
 v0.0.8 的[验收摘要](V0.0.8.md#中文验收摘要)说明双轮讨论、分歧复验和模型验证范围。[公开清单](V0.0.8-files.txt)含 147 个路径，独立保存后与提交、压缩包逐一核对。运行 `python -m examples.discussion_report --table` 可复算八份合成实验指标。原始账本留在本机另行回放。
 
@@ -109,6 +128,7 @@ v0.0.7 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。[验
 - v0.0.6 新增 docs/V0.0.6.md 与原创合成输入 examples/consult_input.json。新增程序和测试沿用上述源码范围。
 - v0.0.7 新增 docs/V0.0.7.md、docs/V0.0.7-files.txt、英文合成输入 examples/consult_input.en.json 与 examples/priority_903.en.json，以及合成检测指标 examples/paired_601_metrics.csv。
 - v0.0.8 新增本版说明与路径清单、讨论协议、模型适配说明、实验结果、源码和测试。八份 CSV 只含合成题号、编码票型与规则、判定、计数和耗时，排除自由文本、请求、回执、推理内容及数据库。
+- v0.0.9 新增多模型讨论、按需复投、专家核算引用、本机算术复验、能力发现与委派实验、研究笔记和测试。新增 23 份 CSV、9 份 JSON 与 4 份 HTML 模板，检查点和派生表有重叠。排除真实中转地址、私有配置、原始账本、模型原文和第三方图片。
 - Phase 3 优先级实验可审查 docs/CONSULTATION_THEORY.md、examples/priority_results.md 及对应源码与测试。合成账本、运行日志和本地验收报告留在公开快照之外。
 - docs/ARCHITECTURE.md、DECISIONS_AND_OPEN_QUESTIONS.md、ROADMAP.md、OPEN_SOURCE_LANDSCAPE.md、PUBLIC_RELEASE_CHECKLIST.md
 - references/README.md（仅索引说明，不包含原文）

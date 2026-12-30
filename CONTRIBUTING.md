@@ -24,7 +24,7 @@ For changes to private-store permissions, summary provenance or batch recovery, 
 
 ## Check a commit for publication
 
-To check the v0.0.8 source, follow the [tag verification instructions](docs/V0.0.8.md#acceptance-and-release-boundary). Review a new inventory for each subsequent release.
+To check v0.0.9, follow the [tag verification instructions](docs/V0.0.9.md#acceptance-and-release-boundary). Review a new inventory for each subsequent release. Use `python -m examples.phase3_report` to check the two public panels without private journals or model access. Keep the [v0.0.8 instructions](docs/V0.0.8.md#acceptance-and-release-boundary) with that tag.
 
 Review the proposed file list, licenses and data provenance against the [public release checklist](docs/PUBLIC_RELEASE_CHECKLIST.md). Keep local evidence under `reports/`. Once the intended changes are committed, verify the exact revision in a fresh directory.
 

@@ -1,5 +1,7 @@
 # Roadmap / 路线图
 
+**[v0.0.9](V0.0.9.md) · Phase 3 remains open.** Six-seat studies now separate access to evidence from exposure to preferences. The [offline replay](V0.0.9.md#reproduce-offline) also checks one ledger entry per distinct calculation. Next, freeze the review trigger before collecting new issues, measure complete ballots and compare against one informed vote plus a rule check. Broader claims about independent operators, team size or durable learning need separate trials.
+
 **Phase 3 · Separating measurements and preferences, 2026-12-30.** All 12 [six-seat trials](../examples/evidence_results.md) finished on the original routes, preserving the [first 181 positions](../examples/evidence_checkpoint/README.md). Providing both reports upfront took 72 calls and settled every poll. Revealing the other report and peer priorities on review took 142 calls, reduced errors by one on 180 paired checks and left two polls unresolved. Only three trials returned every ballot. No case met the repeatability criterion. A prospective follow-up should test the [unresolved-poll rule](../examples/evidence_results.md#conditional-reviews) and the shade result on new cases. [中文摘要](../examples/evidence_results.md#中文摘要)
 
 **Phase 3 · Calculations as evidence.** In a [separate local test](../examples/arithmetic_results.md), 4B and 9B each got both sides of three of 18 comparisons right when given the full material and asked just one question. Supplying just the two target integers raised those counts to 17 and 18. In a separate SQLite replay, three [non-voting calculations](../examples/evidence_results.md#arithmetic-as-a-non-voting-source) supported 12 references without altering any recorded decision.
@@ -66,6 +68,8 @@ A loopback observer forwarded a synthetic scheduling request to Ollama and kept 
 To reproduce, start local Ollama on port 11434 with the model installed, set `ROUNDTABLE_INTERRUPTION_TEST_MODEL=qwen3.5:9b` in the test process environment and run `python -m unittest discover -s tests -p test_peers.py -k restart_after_model_dispatch -v`. The default test uses a fixture. This exercise covers a surviving observer on the same machine. It does not measure an upstream request cancelled on disconnect or a provider that loses its own usage record.
 
 ## 路线图
+
+[v0.0.9 验收摘要](V0.0.9.md#中文验收摘要)汇总多模型会诊、按需复投、专家核算引用以及能力检索实验。Phase 3 仍在进行。下一步需在看结果前固定触发条件，用新议题对照一次给齐资料加规则复核，分别记录缺票、费用和纠错。
 
 2026-12-30 · Phase 3 [六席资料与偏好对照](../examples/evidence_results.md#中文摘要)完成 12 组。一次给齐资料用了 72 次调用，全部形成决议。补资料并听取同伴偏好后复投用了 142 次，少错 1 项、留下 2 组未决。仅 3 组收齐全部 36 张票。后续需用新议题复验按需复投与树荫议题上的优势。
 

@@ -1,5 +1,7 @@
 # Open Roundtable — Project index / 项目入口
 
+**v0.0.9 · Phase 3** · [What warrants another round](docs/V0.0.9.md#when-to-call-again) · [Offline replay](docs/V0.0.9.md#reproduce-offline) · [Missing votes and costs](docs/V0.0.9.md#what-the-evidence-can-establish) · [Source verification](docs/V0.0.9.md#acceptance-and-release-boundary)
+
 **Phase 3 · What changes a ballot?** [Twelve trials](examples/evidence_results.md) · [Six paths](docs/EVIDENCE_PROTOCOL.md) · [Conditional reviews](examples/evidence_results.md#conditional-reviews) · [Cost assumptions](docs/CONSULTATION_THEORY.md#pricing-a-factual-error) · [Non-voting calculation](examples/evidence_citations.py) · [Frozen checkpoint](examples/evidence_checkpoint/README.md) · [中文摘要](examples/evidence_results.md#中文摘要). Run `python -m examples.evidence_report --out reports/evidence-offline --bundle reports/evidence.zip` for the bilingual viewer and portable verifier.
 
 **Phase 3 · When a script can verify a claim.** [Local results](examples/arithmetic_results.md) · [Paired claims](docs/ARITHMETIC_ADVICE_PROTOCOL.md) · [Model and seed check](docs/ARITHMETIC_SENSITIVITY.md) · [Question scope](docs/ARITHMETIC_FOCUS.md) · [中文摘要](examples/arithmetic_results.md#中文摘要). Run `python -m examples.arithmetic_focus` to compare a full ballot with a single numerical question.
@@ -12,7 +14,7 @@
 
 2026-12-29 · [最小充分协作与领域工具演化](docs/MINIMAL_COLLABORATION.md) · [低成本 API 与中转对照指南](docs/API_TEST_GUIDE.md)。本地和免费直连预试分组，付费与中转调用保持关闭。
 
-[English quick start](README.md#english-quick-start) · [v0.0.8 acceptance and reproduction](docs/V0.0.8.md) · [中文任务索引](#按任务定位)
+[English quick start](README.md#english-quick-start) · [v0.0.8 local discussion](docs/V0.0.8.md) · [中文任务索引](#按任务定位)
 
 **Phase 3 research · CR-01.** [Compare discovery methods and immediate delegation](examples/cr01_results.md) with the same people, permissions and budget. The [protocol](docs/CR01_PROTOCOL.md) separates retrieval from [changes in staffing](docs/ORGANIZATIONAL_ADAPTATION.md). Run `python -m examples.cr01_report --table` for the offline comparison.
 
@@ -32,7 +34,7 @@
 
 [能力发现与复用 CR-01 至 CR-03](docs/CAPABILITY_REUSE.md) · 2026-12-29 [CR-01 固定成员的检索与委派对照](examples/cr01_results.md#中文说明)单列候选、交付和消耗。CR-02、CR-03 与缩编仍是研究提案。
 
-[规模化智能体研发组织：外部参考与研究问题](docs/AGENT_RESEARCH_ORGANIZATIONS.md) · 2026-12-28 整理本次讨论、Anthropic/METR材料与计数口径，关联会诊、能力复用、验证和经验继承；仅归档参考，未改章程、阶段验收或实现。
+[规模化智能体研发组织与研究问题](docs/AGENT_RESEARCH_ORGANIZATIONS.md#规模化智能体研发组织) · 比较公开报告的计数口径，列出会诊、能力复用、验证和经验继承的研究问题与对照方法。
 
 See the [roadmap](docs/ROADMAP.md) for evidence and open questions across all six phases.
 
@@ -120,6 +122,8 @@ python -m examples.paired_panel_benchmark reports/panel-forward --compare-round 
 In the summary, `ranked_candidates` scores the shared candidate menu once per roster per round. Across the 18 menus above, rule ranking would meet 36 of 36 preferences with 192 shift changes. Each observed consultation mode met 18 of 36 with 194 changes.
 
 ## 中文项目入口
+
+**v0.0.9 包含六席会诊、按需复投、专家核算复用和能力检索实验。** [适用场景、复现和验收摘要](docs/V0.0.9.md#中文验收摘要) · [离线复算程序](examples/phase3_report.py) · [公开文件范围](docs/V0.0.9-files.txt)
 
 **v0.0.8 包含 Phase 3 真实讨论、分歧复验和本机模型适配。** [离线复算、适用场景与验证边界](docs/V0.0.8.md#中文验收摘要) · [八批实验汇总程序](examples/discussion_report.py)
 

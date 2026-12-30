@@ -2,7 +2,18 @@
 
 **An experimental, composable roundtable runtime for heterogeneous participants.**
 
-[English quick start](#english-quick-start) · [v0.0.8 release and reproduction](docs/V0.0.8.md) · [中文指南](#中文指南)
+[English quick start](#english-quick-start) · [v0.0.9 results and verification](docs/V0.0.9.md) · [中文指南](#中文指南)
+
+**v0.0.9 · When is another vote worth the cost?** In 12 six-seat trials, supplying both reports upfront settled all 12 polls in 72 calls. Sharing the second report and peer priorities on review took 142 calls, avoided one factual error and left two polls unresolved. Only three trials returned every ballot. [Compare cases and missing votes](docs/V0.0.9.md#when-to-call-again) or [see which checks a script can handle](examples/arithmetic_results.md).
+
+From a source checkout with Python 3.11+, choose a new output directory. No model, network connection or key is required.
+
+```sh
+python -m examples.phase3_report --out reports/v009
+python -m examples.evidence_citations --verify reports/v009/citations.sqlite3
+```
+
+Read `reports/v009/summary.md` or open `civic/index.html` and `evidence/index.html` inside that directory. The viewers compare initial votes, independent revotes, peer input and retrospective review triggers. The SQLite replay shows how 12 decisions can cite three checked calculations without changing any vote.
 
 **v0.0.8 · When should voters talk again?** Five members give independent opinions, hear one another and vote again. On 11 fresh split polls with full information, Qwen3.5 27B got two more decisions right after discussion and one more than either equal-cost control. The 9B screen had no eligible splits. [Recompute the results offline](#listen-to-the-other-voters-and-vote-again) or [see when to use the schedule checker](docs/V0.0.8.md#when-to-spend-five-more-calls).
 
@@ -643,6 +654,8 @@ python -m examples.cr01_followup_view reports/followup.html
 [What a first menu can establish](docs/CONSULTATION_THEORY.md#what-can-a-first-menu-establish) · [Separate API pilot and price checks](examples/cr01b_results.md#optional-free-api-pilot) · [Read-only relay checks](docs/API_TEST_GUIDE.md#read-only-checks-for-relay-services)
 
 ## 中文指南
+
+**v0.0.9 多模型会诊与按需复投**　运行 `python -X utf8 -m examples.phase3_report --out reports/v009-zh --language zh` 即可离线复算两组实验，在新目录中查看 `summary.md`、`civic/index.html` 和 `evidence/index.html`。专家核算另建 SQLite 账本，原始投票保留。参见[中文验收摘要](docs/V0.0.9.md#中文验收摘要)与[公开清单](docs/V0.0.9-files.txt)。
 
 **Phase 3 资料与偏好**　[六条路径对照](examples/evidence_results.md#中文摘要)完成 12 组。一次给齐资料用了 72 次调用，12 组均形成决议。补资料并听取偏好后复投用了 142 次调用，少错 1 项，2 组未决。运行 `python -m examples.evidence_report --out reports/evidence-zh --language zh --bundle reports/evidence-zh.zip`，打开目录里的 `index.html`，可查看逐席选票、调节答错与未决的代价，或回放仅在首投未决时复投的结果。[本机复验](examples/arithmetic_results.md#中文摘要)比较两种模型对同一组数字的判断。运行 `python -m examples.evidence_citations --sources-only` 可只看脚本核算的三份结果，不调用模型。
 
