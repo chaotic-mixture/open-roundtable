@@ -1,6 +1,16 @@
 # License and source scope
 
-MIT applies to original project code and original project documentation. It does not relicense third-party conversation exports, quoted external materials, model weights, API services, or user data. Private source conversations are not distribution materials and must be excluded from every public package/snapshot.
+Copyright (c) 2026 Open Roundtable contributors
+
+This development line adopts the [Apache License, Version 2.0](LICENSE)
+for original project code and documentation for the next release after
+v0.0.9. This is not a retroactive license change. For the earlier MIT
+material carried forward here, retain the full [MIT notice](LICENSE-MIT)
+with copies or substantial portions. The transition does not grant MIT
+rights to new Apache-only contributions or imply additional patent grants
+from earlier contributors.
+
+Neither license relicenses third-party conversation exports, quoted external materials, model weights, API services, or user data. Private source conversations are not distribution materials and must be excluded from every public package/snapshot.
 
 Open Roundtable is a working name, not an assertion of exclusive naming or trademark rights. No package-name availability has been claimed. External projects mentioned in the landscape are not bundled dependencies or endorsements.
 

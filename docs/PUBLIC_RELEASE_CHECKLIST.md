@@ -4,6 +4,14 @@
 
 Version 0.0.9 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
 
+### Next release after v0.0.9
+
+Include LICENSE (Apache-2.0), LICENSE-MIT (legacy permission and copyright)
+and NOTICE.md in the new inventory and distribution. Check changed-file notices,
+third-party terms, contribution authority and any exceptions before release.
+Refresh the new inventory and digest; never rewrite the historical lists.
+Do not publish a package until its metadata and included notices are reviewed.
+
 ### v0.0.9 · Six-seat review and reuse
 
 The [release guide](V0.0.9.md) covers two six-seat studies, retrospective triggers, expert citations, controlled arithmetic and capability discovery. The [reviewed inventory](V0.0.9-files.txt) includes itself and contains 281 paths. Its SHA-256 in UTF-8 with LF endings is `1fe8c85d0050fdaf86f04abd243bebc53aa4fb9e4b090375b3928099f3371b2d`. Compare the independently saved list with the proposed commit and ZIP. Check the contents of every outgoing commit separately.

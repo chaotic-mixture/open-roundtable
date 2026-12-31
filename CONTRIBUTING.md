@@ -8,7 +8,7 @@ Read PROJECT_CHARTER.md and docs/DECISIONS_AND_OPEN_QUESTIONS.md first. Preserve
 
 Use test-driven development with temporary databases and standard-library unittest. Mark simulated participants and messages as synthetic. Never include credentials, personal conversations, private reference exports or host-specific paths in a patch. Do not copy proprietary project internals.
 
-Before submission: run tests, run the CLI against a new disposable database, verify that no existing database is overwritten, and state which functions were not tested. Contributions use the repository license only for material the contributor has the right to provide. No CLA or public contribution service is set up yet.
+Before submission: run tests, run the CLI against a new disposable database, verify that no existing database is overwritten, and state which functions were not tested. For the next release after v0.0.9, intentional submissions for inclusion fall under Apache-2.0 section 5 unless explicitly stated otherwise. Submit only material you have the right to contribute. Identify third-party terms before review and retain the original notices. No CLA or public contribution service is set up yet.
 
 ## Check a working copy
 

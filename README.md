@@ -854,7 +854,9 @@ python -m examples.phase1_consult consult.sqlite3 score
 
 ## License
 
-Original code and original project documentation: MIT. Third-party materials, model/service rights and private conversation exports are not relicensed; see [NOTICE.md](NOTICE.md).
+The next release after v0.0.9 uses [Apache-2.0](LICENSE) for original code and
+documentation on this development line. Previously distributed MIT versions
+remain available under their [original terms](LICENSE-MIT). Third-party materials, model/service rights and private conversation exports are not relicensed; see [NOTICE.md](NOTICE.md).
 
 ### 按本地标记重访会诊
 
