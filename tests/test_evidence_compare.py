@@ -59,6 +59,29 @@ class EvidenceCompare(unittest.TestCase):
         self.assertEqual(ec.conditional_reviews(panels)['conflict']['selected'],
                          simulated['conflict']['selected'])
 
+    def test_conflict_review_can_lose_or_reverse_a_decision_at_equal_cost(self):
+        rows = fixture()
+        lookup(rows, 'first')['answer']['facts'] = 'TUU'
+        for i in range(4):
+            lookup(rows, 'views', i)['answer']['vote'] = 'B'
+            invalid = lookup(rows, 'facts', i)
+            invalid.pop('answer')
+            invalid['status'] = 'invalid'
+        panel = ec.trials(rows)[0]
+        self.assertEqual(panel.decisions['first'], 'A')
+        replay = ec.conditional_reviews([panel])
+        self.assertEqual(replay['pending']['selected'], [])
+        self.assertEqual(replay['conflict']['selected'], [dict(issue='shade', repeat=1)])
+        for branch, expected in [('facts', (1, 0, 1, 4)), ('views', (0, 1, 0, 0))]:
+            with self.subTest(branch=branch):
+                stop = replay['pending']['paths'][branch]
+                review = replay['conflict']['paths'][branch]
+                self.assertEqual((stop['calls'], stop['credits'], stop['pending']), (6, 6, 0))
+                self.assertEqual((review['calls'], review['credits']), (12, 12))
+                self.assertEqual(review['resolved'], 0)
+                self.assertEqual((review['lost'], review['reversed'], review['pending'],
+                                  review['missing']), expected)
+
     def test_sources_gain_without_error_or_persuasion(self):
         data = ec.summary(fixture())
         for arm, path in data['paths'].items():
