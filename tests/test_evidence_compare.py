@@ -169,6 +169,25 @@ class EvidenceCompare(unittest.TestCase):
         self.assertEqual(data['comparisons']['pooled-facts']['delta_calls'], -72)
         self.assertEqual(data['comparisons']['both-facts']['delta_tokens'], 590)
 
+    def test_transport_failure_only_charges_work_to_the_selected_review_path(self):
+        rows = fixture()
+        failed = lookup(rows, 'both')
+        for field in ('input', 'output', 'total', 'answer'):
+            del failed[field]
+        failed['status'] = 'transport_error'
+
+        def counts(trigger):
+            path = ec.conditional_reviews(ec.trials(rows))[trigger]['paths']['both']
+            return tuple(path[k] for k in ('calls', 'credits', 'missing_usage', 'missing', 'tokens'))
+
+        # All twelve first rounds stand. A failure in an unused arm is not replayed.
+        baseline = (72, 72, 0, 0, 72 * 30)
+        self.assertEqual(counts('conflict'), baseline)
+        lookup(rows, 'first')['answer']['facts'] = 'TUU'
+        # Conflict but no tie: six extra attempts, five recorded answers, no fallback.
+        self.assertEqual(counts('conflict'), (78, 77, 1, 1, 77 * 30))
+        self.assertEqual(counts('pending'), baseline)
+
     def test_missing_usage_and_unknown_fees(self):
         rows = fixture()
         failed = lookup(rows, 'both')
