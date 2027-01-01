@@ -157,3 +157,34 @@ class ArithmeticSource(unittest.TestCase):
                     db.execute(statement)
                 with self.assertRaisesRegex(ValueError, 'ledger mismatch'):
                     ec.run(rows, verify=path)
+
+    def test_swapped_sources_preserve_counts_but_fail_exact_replay(self):
+        rows = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'swapped.sqlite3'
+            initial = ec.run(rows, save=path)
+            self.assertEqual(ec.run(rows, verify=path), initial)
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute('PRAGMA foreign_keys=ON')
+
+                def links():
+                    return dict(db.execute('SELECT topic, source FROM citations'))
+
+                before = links()
+                first, second = db.execute(
+                    'SELECT MIN(topic), source, version FROM citations '
+                    'GROUP BY source, version ORDER BY source LIMIT 2').fetchall()
+                self.assertNotEqual(first[1], second[1])
+                for target, donor in ((first, second), (second, first)):
+                    db.execute('UPDATE citations SET source=?, version=? WHERE topic=?',
+                               (donor[1], donor[2], target[0]))
+                after = links()
+                self.assertEqual(before.keys(), after.keys())
+                self.assertCountEqual(before.values(), after.values())
+                self.assertEqual(sum(before[t] != after[t] for t in before), 2)
+                self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(), [])
+
+            altered = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'ledger mismatch'):
+                ec.run(rows, verify=path)
+            self.assertEqual(path.read_bytes(), altered)
