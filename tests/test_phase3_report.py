@@ -59,3 +59,17 @@ class OfflineReports(TestCase):
             with self.assertRaisesRegex(ValueError, 'civic_metrics.csv'):
                 phase3_report.replay(root / 'output', root=root)
             self.assertFalse((root / 'output').exists())
+
+    def test_language_switch_changes_view_not_portable_evidence(self):
+        with TemporaryDirectory() as tmp, patch(
+                'socket.socket.connect', side_effect=AssertionError('connected')):
+            en, zh = Path(tmp) / 'en', Path(tmp) / 'zh'
+            self.assertEqual(phase3_report.replay(en, 'en'), phase3_report.replay(zh, 'zh'))
+            with ZipFile(en / 'evidence.zip') as first, ZipFile(zh / 'evidence.zip') as second:
+                self.assertEqual(first.namelist(), second.namelist())
+                changed = {name for name in first.namelist()
+                           if first.read(name) != second.read(name)}
+                self.assertEqual(changed, {'phase3-evidence/index.html'})
+                for archive, language in ((first, 'en'), (second, 'zh')):
+                    page = archive.read('phase3-evidence/index.html').decode('utf8')
+                    self.assertIn(f'<html lang="{language}">', page)
