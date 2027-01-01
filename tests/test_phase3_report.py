@@ -73,3 +73,23 @@ class OfflineReports(TestCase):
                 for archive, language in ((first, 'en'), (second, 'zh')):
                     page = archive.read('phase3-evidence/index.html').decode('utf8')
                     self.assertIn(f'<html lang="{language}">', page)
+
+    def test_portable_bundle_contains_only_public_replay_files(self):
+        expected = {
+            'evidence_turns.csv', 'evidence_probe.csv', 'evidence_metrics.csv',
+            'evidence_comparisons.csv', 'evidence_usage.json', 'summary.md',
+            'summary.json', 'index.html', 'verify.py', 'README.md',
+        }
+        with TemporaryDirectory() as tmp, patch(
+                'socket.socket.connect', side_effect=AssertionError('connected')):
+            out = Path(tmp) / 'report'
+            phase3_report.replay(out, 'en')
+            self.assertTrue((out / 'citations.sqlite3').is_file())
+            with ZipFile(out / 'evidence.zip') as archive:
+                self.assertCountEqual(archive.namelist(),
+                                      ['phase3-evidence/' + name for name in expected])
+                for name in sorted(expected):
+                    if name.startswith('evidence_'):
+                        with self.subTest(name=name):
+                            self.assertEqual(archive.read('phase3-evidence/' + name),
+                                             (out / 'evidence' / name).read_bytes())
