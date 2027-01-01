@@ -1,0 +1,11 @@
+{
+  "frozen_utc": "2027-01-01T09:16:52.215+00:00",
+  "study": "YI-003",
+  "parent_sha256": "5bf5e0903646e851978bd939fcaadbf04cb806d4dd57bdca32463ac4d4489469",
+  "sha256_lf": {
+    "docs/YI-003-2027-01-01.md": "04f9c44eed76fd54422e54258fd278030685febcad7d15f73dcfd70bce15ee6a",
+    "examples/yi_followup.py": "4385c8db5333618c9cee1fbfa14b5ea3543956269a1f6ba083fd476c10b533cd",
+    "examples/yi_framing.py": "c2e107eb50ac350375c17767b59dfdecf3b55efe6e1a59aca35bdbe1bbcc0e9b",
+    "examples/yi_questions.py": "1738173056311f95453cad127fe7945c69284ae35e42fa27b9bd53a8e7fca6d3"
+  }
+}

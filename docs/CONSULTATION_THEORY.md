@@ -254,6 +254,51 @@ $$
 
 This identity also counts calls. It assumes the recorded branch would stay the same if other branches were skipped. It does not model changes in caches, provider availability or voter memory. Selecting only unresolved first polls makes it impossible to lose a settled decision by construction. Any reduction in pending cases still needs to be weighed against additional errors and work. Two voters disagreeing about a fact is a different signal. Each could hold evidence that the other lacks, or one could be guessing. The [exploratory replay](../examples/evidence_results.md#conditional-reviews) tests these signals separately and keeps failed reviews.
 
+#### What a live trigger changes
+
+The [prospective experiment](REVOTE_PROTOCOL.md) records the trigger before either review. On a triggered trial each branch buys its own fresh sample. Write $R_i^a$ for the always-review path and $R_i^s$ for the new selective sample, including the shared first poll in each path. For an additive outcome on the same comparison set, the selective total minus the full total is
+
+$$
+\sum_{i:g_i=0}(F_i-R_i^a)+\sum_{i:g_i=1}(R_i^s-R_i^a).
+$$
+
+The first term measures what was saved or lost by stopping. On the second set both policies chose to review, so any difference there can arise from sampling, service availability, ordering or cache effects. Compare disagreement between those two samples with actual first-to-final changes within a branch. Apply the identity to counts with fixed denominators. When ballots are missing, report coverage before comparing rates.
+
+If a poll already has a majority, the stop rule preserves it by construction. It can also preserve unsupported claims. Check which factual inputs were visible when voters first answered, whether the review supplied anything new, and whether apparent corrections came from filling unknowns. One informed poll is a control for the choice *before* collecting any votes. Once a partial poll exists, compare the cost of disclosing the missing evidence and reviewing against stopping there.
+
+One registered arithmetic result can supply a visible subset of its fields to many polls. Count the original expert post once and each actual call once. Count a second-round sample in every branch that actually bought it. The number of duplicate posts avoided is relative to republishing once per poll. A repeated citation supplies no independent corroboration.
+
+In the [first prospective cohort](../examples/revote_results.md#what-the-trigger-actually-changed), the informed selective path ended with two fewer pending decisions than the full path. Exactly one came from stopping on an existing majority. The other came from differing samples after the same trigger. Both paths still agreed that those three tied polls warranted another vote. With split evidence, stopping saved 66 requests across 11 trials but also left 125 more checks unanswered. A rule that protects a decision can fail to protect its factual basis.
+
+按需组与全面组的差异可拆成两部分。未触发时比较停止和继续的得失。触发时两边都实际复投，差异可能来自采样、顺序、服务可用性或缓存。保住多数不保证事实完整。专家核算重复引用也不增加独立证据数。
+
+#### When does a fact need another message?
+
+Consider a factual predicate $f$ and the records $\mathcal W_i$ compatible with what participant $i$ actually received. An unassigned report, a lost packet and a rounded count all leave multiple possible records. Reject inconsistent evidence if the set is empty. Otherwise the strongest definite conclusion supported by the evidence is
+
+$$
+g_i(f)=
+\begin{cases}
+T & \text{if } f(w)=1 \text{ for all } w\in\mathcal W_i,\\
+F & \text{if } f(w)=0 \text{ for all } w\in\mathcal W_i,\\
+U & \text{otherwise.}
+\end{cases}
+$$
+
+The organizer may know the answer while a member lacks a required report. A guess can agree with that answer by chance. Track evidence available at the time, the answer given and the eventual check separately. The [integer comparison helper](../open_roundtable/evidence.py) conservatively requires the named operands. The [timing experiment](../examples/yi_framing.py) instead computes integer bounds for the observed bins and evaluates the predicates on them. A conservative superset of possible records can leave some answerable claims open.
+
+The chair can act on three signals independently.
+
+1. **Evidence.** Identify the missing inputs. Request an unavailable report or supply the minimum authorized detail from an available report. Leave the question open when sharing is prohibited. A routing recommendation cannot grant access.
+2. **Calculation.** Evaluate a known predicate directly and cite its inputs. Keep the original answer and its verification side by side. Reusing that calculation adds no independent witness.
+3. **Preference.** Preserve the original threshold. Consider another ballot only if an unresolved choice remains, enough eligible participants have the evidence and both call and credit allowances cover the proposed review.
+
+The [six-seat replay](../examples/yi_results.md#first-votes-and-evidence) illustrates why these signals diverge. All 11 wrong informed comparisons came from settled votes. All three informed ties lacked a wrong comparison. A majority alone cannot identify when to ask for evidence.
+
+For an additional message $m$, count questions that change from U to a supported answer when the compatible set shrinks. Compare lost supported answers too, especially when one representation replaces another under a fixed budget. The cost is the full frame, including identifiers, correction metadata and padding. Report reusable calibration separately. When an ordinary record already determines every relevant answer at that budget, the maximum additional coverage is zero. A receiver can still fail to **use** the available information. Altering the output format while holding the decoded observations fixed measures a different effect.
+
+In the [Yi follow-up](../examples/yi_results.md#a-stronger-ordinary-table), a conditional correction recovered 40 additional regular-pattern checks relative to one 13-byte header. A later 11-byte ordinary header recovered every check at the same budget. This counterexample limits the result to the tested encodings. The [two local receivers](../examples/yi_results.md#replacing-the-local-receiver) also show why a channel test should measure both recoverability and actual use.
+
 #### Pricing a factual error
 
 Take one unanswered factual check as a unit of loss. Let $w$ price a wrong assertion, $p$ an unresolved poll, $m$ a missing final ballot and $k$ an inference attempt in those units. Write each difference as the candidate total minus the reference total. The candidate's net benefit is
@@ -281,6 +326,8 @@ At $h=0$ a blanket decline attains one half. At $h=1$ a perfect child can attain
 The processing order also matters. In [CR-01C](CR01C_PROTOCOL.md), two menu lookups with checks cost four credits. A two-step service path costs two more. With seven credits, **one** credit remains for identifying the requested output. Spending one on a word check and then one on a model can leave a verified plan unaffordable. A gate that saves calls on easy requests can still lose deliveries on the difficult ones. Reserve enough for the remaining path before paying for an optional preliminary step. This calculation depends on the stated test prices and on the available paths.
 
 ## 中文摘要
+
+对事实问题，先看接收者拿到的材料还能对应哪些可能情况。只有所有情况的答案都一致时，才作出确定判断。对偏好问题，另看票数、资格和剩余预算。[本轮实验](../examples/yi_results.md#中文摘要)表明，已有多数的议题也可能算错。补充信号的价值要和同一字节预算下能做到的普通记录比较。还应把信息是否能还原和模型是否能正确使用分开测量。
 
 在 [CR-01B](CR01B_PROTOCOL.md) 的配对条件中，首轮看到的内容完全相同，一边只有子桌能补齐依赖，另一边没有授权路径。若咨询概率为 $h$，两边等权时的期望正确率至多为 $(1+h)/2$。即使每次都咨询，也要看子桌能否实际交付或正确拒绝。在 [CR-01C](CR01C_PROTOCOL.md) 的七个测试 credits 预算下，两层查找和检查占四个，两步执行占两个，需求识别只剩一个。事先查词再问模型，可能让已经找到的路径超出预算。
 

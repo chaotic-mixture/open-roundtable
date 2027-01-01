@@ -85,8 +85,13 @@ def prefix(folder, study=ORIGINAL):
     """Read one consistent snapshot, including any last reservation without a receipt."""
     with closing(read_only(folder/'receipts.sqlite3')) as db:
         db.execute('BEGIN')
-        read_design(db, study)
-        saved = db.execute('SELECT slot, request_hash, receipt FROM turns ORDER BY rowid').fetchall()
+        return prefix_from_db(db, study)
+
+
+def prefix_from_db(db, study=ORIGINAL):
+    """Read the response order in a caller's snapshot, e.g. together with trigger records."""
+    read_design(db, study)
+    saved = db.execute('SELECT slot, request_hash, receipt FROM turns ORDER BY rowid').fetchall()
     rows, reserved = [], None
     expected = 0
     for rep, issue, seats, arms in study.plan():
@@ -125,7 +130,9 @@ def validate(rows, study=ORIGINAL, *, allow_prefix=False):
     """Check the scheduled cohort and cases before any aggregation or publication."""
     pos = 0
     for rep, issue, seats, arms in study.plan():
-        eligible = set()
+        # Some prospective policies need the first choices to verify a skip.
+        # All studies see the same mapping used by the live dispatcher.
+        eligible = {}
         for arm in arms:
             for name in seats:
                 if pos >= len(rows):
@@ -143,7 +150,7 @@ def validate(rows, study=ORIGINAL, *, allow_prefix=False):
                 if (status == 'skipped') != skip:
                     raise ValueError('missing or extra review')
                 if arm == 'first' and status == 'ok':
-                    eligible.add(name)
+                    eligible[name] = row['answer']
                 receipt = {k: v for k, v in row.items() if k not in COLUMNS[:4]}
                 verify_row(receipt, study)
                 if 'wallet_delta_usd' in row:

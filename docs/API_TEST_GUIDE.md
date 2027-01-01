@@ -2,6 +2,12 @@
 
 ## Fixed six-member comparison
 
+The [prospective review study](REVOTE_PROTOCOL.md#commands) uses the same seats with a new schedule. Run `python -I -B examples/revote_verify.py` for an offline check. A paid run requires its own registration, explicit authorization and an unused folder. The ceiling is 360 external and 72 local model requests with no extra format probes. Each decision to review is saved before dispatch. Both review paths use fresh requests if both are active. The local calculation member never sends a message to an API on its own.
+
+Use `python -m examples.revote_run --progress reports/new-review --registration reports/new-registration.json` to inspect the private journal without dispatching anything. A reservation may be present while a call is in flight. Never start a second writer. After a stop, retain failed receipts, inspect the reason and resume only unreserved work. If the final attempt has no receipt, this experiment refuses to resend it. An internal credit records a message, while the provider may charge even without a usable response.
+
+新一批[按需复投实验](REVOTE_PROTOCOL.md#中文方案)需要重新登记。离线复核不调用模型。运行时出现预留位置可能表示请求仍在处理。中断后保留所有失败记录，无法确认是否已经派发的位置不重发。实际扣费须另核服务方账单。
+
 Start with `python -m examples.phase3_report`. It needs no credentials or model server. The public [configuration example](CIVIC_PROTOCOL.md#operational-notes-and-reproduction) uses an inert hostname. The live panel accepts only the pinned original relay host and one matching settings section. The original local section name still works. Replacing the host, provider, model or a missing seat changes the experiment. A new checkout can reproduce the analysis offline. An exact live rerun requires independent access to the original routes, provider limits and local weights.
 
 公开示例的地址为占位符。原有本机配置仍可使用。离线复算不需要密钥，也不会访问任何模型。重新采样须具备原路由的使用权限，并单独核对服务方限额和费用。

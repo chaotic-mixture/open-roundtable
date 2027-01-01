@@ -1,5 +1,11 @@
 # Open Roundtable — Project index / 项目入口
 
+**v0.0.10 · Phase 3** · [Live six-seat comparison](examples/revote_results.md) · [Evidence and Yi](examples/yi_results.md) · [Offline replay](examples/phase3_review.py). Run `python -m examples.phase3_review --out reports/v010` for both studies and their separate accounts. Open `summary.md` or `summary.zh.md` in the new directory.
+
+Research reference / 研究参考：[Yi (意) — optional residual channel](docs/YI-RESIDUAL-CHANNEL.md)。正文之外的补充信息能否改善独立判断？原提案与后续实验分开保存，现行协议保持不变。
+
+**Phase 3 · Evidence before another vote** · [Six-seat replay and results](examples/yi_results.md) · [YI-001 original note](docs/YI-001-2026-12-31.md) · [YI-002 timing experiment](docs/YI-002-2027-01-01.md) · [YI-003 framing and answer formats](docs/YI-003-2027-01-01.md) · [中文摘要](examples/yi_results.md#中文摘要). Run `python -m examples.yi_report --out reports/phase3-yi` to rebuild both offline viewers, compare the two local receivers and inspect the separate SQLite replay.
+
 **v0.0.9 · Phase 3** · [What warrants another round](docs/V0.0.9.md#when-to-call-again) · [Offline replay](docs/V0.0.9.md#reproduce-offline) · [Missing votes and costs](docs/V0.0.9.md#what-the-evidence-can-establish) · [Source verification](docs/V0.0.9.md#acceptance-and-release-boundary)
 
 **Phase 3 · What changes a ballot?** [Twelve trials](examples/evidence_results.md) · [Six paths](docs/EVIDENCE_PROTOCOL.md) · [Conditional reviews](examples/evidence_results.md#conditional-reviews) · [Cost assumptions](docs/CONSULTATION_THEORY.md#pricing-a-factual-error) · [Non-voting calculation](examples/evidence_citations.py) · [Frozen checkpoint](examples/evidence_checkpoint/README.md) · [中文摘要](examples/evidence_results.md#中文摘要). Run `python -m examples.evidence_report --out reports/evidence-offline --bundle reports/evidence.zip` for the bilingual viewer and portable verifier.
@@ -122,6 +128,8 @@ python -m examples.paired_panel_benchmark reports/panel-forward --compare-round 
 In the summary, `ranked_candidates` scores the shared candidate menu once per roster per round. Across the 18 menus above, rule ranking would meet 36 of 36 preferences with 192 shift changes. Each observed consultation mode met 18 of 36 with 194 changes.
 
 ## 中文项目入口
+
+**v0.0.10 包含真实按需复投、证据核验和 Yi 实验。** [六席结果](examples/revote_results.md#中文摘要) · [证据与意](examples/yi_results.md#中文摘要) · [离线复算](examples/phase3_review.py)
 
 **v0.0.9 包含六席会诊、按需复投、专家核算复用和能力检索实验。** [适用场景、复现和验收摘要](docs/V0.0.9.md#中文验收摘要) · [离线复算程序](examples/phase3_report.py) · [公开文件范围](docs/V0.0.9-files.txt)
 

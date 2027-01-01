@@ -2,7 +2,20 @@
 
 **An experimental, composable roundtable runtime for heterogeneous participants.**
 
-[English quick start](#english-quick-start) · [v0.0.9 results and verification](docs/V0.0.9.md) · [中文指南](#中文指南)
+[English quick start](#english-quick-start) · [Evidence and local receivers](examples/yi_results.md) · [Six-seat experiment](examples/revote_results.md) · [v0.0.9 results and verification](docs/V0.0.9.md) · [中文指南](#中文指南)
+
+**v0.0.10 · When should the chair ask again?** With both reports available, the [six-seat experiment](examples/revote_results.md#what-the-trigger-actually-changed) resolved two of three ties with 18 extra calls. It also introduced two errors. All 11 wrong factual checks at the informed first vote came from polls with a majority. [Check the evidence](examples/yi_results.md#first-votes-and-evidence) even when the decision is settled.
+
+The [Yi experiment](examples/yi_results.md#a-stronger-ordinary-table) tested 480 synthetic timing records. A compact event table recovered every answerable check at both budgets where corrections appeared useful. Two local receivers handled missing inputs better with named fields. The protocol and voting rules are unchanged.
+
+From a source checkout, run the following with Python 3.11+ and a fresh output directory. No model or credentials are required.
+
+```sh
+python -m examples.phase3_review --out reports/v010
+python -m examples.phase3_review --verify-ledger reports/v010/yi/replay.sqlite3
+```
+
+Open `reports/v010/summary.md` for the path comparison and links to both viewers. The [six-seat study](examples/revote_results.md#reproduce-offline) and [Yi measurements](examples/yi_results.md#reproduce-offline) can also be checked separately.
 
 **v0.0.9 · When is another vote worth the cost?** In 12 six-seat trials, supplying both reports upfront settled all 12 polls in 72 calls. Sharing the second report and peer priorities on review took 142 calls, avoided one factual error and left two polls unresolved. Only three trials returned every ballot. [Compare cases and missing votes](docs/V0.0.9.md#when-to-call-again) or [see which checks a script can handle](examples/arithmetic_results.md).
 
@@ -239,7 +252,26 @@ python -m examples.compare_panel_receipts weekend.sqlite3 weekend-panel.sqlite3
 
 Each ledger must contain one returned model call. Compare `criteria_met` in priority order, then `changed_shifts` to see how much of the roster moved. The report also gives input and output tokens and model-call time for each run. In the delegated run, `credits` measures work already performed by the expert and model. A null `settled_credits` means the parent has yet to settle that work.
 
+### Check the evidence before asking for another vote
+
+Run the [offline comparison](examples/yi_results.md#reproduce-offline) on a fresh path. It rebuilds 480 synthetic traces, verifies the archived records from 672 local calls and replays the six-seat first votes in a separate ledger. It makes no inference requests.
+
+```sh
+python -m examples.yi_report --out reports/phase3-yi
+```
+
+Open `reports/phase3-yi/index.html`. Choose a byte budget, inspect a deliberately mismatched correction, compare the same questions across response formats or look up a first vote. [Evidence policy](docs/CONSULTATION_THEORY.md#when-does-a-fact-need-another-message) · [Pilot](docs/YI-002-2027-01-01.md) · [Follow-up](docs/YI-003-2027-01-01.md)
+
 ### Listen to the other voters and vote again
+
+**Phase 3 · When should the chair ask for another vote?** In the [new prospective comparison](examples/revote_results.md), six members voted on three issues under two information conditions, four times each. With both reports available, reviewing unresolved first votes reduced pending decisions from three to one in 12 trials. It took 18 extra calls and introduced two factual errors. With evidence split, the same rule settled every poll but left 128 of 216 facts unknown. The [registered trigger](docs/REVOTE_PROTOCOL.md) used only first votes. Every eligible branch requested fresh ballots.
+
+```sh
+python -I -B examples/revote_verify.py
+python -m examples.revote_report --out reports/revote-offline --bundle reports/revote-offline.zip
+```
+
+Open `reports/revote-offline/index.html` to inspect the first votes, matched outcomes, missing ballots, expert calculations and costs. Both commands run offline. The [live instructions](docs/REVOTE_PROTOCOL.md#commands) are separate and can incur provider charges.
 
 **Phase 3 · What does a second vote add?** In a [six-seat comparison](examples/evidence_results.md), sharing both reports upfront settled all 12 choices in 72 calls. A second vote with the missing report and peer priorities took 142 calls, made one fewer factual error and left two choices unresolved. Only three trials returned all 36 ballots. The [fixed protocol](docs/EVIDENCE_PROTOCOL.md), an [exploratory replay of conditional reviews](examples/evidence_results.md#conditional-reviews) and a [local arithmetic comparison](examples/arithmetic_results.md) address different questions.
 
@@ -655,6 +687,10 @@ python -m examples.cr01_followup_view reports/followup.html
 
 ## 中文指南
 
+**v0.0.10 · 先核验证据，再决定是否复投。** [六席真实复投](examples/revote_results.md#中文摘要)与[证据回放和 Yi 实验](examples/yi_results.md#中文摘要)分开计量。运行 `python -X utf8 -m examples.phase3_review --out reports/v010`，打开 `reports/v010/summary.zh.md`。两份交互报告分别位于 `revote/index.zh.html` 和 `yi/index.zh.html`。使用新目录，离线复算无需密钥和模型。只核对回放账本可运行 `python -m examples.phase3_review --verify-ledger reports/v010/yi/replay.sqlite3`。
+
+**Phase 3 真实按需复投**　[六席新实验](examples/revote_results.md#中文摘要)事先登记触发规则。材料已齐时，按需复投多用 18 次调用，未决从 3/12 降到 1/12，同时引入 2 项错误。材料分散时，虽然全部形成决议，仍有 128/216 项未知。运行 `python -m examples.revote_report --language zh --out reports/revote-offline-zh --bundle reports/revote-offline-zh.zip` 后打开目录里的 `index.html`，可按材料、议题、是否触发和缺票情况查看三条路径。运行 `python -I -B examples/revote_verify.py` 可独立复算，全程无需密钥。
+
 **v0.0.9 多模型会诊与按需复投**　运行 `python -X utf8 -m examples.phase3_report --out reports/v009-zh --language zh` 即可离线复算两组实验，在新目录中查看 `summary.md`、`civic/index.html` 和 `evidence/index.html`。专家核算另建 SQLite 账本，原始投票保留。参见[中文验收摘要](docs/V0.0.9.md#中文验收摘要)与[公开清单](docs/V0.0.9-files.txt)。
 
 **Phase 3 资料与偏好**　[六条路径对照](examples/evidence_results.md#中文摘要)完成 12 组。一次给齐资料用了 72 次调用，12 组均形成决议。补资料并听取偏好后复投用了 142 次调用，少错 1 项，2 组未决。运行 `python -m examples.evidence_report --out reports/evidence-zh --language zh --bundle reports/evidence-zh.zip`，打开目录里的 `index.html`，可查看逐席选票、调节答错与未决的代价，或回放仅在首投未决时复投的结果。[本机复验](examples/arithmetic_results.md#中文摘要)比较两种模型对同一组数字的判断。运行 `python -m examples.evidence_citations --sources-only` 可只看脚本核算的三份结果，不调用模型。
@@ -854,7 +890,7 @@ python -m examples.phase1_consult consult.sqlite3 score
 
 ## License
 
-Original code and original project documentation: MIT. Third-party materials, model/service rights and private conversation exports are not relicensed; see [NOTICE.md](NOTICE.md).
+[MIT](LICENSE) covers this main-line source and documentation except for the [original Yi proposal](docs/YI-RESIDUAL-CHANNEL.md), which retains [Apache-2.0](LICENSE-APACHE-2.0). See [NOTICE.md](NOTICE.md) for attribution and scope.
 
 ### 按本地标记重访会诊
 

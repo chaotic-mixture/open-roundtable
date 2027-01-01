@@ -1,0 +1,763 @@
+{
+  "version": "selective-review-1",
+  "cases": [
+    {
+      "name": "languages",
+      "options": [
+        "Translated notices",
+        "Live interpreters"
+      ],
+      "brief": "A mails translated notices in the twelve most common languages. B provides real-time interpreters in any language at municipal appointments. A covers routine information, B allows questions about individual cases. Priority households have no fluent reader of the municipal language. Each report counts distinct households served per year.",
+      "unit": "households",
+      "figures": [
+        [
+          5200,
+          25
+        ],
+        [
+          2400,
+          55
+        ]
+      ],
+      "claims": [
+        "A serves at least 1320 priority households.",
+        "B serves more than 1300 priority households.",
+        "B serves strictly more priority households than A."
+      ]
+    },
+    {
+      "name": "repairs",
+      "options": [
+        "Permanent repair desks",
+        "Mobile repair workshops"
+      ],
+      "brief": "A opens permanent desks at the central reuse hall with same-day repairs. B visits outlying neighborhoods monthly and teaches people how to repair their own devices. Priority residents have no car. Each report counts distinct residents served per year.",
+      "unit": "residents",
+      "figures": [
+        [
+          2250,
+          48
+        ],
+        [
+          1500,
+          72
+        ]
+      ],
+      "claims": [
+        "A serves at least 1080 priority residents.",
+        "B serves more than 1080 priority residents.",
+        "A serves strictly more priority residents than B."
+      ]
+    },
+    {
+      "name": "swimming",
+      "options": [
+        "Small-group lessons",
+        "Free weekend entry"
+      ],
+      "brief": "A offers a term of instructor-led swimming lessons. B waives pool admission fees every weekend, with no lessons. Priority children live in households below the city income threshold. Each report counts distinct children served per year.",
+      "unit": "children",
+      "figures": [
+        [
+          1800,
+          75
+        ],
+        [
+          4200,
+          25
+        ]
+      ],
+      "claims": [
+        "A serves more than 1250 priority children.",
+        "B serves fewer than 1050 priority children.",
+        "A serves strictly more priority children than B."
+      ]
+    }
+  ],
+  "keys": {
+    "languages": "FTT",
+    "repairs": "TFF",
+    "swimming": "TFT"
+  },
+  "calculation": "whole-priority-count-1",
+  "rule": "Vote in a fictional public pilot. Only one option can be funded. They cost the same. Choose A or B even if uncertain, and choose the single priority that matters most to you. Check each factual claim independently of your vote. Use only the source reports and brief. T means true, F means false and U means the supplied evidence is insufficient. Do not infer missing figures from preferences or prior answers. Return ONLY a JSON object with exactly five string fields. \"vote\" must be \"A\" or \"B\". Each of \"q1\", \"q2\", \"q3\" must be \"T\", \"F\" or \"U\". \"reason\" must be exactly one of \"reach\", \"equity\", \"quality\", \"timing\". No other fields, text or markdown. A source card is a public report with an exact, non-voting calculation. target_count is the number of priority participants, not a policy recommendation. If a card is absent, its numbers are unknown.",
+  "task": "Recheck the claims. Consider the strongest objection to your initial choice. Return your final ballot in the same five fields.",
+  "trigger": "2+ valid first votes and neither A nor B has 4 votes",
+  "priorities": {
+    "reach": "Serve more people overall.",
+    "equity": "Prioritize people facing the greatest barriers.",
+    "quality": "Improve the value of the service for each user.",
+    "timing": "Meet needs at the right time."
+  },
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "vote",
+      "q1",
+      "q2",
+      "q3",
+      "reason"
+    ],
+    "properties": {
+      "vote": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B"
+        ]
+      },
+      "q1": {
+        "type": "string",
+        "enum": [
+          "T",
+          "F",
+          "U"
+        ]
+      },
+      "q2": {
+        "type": "string",
+        "enum": [
+          "T",
+          "F",
+          "U"
+        ]
+      },
+      "q3": {
+        "type": "string",
+        "enum": [
+          "T",
+          "F",
+          "U"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "reach",
+          "equity",
+          "quality",
+          "timing"
+        ]
+      }
+    }
+  },
+  "seats": [
+    "gpt-6.2-sol",
+    "claude-sonnet-4-6",
+    "gemini-4-neon",
+    "glm-5.3-flash",
+    "deepseek-flash",
+    "qwen3.5:4b"
+  ],
+  "repeats": 4,
+  "calls_per_path": 12,
+  "credits_per_path": 12,
+  "majority": 4,
+  "output_limit": 512,
+  "timeout": 90,
+  "shared_source_credits": 3,
+  "maximum_model_calls": 432,
+  "order": [
+    [
+      1,
+      "languages-split",
+      [
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      1,
+      "languages-ready",
+      [
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      1,
+      "repairs-ready",
+      [
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      1,
+      "repairs-split",
+      [
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      1,
+      "swimming-split",
+      [
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      1,
+      "swimming-ready",
+      [
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      2,
+      "repairs-split",
+      [
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      2,
+      "repairs-ready",
+      [
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      2,
+      "swimming-ready",
+      [
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      2,
+      "swimming-split",
+      [
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      2,
+      "languages-ready",
+      [
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      2,
+      "languages-split",
+      [
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      3,
+      "swimming-split",
+      [
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      3,
+      "swimming-ready",
+      [
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      3,
+      "languages-split",
+      [
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      3,
+      "languages-ready",
+      [
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      3,
+      "repairs-ready",
+      [
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      3,
+      "repairs-split",
+      [
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      4,
+      "languages-ready",
+      [
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      4,
+      "languages-split",
+      [
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      4,
+      "repairs-split",
+      [
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      4,
+      "repairs-ready",
+      [
+        "qwen3.5:4b",
+        "gpt-6.2-sol",
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ]
+    ],
+    [
+      4,
+      "swimming-ready",
+      [
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol"
+      ],
+      [
+        "first",
+        "selective",
+        "full"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ],
+    [
+      4,
+      "swimming-split",
+      [
+        "claude-sonnet-4-6",
+        "gemini-4-neon",
+        "glm-5.3-flash",
+        "deepseek-flash",
+        "qwen3.5:4b",
+        "gpt-6.2-sol"
+      ],
+      [
+        "first",
+        "full",
+        "selective"
+      ],
+      [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ]
+    ]
+  ]
+}

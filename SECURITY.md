@@ -4,6 +4,10 @@ Open Roundtable is a research prototype. Use synthetic or non-sensitive test dat
 
 ## Current defaults
 
+The v0.0.10 command `python -m examples.phase3_review` works offline. It recomputes published measurements and never resumes inference. The evidence advice identifies missing fields without granting permission to share them. Use only synthetic observations with the [Yi codecs](docs/YI-002-2027-01-01.md). Their checksums detect accidental damage. They provide no sender authentication, confidentiality or replay protection for a deployed network. The local receiver scripts contact loopback only with an explicit `--run-local` option. Keep their databases private. The distributed local tables retain reservation times at minute precision and measured durations separately.
+
+The [prospective review study](docs/REVOTE_PROTOCOL.md) uses the same six fixed routes and explicit paid authorization as the source study. The local expert calculates both cards once for each approved public case. A split first voter receives only one card. Each review sees both cards and the other valid voters' anonymous choices and priorities. This projection is a control on synthetic test inputs. It does not implement access control for confidential data. Keep journals and generated reports outside the public source inventory.
+
 Use `python -m examples.phase3_report` for [offline verification](docs/V0.0.9.md#reproduce-offline). It reads only the public study inputs and does not open a connection. With `--out` it creates a new directory including a replay database. Keep all generated reports local. Reports made separately from private journals can contain accepted arguments. Never publish an entire working directory.
 
 The six-seat relay example uses an inert hostname. The original HTTPS host remains pinned and the live study requires local credentials. A public service label gives no assurance about routing, model identity, independence or final billing. See the [API guide](docs/API_TEST_GUIDE.md#fixed-six-member-comparison) before considering a new run.

@@ -1,0 +1,14 @@
+{
+  "recorded_utc": "2027-01-01T09:21:08.753+00:00",
+  "service_version": "0.40.26",
+  "local_profiles_matched": true,
+  "sha256_lf": {
+    "calibration.json": "c8215b362de1e16a95cc64a3e0ac9da7dcc9f0dd1b7c7970f4f02293b73a7dea",
+    "scores.csv": "63440587dcfad71826d1ebca417cfb2559ce1f3da379c927a62a40ccbc4847fd",
+    "local.csv": "77722a5f6f8c81138c7e11a8f94d5a48a282b397f88ba47a6687289755c3b176",
+    "frames.csv": "7cfed2b1347c99f3d5f382970052515d7cb735815d83eaf949a859e380f236e6",
+    "questions.csv": "b9d6a3b190a36bcb1740b1b51c2063469d93ae1c1870c0faea4af8f3d4741016"
+  },
+  "public_time_precision": "UTC minute, rounded down for local reservation starts only",
+  "public_export_utc": "2027-01-01T09:52:31.163+00:00"
+}

@@ -1,6 +1,12 @@
 # Roadmap / 路线图
 
-**[v0.0.9](V0.0.9.md) · Phase 3 remains open.** Six-seat studies now separate access to evidence from exposure to preferences. The [offline replay](V0.0.9.md#reproduce-offline) also checks one ledger entry per distinct calculation. Next, freeze the review trigger before collecting new issues, measure complete ballots and compare against one informed vote plus a rule check. Broader claims about independent operators, team size or durable learning need separate trials.
+**Phase 3 · Evidence before another vote, 2027-01-01.** The [first-vote replay](../examples/yi_results.md#first-votes-and-evidence) identified 11 informed errors in settled polls and three ties with no arithmetic errors. The [Yi pilot](YI-002-2027-01-01.md) and [sensitivity checks](YI-003-2027-01-01.md) compared 480 synthetic timing records and 672 local requests. A tighter ordinary table eliminated the apparent need for a correction at 148 and 152 bytes. Named fields helped both local receivers retain unknowns. These are offline routing recommendations and a synthetic communication experiment. The voting and network protocols remain unchanged.
+
+**Phase 3 remains open.** Next, compare authorized evidence completion with a fresh independent vote and a vote after hearing peers. Hold the verified facts and spending limits fixed, distinguish judgments from missing replies, and measure whether the final choice improves. A future Yi test needs observations for which an efficient ordinary encoding actually loses relevant information.
+
+**Phase 3 · Prospective reviews, 2027-01-01.** The [new experiment](../examples/revote_results.md) took the [v0.0.9 replay](V0.0.9.md#reproduce-offline) into 24 first polls with the same six seats. Four ties triggered fresh requests. Informed selective voting spent 90 calls and left one of 12 decisions pending, compared with 72 calls and three pending after a single vote. It also introduced two threshold errors. With split evidence the rule stopped 11 times before voters had both reports. Three calculation posts supported 52 live polls.
+
+The [subsequent replay](../examples/yi_results.md#first-votes-and-evidence) checks claims independently and tests a separate trigger for evidence gaps. The effect of delivering new material in a live review remains open. Broader claims about independent operators, team size or durable learning need separate trials.
 
 **Phase 3 · Separating measurements and preferences, 2026-12-30.** All 12 [six-seat trials](../examples/evidence_results.md) finished on the original routes, preserving the [first 181 positions](../examples/evidence_checkpoint/README.md). Providing both reports upfront took 72 calls and settled every poll. Revealing the other report and peer priorities on review took 142 calls, reduced errors by one on 180 paired checks and left two polls unresolved. Only three trials returned every ballot. No case met the repeatability criterion. A prospective follow-up should test the [unresolved-poll rule](../examples/evidence_results.md#conditional-reviews) and the shade result on new cases. [中文摘要](../examples/evidence_results.md#中文摘要)
 
@@ -69,7 +75,11 @@ To reproduce, start local Ollama on port 11434 with the model installed, set `RO
 
 ## 路线图
 
-[v0.0.9 验收摘要](V0.0.9.md#中文验收摘要)汇总多模型会诊、按需复投、专家核算引用以及能力检索实验。Phase 3 仍在进行。下一步需在看结果前固定触发条件，用新议题对照一次给齐资料加规则复核，分别记录缺票、费用和纠错。
+2027-01-01 · Phase 3 [先核验证据再复投](../examples/yi_results.md#中文摘要)。六席首投回放将材料缺口、数字错误和偏好分歧分开判断。Yi 的两轮合成时序对照覆盖 480 条记录，另做了 672 次本机请求。精简报头后普通事件表已能在关键预算下无损还原，逐项标号有助于模型保留未知。下一步需在同一份核验材料下，比较补齐证据、独立复投与听取同伴意见的效果。
+
+2027-01-01 · Phase 3 [真实按需复投](../examples/revote_results.md#中文摘要)沿用原六席，在 24 次首投中按预先固定的规则触发四次。首轮材料齐全时，按需组多用 18 次调用，未决从 3/12 降为 1/12，新增两项阈值判断错误。材料分散时有 11 组在看到全部资料前就已停止。后续回放已分开检验材料是否齐备、规则能否直接复核事实以及是否需要再次讨论。
+
+[v0.0.9 验收摘要](V0.0.9.md#中文验收摘要)汇总此前的多模型会诊、按需复投回放、专家核算引用以及能力检索实验。Phase 3 仍在进行。
 
 2026-12-30 · Phase 3 [六席资料与偏好对照](../examples/evidence_results.md#中文摘要)完成 12 组。一次给齐资料用了 72 次调用，全部形成决议。补资料并听取同伴偏好后复投用了 142 次，少错 1 项、留下 2 组未决。仅 3 组收齐全部 36 张票。后续需用新议题复验按需复投与树荫议题上的优势。
 

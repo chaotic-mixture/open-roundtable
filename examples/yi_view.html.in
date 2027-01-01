@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open Roundtable · Phase 3 · Yi</title>
+<style>
+:root{--ink:#102e37;--muted:#52666b;--paper:#f4f3ed;--line:#d7dfdd;--ochre:#ffd390;--right:#117970;--wrong:#b74b36;--unknown:#c1ced2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#112f3a;color:white;border-top:5px solid var(--ochre)}
+.wrap{width:min(1140px,94%);margin:auto;padding:24px 10px}
+.top,nav,.row,.facts,.legend,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.top{justify-content:space-between;font-size:13px;letter-spacing:1.7px;font-weight:650;color:#bfe2db}
+h1,h2,h3,p{margin:0}h1{font:bold clamp(28px,4vw,49px)/1.2 Georgia,"Microsoft YaHei",serif;margin:22px 0 12px;letter-spacing:-.4px}
+header p{color:#c7dadc;max-width:82ch;font-size:17px}
+.facts{gap:14px 42px;margin:20px 0 4px}.facts span{display:flex;align-items:baseline;font-size:14px;color:#deebef;gap:9px}.facts strong{color:var(--ochre);font-size:24px}
+button,select{font:inherit;cursor:pointer;color:var(--ink);border:1px solid #9cb3b8;background:white;border-radius:7px;padding:7px 13px;max-width:100%}
+button:focus-visible,select:focus-visible,summary:focus-visible,.scroller:focus-visible{outline:3px solid #ce8220;outline-offset:3px}
+nav{margin-bottom:20px;gap:8px}nav button{font-weight:600;background:transparent;font-size:15px;padding:9px 15px}
+nav button[aria-pressed=true]{color:white;background:#155e5a;border-color:#155e5a}
+#language{background:transparent;color:white;font-size:14px;padding:5px 14px;letter-spacing:0}
+.panel{padding:clamp(15px,2.5vw,30px);background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 14px #12334106}
+h2{font-size:clamp(20px,2vw,26px);letter-spacing:-.3px}h3{font-size:18px;margin:22px 0 10px}
+.desc,.note,footer{color:var(--muted);font-size:15px}.desc{margin-top:6px}.note{margin-top:14px}
+.controls{gap:10px 16px;padding:17px 0;align-items:flex-end}
+label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:100px}
+select{font-size:15px;font-weight:400;padding-right:16px}
+.finding{background:#eaf4f1;border-left:4px solid var(--right);padding:12px 15px;border-radius:0 6px 6px 0;margin:2px 0 18px}
+.finding strong{color:#0a584d}.legend{gap:10px 21px;font-size:13px;font-weight:600;margin:12px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.good{background:var(--right)}.bad{background:var(--wrong)}.unknown{background:var(--unknown)}
+.chart{padding-bottom:5px}
+.barline{display:grid;grid-template-columns:minmax(140px,1fr) minmax(200px,2.35fr) minmax(145px,.8fr) minmax(95px,.5fr);align-items:center;gap:14px;border-top:1px solid #e5ecea;min-height:49px;padding:8px 0;font-size:15px}
+.barline .value,.barline .last{text-align:right}.barline .name{font-weight:600}
+.track{display:flex;width:100%;height:16px;overflow:hidden;border-radius:4px;background:#f0f1ec}
+.chhead{font-size:13px;color:var(--muted);font-weight:600;min-height:30px;border:0}
+.extra{background:#fff6e5;border-radius:6px;border:1px solid #f1d6a0;padding:13px 16px;margin-top:10px}
+.scroller{max-width:100%;overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{border-bottom:1px solid #dde7e5;padding:9px 12px;text-align:right;font-size:14px}
+th{background:#eff4f3;font-weight:650;color:#34585b}th:first-child,td:first-child{text-align:left}tr:hover td{background:#f6f7f3}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;margin:12px 0;color:#14645d}
+.ok,.err,.unsure{display:inline-block;min-width:26px;border-radius:4px;text-align:center;font-weight:700}
+.ok{color:#075d50;background:#e2f3ed}.err{color:#8c311f;background:#ffe7df}.unsure{color:#485866;background:#e6eaf0}
+footer{padding:15px 0 22px;font-size:13px}
+@media(max-width:780px){.wrap{width:100%;padding:18px 14px}.barline{grid-template-columns:1fr auto auto;gap:6px 10px;font-size:14px}.track{grid-column:1/-1;grid-row:2;height:13px}.chhead>div:nth-child(2){display:none}.chhead{font-size:12px}.panel{padding:15px}
+nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:14px;padding:9px 5px}.facts{gap:4px 18px}.facts strong{font-size:19px}
+header p{font-size:15px}.top{letter-spacing:.6px}.controls{gap:9px}.controls label{flex:1 1 41%;min-width:0}select{padding:7px 5px;font-size:14px}.legend{font-size:12px;gap:5px 10px}}
+@media(max-width:410px){.barline{font-size:13px;gap:5px}.barline.chhead{font-size:11px}.top{font-size:11px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><span>OPEN ROUNDTABLE &nbsp; / &nbsp; PHASE 3 &nbsp; · &nbsp; YI 意</span><button id="language" type="button"></button></div>
+<h1 id="title"></h1><p id="subtitle"></p><div class="facts" id="facts"></div>
+</div></header>
+<main class="wrap">
+<nav id="tabs" aria-label="Views"></nav>
+<section class="panel">
+<h2 id="heading"></h2><p class="desc" id="desc"></p>
+<div id="controls" class="controls"></div><div id="output" aria-live="polite"></div>
+</section>
+<footer id="footer"></footer>
+</main>
+<script type="application/json" id="records">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), D=JSON.parse($('records').textContent);
+let zh=document.documentElement.lang==='zh', page='frames';
+const t=(en,cn)=>zh?cn:en, n=x=>Number(x).toLocaleString(zh?'zh-CN':'en-US');
+const state={pilot:{regime:'regular',method:'position',budget:176,streaming:1},
+ frames:{regime:'regular',method:'position',budget:148,measure:'cert'},
+ format:{model:'qwen3.5:9b',evidence:'table13',idx:0},
+ polls:{condition:'split'}};
+const names={
+ regular:['Regular','规律'],shifted:['Shifted','反向'],mixed:['Mixed','混合'],position:['Position','按位置校准'],line:['Linear fit','直线拟合'],
+ text:['Decimal text','十进制文本'],none:['No pulses','无脉冲'],table:['Event table','事件表'],base:['Summary','普通摘要'],residual:['With correction','附补充信号'],
+ swapped:['Swapped signal','错配信号'],vector:['Coefficients','独立系数'],drop:['Disconnected','断开传输'],
+ table20:['Table · 20 B','事件表 · 20 B'],table15:['Table · 15 B','事件表 · 15 B'],table13:['Table · 13 B','事件表 · 13 B'],
+ residual20:['Residual · 20 B','残差 · 20 B'],residual18:['Residual · 18 B','残差 · 18 B'],guard:['Choose per block','逐段选择'],
+ keyed:['Named fields','逐项标号'],packed:['Letter string','整串作答'],single:['One at a time','逐题请求'],
+ ready:['Both reports','材料齐全'],split:['Split reports','材料分散'],languages:['Languages','语言服务'],repairs:['Repairs','维修服务'],swimming:['Swimming','游泳服务'],
+ settled:['Settled','已决'],await_evidence:['Await evidence','先补材料'],review:['Review','可复投'],
+ cert:['Interval check','保守判断'],point:['Point estimate','按估计值判断']};
+const name=x=>names[x]?t(...names[x]):String(x);
+const table=(headers,rows)=>'<div class="scroller" tabindex="0"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const info=x=>'<div class="finding">'+x+'</div>',note=x=>'<p class="note">'+x+'</p>';
+const badge=(x,v)=>'<span class="'+(x===v?'ok':x==='U'?'unsure':'err')+'">'+x+'</span>';
+function select(id,title,values,display=name){
+ const lab=document.createElement('label'), el=document.createElement('select');
+ lab.textContent=title;el.id=id;
+ for(const v of values)el.add(new Option(display(v),v));
+ el.value=state[page][id];
+ el.onchange=()=>{state[page][id]=values[el.selectedIndex];if(id==='evidence')state.format.idx=0;output()};
+ lab.append(el);$('controls').append(lab);
+}
+function chart(rows,last){
+ const labels=[t('Right','正确'),t('Wrong','错误'),t('Abstain','弃答')];
+ let view='<div class="legend">'+['good','bad','unknown'].map((x,i)=>'<span><i class="dot '+x+'"></i>'+labels[i]+'</span>').join('')+'</div><div class="chart">';
+ view+='<div class="barline chhead"><div>'+t('Method','方案')+'</div><div>'+t('Answerable checks','可答题分布')+'</div><div class="value">'+labels.join(' / ')+'</div><div class="last">'+last+'</div></div>';
+ for(const [arm,correct,wrong,unknown,sub] of rows){
+   const den=correct+wrong+unknown;
+   const bars=[correct,wrong,unknown].map((v,i)=>'<span class="'+['good','bad','unknown'][i]+'" style="width:'+100*v/den+'%"></span>').join('');
+   view+='<div class="barline"><div class="name">'+name(arm)+'</div><div class="track" aria-hidden="true">'+bars+'</div><div class="value">'+[correct,wrong,unknown].join(' / ')+'</div><div class="last">'+sub+'</div></div>';
+ }
+ return view+'</div>';
+}
+function costs(rows){
+ const lines=rows.map(r=>[name(r.arm),r.sent/r.traces,(r.received??r.sent)/r.traces,...['headers','payload','padding'].map(k=>(r[k]/r.traces).toFixed(1)),
+   ...['encode_ns','decode_ns'].map(k=>(r[k]/r.traces/1000).toFixed(1))]);
+ return '<details><summary>'+t('Per-trace wire and processing costs','每条记录的字节与计算开销')+'</summary>'+
+ table([t('Method','方案'),t('Sent B','发送 B'),t('Received B','收到 B'),t('Headers B','报头 B'),t('Body B','正文 B'),t('Padding B','填充 B'),t('Encode µs','编码 µs'),t('Decode µs','解码 µs')],lines)+
+ note(t('Reported means include unused padding. The calibration examples and cards are separate. These are local timings.','实发字节含填充。校准样本和参数另计。耗时来自本机测量。'))+'</details>';
+}
+
+function frames(){
+ const s=state.frames, rows=D.frames.filter(r=>r.regime===s.regime&&r.method===s.method&&r.budget===s.budget);
+ const guard=rows.find(r=>r.arm==='guard'), plain=rows.find(r=>r.arm==='table13'), cert=s.measure==='cert';
+ const shown=r=>cert?[r.arm,r.cert_correct,r.cert_wrong,r.cert_unknown,r.cert_rise]:[r.arm,r.correct,r.wrong,r.abstain,r.rise_correct];
+ const packed=D.packing.find(r=>r.regime===s.regime&&r.budget===s.budget);
+ const gain=shown(guard)[1]-shown(plain)[1];
+ let html=info(t('Choosing per block changes the count of correct answers by ','逐段选择与 13 字节报头事件表相比，答对数变化 ')+
+  '<strong>'+(gain>0?'+':'')+gain+'</strong>'+t(' versus the 13-byte table. The sender chose a correction for ',' 题。发送方在 ')+
+  guard.residual_frames+' / '+4*guard.traces+t(' blocks.',' 个数据块上选用了补充信号。'));
+ if(packed)html+='<div class="extra"><b>'+t('After the trial · Table with an 11-byte header','事后验证 · 11 字节报头的普通表')+'</b>　'+
+  packed.correct+t('/864 correct and ','/864 答对，')+packed.justified+'/288 '+t('justified unknowns. Two pairs of fields share bytes. All 32 entries per frame round-trip exactly.','项缺证均正确弃答。两对字段分别合并，逐帧还原全部 32 项。')+'</div>';
+ html+=chart(rows.map(shown),t('Rise / 288','时差 / 288'));
+ html+=note(t('Every arm also preserved U on 288 incomplete checks. The interval check decides only when all compatible values agree. Rise compares signed lags in two windows.','各组另有 288 项缺证，均正确保留未知。保守判断要求所有兼容取值结论相同。时差题比较前后两个窗口的有符号时差。'));
+ return html+costs(rows);
+}
+function pilot(){
+ const s=state.pilot, rows=D.pilot.filter(r=>r.regime===s.regime&&r.method===s.method&&r.streaming===s.streaming&&r.budget===s.budget);
+ const arm=x=>rows.find(r=>r.arm===x),r=arm('residual');
+ let html=info(t('With corrections, ','补充信号修正摘要的误答 ')+
+  r.fixed+t(' wrong answers become correct and ',' 题，同时失去原本答对的 ')+r.lost+t(' previously correct answers are lost. A deliberately mismatched signal gives ',' 题。故意错配信号后答对 ')+
+  arm('swapped').correct+t(' correct.',' 题。'));
+ html+=chart(rows.map(x=>[x.arm,x.correct,x.wrong,x.abstain,x.rise_correct]),t('Rise / 288','时差 / 288'));
+ html+=note(t('Headers cost 20 bytes per frame. All active arms use the displayed budget, including the disconnect. No communication costs zero. All 288 missing-evidence checks remain unknown.','每段报头占 20 字节。断开对照也发送全部字节，无脉冲对照发送 0 字节。另有 288 项缺证，均保留未知。'));
+ html+=costs(rows);
+ const cal=D.calibration.calibration[s.method];
+ html+=note(t('Calibration · 64 training blocks and 32 validation blocks. Mean absolute error ','校准使用 64 个训练块、32 个验证块。平均绝对误差 ')+
+  (cal.error_sum/cal.covered).toFixed(2)+t(' ticks. Parameter card ',' 刻度。参数记录 ')+cal.card_bytes+' B.');
+ return html;
+}
+function formats(){
+ const s=state.format, rows=['packed','keyed','single'].map(layout=>D.layouts.find(r=>r.layout===layout&&r.model===s.model&&r.evidence===s.evidence));
+ const samples=D.examples.filter(x=>x.arm===s.evidence), sample=samples[s.idx], complete=s.evidence==='table13';
+ const total=complete?24:96;
+ let html=info(t('Required unknowns correctly returned with a letter string, named fields and single questions','缺证题正确回答“未知”的次数，依次为整串、分栏、逐题')+
+    '　<strong>'+rows.map(r=>r.justified+'/'+total).join('　·　')+'</strong>');
+ if(complete)html+=chart(rows.map(x=>[x.layout,x.correct,x.wrong,x.abstain,x.rise_correct]),t('Rise / 24','时差 / 24'))+
+  note(t('The integer rule solved all 72 answerable questions and correctly withheld judgment on all 24 gaps without a model call.','直接使用整数规则，72 道可答题全对，24 道缺证题全部正确弃答，无需调用模型。'));
+ html+=table([t('Response','回答方式'),t('Unsupported','缺证断言'),t('Missing','未返回'),t('Calls','请求'),t('Input','输入 tokens'),t('Output','输出 tokens'),t('Elapsed s','累计秒')],
+    rows.map(r=>[name(r.layout),r.unsupported,r.missing,r.slots,n(r.input_tokens),n(r.output_tokens),(r.wall_ns/1e9).toFixed(3)]));
+ html+='<h3>'+t('Inspect the same questions','查看逐题对照')+'</h3><div class="controls"><label>'+t('Observation','记录')+
+   '<select id="sample">'+samples.map((x,i)=>'<option value="'+i+'" '+(s.idx===i?'selected':'')+'>'+x.seed+' · '+name(x.regime)+'</option>').join('')+'</select></label></div>';
+ html+=table([t('Check (pulse, mark)','问题（脉冲，标记）'),t('Expected','应答'),name('packed'),name('keyed'),name('single')],
+   sample.lines.map((line,i)=>[zh?line.replace('rise','时差增大').replace('near','相近').replace('before','先于'):line,sample.expected[i],
+    ...['packed','keyed','single'].map(k=>badge(sample[s.model][k][i],sample.expected[i]))]));
+ html+=note(t('Before uses strict order. Near includes a distance of two. Rise compares the second signed lag with the first. Any question mark requires U. T means true, F false and U unknown.','先于要求严格小于，相近包含相距两刻度。时差增大指第二组的标记减脉冲严格大于第一组。任意问号都需回答 U。T 为真，F 为假，U 为未知。'));
+ const local=D.receivers.filter(x=>x.model===s.model);
+ html+='<details><summary>'+t('Earlier pilot · All seven decoded inputs','先导实验 · 七种输入的本机结果')+'</summary>'+
+ note(t('Each row has 72 answerable source checks. Visible correct excludes lucky answers to incomplete decoded pairs. Guesses include all incomplete inputs.','每行原始可答 72 题。有据答对排除解码后输入残缺的猜中项。猜答统计所有缺值输入上的确定回答。'))+
+ table([t('Input','输入'),t('Pattern','模式'),t('Correct','答对'),t('Visible correct','有据答对'),t('Guesses','猜答'),t('Calls','请求'),t('Tokens','总 tokens')],local.map(r=>[name(r.arm),name(r.regime),r.correct,r.correct_visible,r.guessed,r.slots,n(r.input_tokens+r.output_tokens)]))+'</details>';
+ return html;
+}
+function polls(){
+ const s=state.polls, rows=D.polls.filter(r=>r.condition===s.condition),sum=D.advice[s.condition];
+ let html=info(s.condition==='ready'?t('All 11 arithmetic errors were in settled polls. Three tied repair decisions were candidates for review.','11 项算错都出现在已有多数的议题中。3 个维修服务平票可以考虑复投。'):
+   t('Eleven polls reached a majority with incomplete information. The remaining tie needs the missing report first.','11 组在材料不全时已经过半。另 1 组平票，需要先补报告。'));
+ html+=table([t('Issue','议题'),t('Trial','重复'),t('Votes A / B','票数 A / B'),t('Wrong with evidence','有据算错'),t('Guesses','缺证断言'),t('Missing and U','缺证弃答'),t('Preference','偏好判断'),t('Proposed calls','建议调用')],
+   rows.map(r=>[name(r.issue),r.repeat,r.A+' / '+r.B,r.supported_wrong,r.unsupported_definite,r.unsupported_unknown,name(r.preference),r.calls_proposed]));
+ html+=note(t('216 checks · Correct / wrong / unknown with evidence','216 项核验 · 材料可见时的正确 / 错误 / 未知')+'　'+[sum.supported_correct,sum.supported_wrong,sum.supported_unknown].join(' / ')+
+  t('. Every other check lacked at least one required input.','。其余核验至少缺一项依据。'));
+ return html+note(t('Read-only replay of 144 initial votes. The isolated SQLite ledger has 3 expert posts and 24 references. No second votes were sent, no bills changed and no sharing was authorized.','只读回放 144 份首投。独立 SQLite 账本含 3 条专家核算与 24 条引用。没有发出复投、改动账单或批准材料外发。'));
+}
+function output(){
+ $('output').innerHTML=({frames,pilot,format:formats,polls})[page]();
+ if($('sample'))$('sample').onchange=()=>{state.format.idx=Number($('sample').value);output();$('sample').focus({preventScroll:true})};
+}
+function draw(){
+ document.documentElement.lang=zh?'zh':'en';
+ document.title=t('Phase 3 · Evidence before another vote','Phase 3 · 先核验证据，再决定是否复投');
+ $('language').textContent=t('中文','English');
+ $('title').textContent=t('What reaches the other side?','对方实际收到了什么？');
+ $('subtitle').textContent=t('Compare compact tables and corrections, then inspect how local models handle gaps in the same evidence.','比较普通事件表与补充信号，再看本机模型如何处理同一份材料中的缺口。');
+ const usage=D.usage.all;
+ const traceCount=D.calibration.traces+D.packing.filter(x=>x.budget===148).reduce((sum,x)=>sum+x.traces,0);
+ $('facts').innerHTML=[[traceCount,t('synthetic traces','条合成记录')],[usage.slots,t('local requests','次本机调用')],[n(usage.input_tokens+usage.output_tokens),'tokens'],[D.polls.length,t('polls replayed','组首投回放')]]
+ .map(x=>'<span><strong>'+x[0]+'</strong>'+x[1]+'</span>').join('');
+ const pages={
+   frames:[t('Frame costs','报头开销'),t('How much room is left for evidence?','还有多少字节留给证据？'),
+      t('YI-003 · Four frames per trace. Compare 864 answerable checks on the same 96 traces. The byte count in a method name is per header.','YI-003 · 每条记录分四段发送。每种模式有 96 条记录、864 项可答核验。名称中的字节数为每段报头大小。')],
+   pilot:[t('First comparison','先导对照'),t('Does the correction carry useful information?','补充信号携带了有用信息吗？'),
+      t('YI-002 · Same 20-byte header for all active channels. Each comparison uses 864 answerable questions.','YI-002 · 所有发送方式统一采用 20 字节报头。每组比较 864 道可答题。')],
+   format:[t('Local models','本机模型'),t('Does the response format change the answer?','回答格式会改变判断吗？'),
+      t('YI-003 · Eight new traces per model. Same twelve checks per trace, with exact or absent pulse data. All times include local request overhead.','YI-003 · 每个模型使用相同的 8 条新记录，每条 12 题，脉冲完整或全部缺失。累计耗时含本机请求开销。')],
+   polls:[t('Six-seat replay','六席回放'),t('Should the chair ask for another vote?','议长应该请求复投吗？'),
+      t('Only original first ballots enter these recommendations. A numerical error and a disagreement require different actions.','建议仅使用最初的首投。数字错误与偏好分歧分别处理。')]};
+ $('tabs').replaceChildren();
+ for(const [key,labels] of Object.entries(pages)){
+  const btn=document.createElement('button');btn.textContent=labels[0];btn.id='view-'+key;btn.setAttribute('aria-pressed',String(page===key));
+  btn.onclick=()=>{page=key;draw();$('view-'+key).focus({preventScroll:true})};$('tabs').append(btn);
+ }
+ $('heading').textContent=pages[page][1];$('desc').textContent=pages[page][2];
+ $('controls').replaceChildren();
+ if(page==='frames'||page==='pilot'){
+   select('budget',t('Bytes per trace','每条字节数'),page==='frames'?[128,144,148,152,156,164,176,208]:[128,176,208,608],k=>k+' B');
+   select('regime',t('Pattern','模式'),page==='frames'?['regular','shifted','mixed']:['regular','shifted']);
+   select('method',t('Estimator','估计方式'),['position','line']);
+   if(page==='frames')select('measure',t('Decision','判断方式'),['cert','point']);
+   else select('streaming',t('Delivery','发送方式'),[1,0],i=>i?t('Four frames','四段发送'):t('One frame','一次发送'));
+ }else if(page==='format'){
+   select('model',t('Receiver','接收模型'),['qwen3.5:4b','qwen3.5:9b'],x=>'Qwen3.5 '+x.split(':')[1].toUpperCase());
+   select('evidence',t('Pulse data','脉冲数据'),['table13','none'],k=>k==='none'?name(k):t('Exact table','精确表'));
+ }else select('condition',t('Initial reports','首轮材料'),['split','ready']);
+ $('footer').textContent=t('Offline · Synthetic observations only. Models saw decoded numbers. No hidden states were shared. Timings and tokens were recorded on one installation.','离线报告 · 仅使用合成观测。模型只读取解码后的数值，未交换隐藏状态。耗时与 tokens 来自同一台机器。');
+ output();
+}
+$('language').onclick=()=>{zh=!zh;draw()};draw();
+</script>
+</body>
+</html>
