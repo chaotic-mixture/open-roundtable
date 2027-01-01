@@ -93,3 +93,23 @@ class OfflineReports(TestCase):
                         with self.subTest(name=name):
                             self.assertEqual(archive.read('phase3-evidence/' + name),
                                              (out / 'evidence' / name).read_bytes())
+
+    def test_stale_probe_design_stops_before_accounting(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for pattern in ('civic_*.csv', 'evidence_*.csv', 'civic_usage.json', 'evidence_usage.json'):
+                for source in phase3_report.HERE.glob(pattern):
+                    copyfile(source, root / source.name)
+            usage = root / 'evidence_usage.json'
+            original = usage.read_text(encoding='utf8')
+            data = json.loads(original)
+            # A valid-looking digest from the other study, not a malformed file.
+            probe = data['probe_design_sha256']
+            self.assertNotEqual(probe, data['design_sha256'])
+            self.assertEqual(original.count(probe), 1)
+            usage.write_text(original.replace(probe, data['design_sha256']), encoding='utf8')
+            with patch.object(evidence_citations, 'run') as accounting:
+                with self.assertRaisesRegex(ValueError, 'evidence_usage.json'):
+                    phase3_report.replay(root / 'out', root=root)
+                accounting.assert_not_called()
+            self.assertFalse((root / 'out').exists())
