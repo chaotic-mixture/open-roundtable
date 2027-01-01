@@ -1,5 +1,7 @@
 # Open Roundtable — Project index / 项目入口
 
+[v0.0.10 release and acceptance](docs/V0.0.10.md) · [Reviewed inventory](docs/V0.0.10-files.txt)
+
 **v0.0.10 · Phase 3** · [Live six-seat comparison](examples/revote_results.md) · [Evidence and Yi](examples/yi_results.md) · [Offline replay](examples/phase3_review.py). Run `python -m examples.phase3_review --out reports/v010` for both studies and their separate accounts. Open `summary.md` or `summary.zh.md` in the new directory.
 
 Research reference / 研究参考：[Yi (意) — optional residual channel](docs/YI-RESIDUAL-CHANNEL.md)。正文之外的补充信息能否改善独立判断？原提案与后续实验分开保存，现行协议保持不变。
@@ -129,7 +131,7 @@ In the summary, `ranked_candidates` scores the shared candidate menu once per ro
 
 ## 中文项目入口
 
-**v0.0.10 包含真实按需复投、证据核验和 Yi 实验。** [六席结果](examples/revote_results.md#中文摘要) · [证据与意](examples/yi_results.md#中文摘要) · [离线复算](examples/phase3_review.py)
+**v0.0.10 包含真实按需复投、证据核验和 Yi 实验。** [六席结果](examples/revote_results.md#中文摘要) · [证据与意](examples/yi_results.md#中文摘要) · [离线复算](examples/phase3_review.py) · [发布与验收](docs/V0.0.10.md#中文验收摘要)
 
 **v0.0.9 包含六席会诊、按需复投、专家核算复用和能力检索实验。** [适用场景、复现和验收摘要](docs/V0.0.9.md#中文验收摘要) · [离线复算程序](examples/phase3_report.py) · [公开文件范围](docs/V0.0.9-files.txt)
 

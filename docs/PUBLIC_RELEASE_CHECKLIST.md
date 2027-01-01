@@ -2,7 +2,21 @@
 
 [中文清单与历史验收记录](#公开发布边界)
 
-Version 0.0.9 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+Version 0.0.10 ships as a Git source snapshot. The build backend disables wheel and source distribution builds.
+
+### v0.0.10 · Live selective review, evidence checks and Yi
+
+The [release guide](V0.0.10.md) separates the live six-seat comparison, the first-vote ledger reconstruction and the synthetic Yi experiment. The [inventory](V0.0.10-files.txt) contains 343 paths including itself. Its SHA-256 in UTF-8 with LF endings is `8c264658df194446cbcec7b261cb707a749242f446b4d4abdb2e850db7e902c3`. Keep an independently reviewed copy. Check every outgoing commit for content, history, licenses and private data, then compare the final commit and ZIP with the approved paths.
+
+From the tag, use Python 3.11+, Git and OpenSSL. Choose new directories. The two replay commands require only Python.
+
+```sh
+python tests/verify_snapshot.py reports/check-v010 --revision v0.0.10 --openssl openssl --approved-files docs/V0.0.10-files.txt
+python -X utf8 -m examples.phase3_review --out reports/v010
+python -X utf8 -m examples.phase3_review --verify-ledger reports/v010/yi/replay.sqlite3
+```
+
+Compare the public exports with the private journals locally. Verify the skipped slots and the two missing replies, the expert posts and citations, and the separate replay credits. Check the local receivers' coded answers, timings and token totals after rounding reservation times down to the UTC minute. Keep registered and post hoc encodings separate. No provider invoice or general model communication capability follows from these checks. Retain the [Yi proposal](YI-RESIDUAL-CHANNEL.md) unchanged with its [license](../LICENSE-APACHE-2.0) and [notice](../NOTICE.md).
 
 ### v0.0.9 · Six-seat review and reuse
 
@@ -86,6 +100,7 @@ Review each path for the proposed revision. Candidates include the license, noti
 | 0.0.7 | [Release guide](V0.0.7.md), [file list](V0.0.7-files.txt), [theory](CONSULTATION_THEORY.md), [results](../examples/priority_results.md), synthetic inputs `examples/consult_input.en.json` and `examples/priority_903.en.json`, and detection metrics `examples/paired_601_metrics.csv` |
 | 0.0.8 | [Release guide](V0.0.8.md), [inventory](V0.0.8-files.txt), [protocol](DELIBERATION_PROTOCOL.md), [model controls](MODEL_CAPABILITIES.md), [discussion results](../examples/discussion_results.md) and eight synthetic CSVs covering the main, evidence, screen and confirmation batches for 9B and 27B |
 | 0.0.9 | [Guide](V0.0.9.md), [inventory](V0.0.9-files.txt), [mixed panel](CIVIC_PROTOCOL.md), [split reports](EVIDENCE_PROTOCOL.md), [frozen checkpoint](../examples/evidence_checkpoint/README.md), [arithmetic](../examples/arithmetic_results.md), [discovery](../examples/cr01_results.md), follow-ups and research notes. Review the 23 additional CSVs, nine JSON files, four HTML templates, scripts and tests. |
+| 0.0.10 | [Guide](V0.0.10.md), [inventory](V0.0.10-files.txt), [prospective rule](REVOTE_PROTOCOL.md), [priority condition](REVOTE_PRIORITIES.md), [six-seat results](../examples/revote_results.md), [evidence and Yi](../examples/yi_results.md), research protocols, original proposal and license, scripts and tests. Review seven new CSVs, eight JSON files and two HTML templates. |
 
 The English and Chinese weekend fixtures encode the same shifts and ordered preference ranges. The separate roster 903 fixture comes from the synthetic priority benchmark.
 
@@ -94,6 +109,8 @@ For the Phase 3 priority study, review [the consultation theory](CONSULTATION_TH
 The eight discussion exports contain 1,004 rows of synthetic case identifiers, action and rule codes, votes, checks, counters and measured durations. Review their schemas and contents. Exclude free-form arguments, requests, receipts, service logs, hardware identifiers and hidden reasoning. Keep the original local databases, including any unresolved dispatch, outside Git.
 
 The 23 CSVs added in v0.0.9 contain 7,306 data rows including derived tables and a frozen prefix. These rows overlap and cannot be counted as separate calls. Review coded menu selections, ballot fields, status and timing columns, file fingerprints and aggregates. Exclude the operator's dashboard address, key material, account records, raw request logs, model prose, external images and private references. The relay example must fail closed on its placeholder hostname. Test saved credentials only with synthetic fixtures.
+
+The seven CSVs added in v0.0.10 contain 3,400 rows. Counts include decisions, derived comparisons and skipped slots. Keep the synthetic measurements, registrations and coded ballots. Exclude raw texts, service logs, precise local reservation timestamps, original ledgers and generated HTML or ZIP outputs. Test the portable verifier separately from the main report.
 
 Keep private references, local reports, runtime directories, databases, `.hermes.md`, environment files, keys, model files, user inputs, original sharing links, conversation IDs, machine-specific paths and files from other projects out of the snapshot. The published source must run independently of private research materials.
 
@@ -108,6 +125,8 @@ Keep private references, local reports, runtime directories, databases, `.hermes
 7. Confirm the owner's authorization before creating a remote repository or uploading a release. Keep publication separate from the private research workspace. The project initiator authorized the first public release.
 
 ## 公开发布边界
+
+v0.0.10 的[验收摘要](V0.0.10.md#中文验收摘要)与[公开清单](V0.0.10-files.txt)覆盖 343 个路径。按上方命令验收源码、复算真实按需复投与意实验、只读核对首投回放账本。逐笔核对 120 个跳过位置、2 张缺票、3 次专家核算和 52 次引用。原始账本的 313 credits 与独立回放的 147 credits 分列。核对本机回答记录时只将预约时间向下取整到 UTC 分钟，保留耗时与用量。11 字节报头为事后复验。
 
 v0.0.9 的[验收摘要](V0.0.9.md#中文验收摘要)与[公开清单](V0.0.9-files.txt)涵盖 281 个路径。发布前独立保存清单并核对提交、归档和新增历史。运行 `python -m examples.phase3_report` 可离线复算六席试验和核算引用。缺票、未知回答、缺用量回执、内部 credits、钱包变化和费率估算须分开列出。外部最终扣费须另以服务方结算记录核对。
 
@@ -129,6 +148,7 @@ v0.0.7 以 Git 源码快照发行。wheel 和 sdist 构建由后端禁用。[验
 - v0.0.7 新增 docs/V0.0.7.md、docs/V0.0.7-files.txt、英文合成输入 examples/consult_input.en.json 与 examples/priority_903.en.json，以及合成检测指标 examples/paired_601_metrics.csv。
 - v0.0.8 新增本版说明与路径清单、讨论协议、模型适配说明、实验结果、源码和测试。八份 CSV 只含合成题号、编码票型与规则、判定、计数和耗时，排除自由文本、请求、回执、推理内容及数据库。
 - v0.0.9 新增多模型讨论、按需复投、专家核算引用、本机算术复验、能力发现与委派实验、研究笔记和测试。新增 23 份 CSV、9 份 JSON 与 4 份 HTML 模板，检查点和派生表有重叠。排除真实中转地址、私有配置、原始账本、模型原文和第三方图片。
+- v0.0.10 新增真实按需复投、证据核验与 Yi（意）实验的协议、说明、源码和测试，还有 7 份 CSV、8 份 JSON 和 2 份 HTML 模板。保留 Yi 原提案及其 Apache-2.0 许可和来源声明。排除私有配置、原始回执、精确预约时间、本机数据库和生成的报告包。
 - Phase 3 优先级实验可审查 docs/CONSULTATION_THEORY.md、examples/priority_results.md 及对应源码与测试。合成账本、运行日志和本地验收报告留在公开快照之外。
 - docs/ARCHITECTURE.md、DECISIONS_AND_OPEN_QUESTIONS.md、ROADMAP.md、OPEN_SOURCE_LANDSCAPE.md、PUBLIC_RELEASE_CHECKLIST.md
 - references/README.md（仅索引说明，不包含原文）

@@ -24,6 +24,8 @@ For changes to private-store permissions, summary provenance or batch recovery, 
 
 ## Check a commit for publication
 
+Check the [v0.0.10 acceptance steps](docs/V0.0.10.md#acceptance-and-release-boundary) and [reviewed paths](docs/V0.0.10-files.txt) before publication.
+
 For v0.0.10 use `python -m examples.phase3_review --out reports/v010` in a new directory. The [six-seat experiment](examples/revote_results.md#reproduce-offline) and [Yi study](examples/yi_results.md#reproduce-offline) have separate protocols and accounts. Run `python -m examples.phase3_review --verify-ledger reports/v010/yi/replay.sqlite3` to compare the first polls with the public export. Keep private journals and precise local reservation times out of the snapshot. Any new live experiment needs its own registration and authorization.
 
 To check v0.0.9, follow the [tag verification instructions](docs/V0.0.9.md#acceptance-and-release-boundary). Review a new inventory for each subsequent release. Use `python -m examples.phase3_report` to check the two public panels without private journals or model access. Keep the [v0.0.8 instructions](docs/V0.0.8.md#acceptance-and-release-boundary) with that tag.

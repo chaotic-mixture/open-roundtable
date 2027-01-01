@@ -1,5 +1,7 @@
 # Roadmap / 路线图
 
+[v0.0.10 · When is another round worth it?](V0.0.10.md) · [Offline reproduction](V0.0.10.md#reproduce-offline)
+
 **Phase 3 · Evidence before another vote, 2027-01-01.** The [first-vote replay](../examples/yi_results.md#first-votes-and-evidence) identified 11 informed errors in settled polls and three ties with no arithmetic errors. The [Yi pilot](YI-002-2027-01-01.md) and [sensitivity checks](YI-003-2027-01-01.md) compared 480 synthetic timing records and 672 local requests. A tighter ordinary table eliminated the apparent need for a correction at 148 and 152 bytes. Named fields helped both local receivers retain unknowns. These are offline routing recommendations and a synthetic communication experiment. The voting and network protocols remain unchanged.
 
 **Phase 3 remains open.** Next, compare authorized evidence completion with a fresh independent vote and a vote after hearing peers. Hold the verified facts and spending limits fixed, distinguish judgments from missing replies, and measure whether the final choice improves. A future Yi test needs observations for which an efficient ordinary encoding actually loses relevant information.
@@ -74,6 +76,8 @@ A loopback observer forwarded a synthetic scheduling request to Ollama and kept 
 To reproduce, start local Ollama on port 11434 with the model installed, set `ROUNDTABLE_INTERRUPTION_TEST_MODEL=qwen3.5:9b` in the test process environment and run `python -m unittest discover -s tests -p test_peers.py -k restart_after_model_dispatch -v`. The default test uses a fixture. This exercise covers a surviving observer on the same machine. It does not measure an upstream request cancelled on disconnect or a provider that loses its own usage record.
 
 ## 路线图
+
+[v0.0.10 · 第三阶段验收与边界](V0.0.10.md#中文验收摘要)
 
 2027-01-01 · Phase 3 [先核验证据再复投](../examples/yi_results.md#中文摘要)。六席首投回放将材料缺口、数字错误和偏好分歧分开判断。Yi 的两轮合成时序对照覆盖 480 条记录，另做了 672 次本机请求。精简报头后普通事件表已能在关键预算下无损还原，逐项标号有助于模型保留未知。下一步需在同一份核验材料下，比较补齐证据、独立复投与听取同伴意见的效果。
 

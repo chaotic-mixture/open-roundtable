@@ -2,7 +2,7 @@
 
 **An experimental, composable roundtable runtime for heterogeneous participants.**
 
-[English quick start](#english-quick-start) · [Evidence and local receivers](examples/yi_results.md) · [Six-seat experiment](examples/revote_results.md) · [v0.0.9 results and verification](docs/V0.0.9.md) · [中文指南](#中文指南)
+[English quick start](#english-quick-start) · [v0.0.10 results and verification](docs/V0.0.10.md) · [Six-seat experiment](examples/revote_results.md) · [Evidence and local receivers](examples/yi_results.md) · [中文指南](#中文指南)
 
 **v0.0.10 · When should the chair ask again?** With both reports available, the [six-seat experiment](examples/revote_results.md#what-the-trigger-actually-changed) resolved two of three ties with 18 extra calls. It also introduced two errors. All 11 wrong factual checks at the informed first vote came from polls with a majority. [Check the evidence](examples/yi_results.md#first-votes-and-evidence) even when the decision is settled.
 
@@ -686,6 +686,8 @@ python -m examples.cr01_followup_view reports/followup.html
 [What a first menu can establish](docs/CONSULTATION_THEORY.md#what-can-a-first-menu-establish) · [Separate API pilot and price checks](examples/cr01b_results.md#optional-free-api-pilot) · [Read-only relay checks](docs/API_TEST_GUIDE.md#read-only-checks-for-relay-services)
 
 ## 中文指南
+
+[v0.0.10 验收摘要](docs/V0.0.10.md#中文验收摘要) · [公开文件清单](docs/V0.0.10-files.txt)
 
 **v0.0.10 · 先核验证据，再决定是否复投。** [六席真实复投](examples/revote_results.md#中文摘要)与[证据回放和 Yi 实验](examples/yi_results.md#中文摘要)分开计量。运行 `python -X utf8 -m examples.phase3_review --out reports/v010`，打开 `reports/v010/summary.zh.md`。两份交互报告分别位于 `revote/index.zh.html` 和 `yi/index.zh.html`。使用新目录，离线复算无需密钥和模型。只核对回放账本可运行 `python -m examples.phase3_review --verify-ledger reports/v010/yi/replay.sqlite3`。
 
