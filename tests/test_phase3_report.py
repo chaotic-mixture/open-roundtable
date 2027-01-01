@@ -113,3 +113,17 @@ class OfflineReports(TestCase):
                     phase3_report.replay(root / 'out', root=root)
                 accounting.assert_not_called()
             self.assertFalse((root / 'out').exists())
+
+    def test_existing_replay_directory_is_never_reused(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'previous'
+            out.mkdir()
+            # A rerun must not mix a new ledger with an older evidence bundle.
+            old = {'summary.json': b'{}\n', 'evidence.zip': b'prior bundle'}
+            for name, contents in old.items():
+                (out / name).write_bytes(contents)
+            with patch.object(evidence_citations, 'run') as accounting:
+                with self.assertRaises(FileExistsError):
+                    phase3_report.replay(out)
+                accounting.assert_not_called()
+            self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()}, old)
