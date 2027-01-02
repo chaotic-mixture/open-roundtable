@@ -159,3 +159,19 @@ class OfflineReports(TestCase):
                     phase3_report.replay(root / 'out', root=root)
                 accounting.assert_not_called()
             self.assertFalse((root / 'out').exists())
+
+    def test_replayed_final_receipt_stops_before_accounting(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('civic_turns.csv', 'evidence_turns.csv'):
+                copyfile(phase3_report.HERE / name, root / name)
+            probe = 'evidence_probe.csv'
+            raw = (phase3_report.HERE / probe).read_bytes()
+            # Every expected slot is present and in order. Only EOF differs.
+            self.assertTrue(raw.endswith(bytes([10])))
+            (root / probe).write_bytes(raw + raw.splitlines(keepends=True)[-1])
+            with patch.object(evidence_citations, 'run') as accounting:
+                with self.assertRaisesRegex(ValueError, 'extra receipt'):
+                    phase3_report.replay(root / 'out', root=root)
+                accounting.assert_not_called()
+            self.assertFalse((root / 'out').exists())
