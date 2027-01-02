@@ -142,3 +142,20 @@ class OfflineReports(TestCase):
                     phase3_report.replay(root / 'out', root=root)
                 accounting.assert_not_called()
             self.assertFalse((root / 'out').exists())
+
+    def test_same_count_duplicate_probe_cannot_replace_another_member(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('civic_turns.csv', 'evidence_turns.csv'):
+                copyfile(phase3_report.HERE / name, root / name)
+            probe = 'evidence_probe.csv'
+            lines = (phase3_report.HERE / probe).read_bytes().splitlines(keepends=True)
+            self.assertNotEqual(lines[1], lines[2])
+            # Both members voted A. A count-only check would miss the substitution.
+            lines[2] = lines[1]
+            (root / probe).write_bytes(b''.join(lines))
+            with patch.object(evidence_citations, 'run') as accounting:
+                with self.assertRaisesRegex(ValueError, 'unexpected slot or order'):
+                    phase3_report.replay(root / 'out', root=root)
+                accounting.assert_not_called()
+            self.assertFalse((root / 'out').exists())
