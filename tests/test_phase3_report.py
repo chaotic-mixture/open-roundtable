@@ -127,3 +127,18 @@ class OfflineReports(TestCase):
                     phase3_report.replay(out)
                 accounting.assert_not_called()
             self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()}, old)
+
+    def test_truncated_probe_is_not_an_abstention(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('civic_turns.csv', 'evidence_turns.csv'):
+                copyfile(phase3_report.HERE / name, root / name)
+            probe = 'evidence_probe.csv'
+            lines = (phase3_report.HERE / probe).read_bytes().splitlines(keepends=True)
+            self.assertTrue(lines[-1].strip())
+            (root / probe).write_bytes(b''.join(lines[:-1]))
+            with patch.object(evidence_citations, 'run') as accounting:
+                with self.assertRaisesRegex(ValueError, 'incomplete export'):
+                    phase3_report.replay(root / 'out', root=root)
+                accounting.assert_not_called()
+            self.assertFalse((root / 'out').exists())
